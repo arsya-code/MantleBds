@@ -8,7 +8,7 @@
 extern "C" {
 #endif
 
-// Baseline bersih MantleAPI v1 (Paper-Style Modular C ABI)
+// Baseline bersih MantleAPI v1 (Modular Native C ABI)
 #define MANTLE_API_VERSION 1
 
 // ============================================================================
@@ -158,7 +158,7 @@ typedef struct MantlePermChild {
 } MantlePermChild;
 
 typedef struct MantlePermissionDef {
-    const char*            node;        // Nama node unik (mis. "essentials.fly")
+    const char*            node;        // Nama node unik (mis. "myplugin.fly")
     const char*            description; // Deskripsi singkat (opsional, boleh NULL)
     MantlePermDefault      defaultVal;  // Perilaku default jika tidak diatur eksplisit
     const MantlePermChild* children;    // Daftar child node opsional (inheritance)
@@ -253,7 +253,7 @@ typedef struct MantleAntiXrayConfig {
 } MantleAntiXrayConfig;
 
 // ============================================================================
-// 3. Struct Event Seragam (Paper-Style)
+// 3. Struct Event Seragam
 // ============================================================================
 
 typedef struct MantleTickEvent {
@@ -516,7 +516,7 @@ typedef void (*MantleScoreQueryCallback)(const char* objective, const char* targ
 typedef void (*MantlePluginMessageCallback)(const char* channel, const char* payload, void* userData);
 
 // ============================================================================
-// 5. 14 Modular Domain Sub-Interfaces (Paper-Style)
+// 5. 14 Modular Domain Sub-Interfaces
 // ============================================================================
 
 typedef struct MantleLoggerApi {
@@ -612,7 +612,7 @@ typedef struct MantleCommandApi {
 typedef struct MantlePermissionApi {
     uint32_t structSize;
 
-    // Registrasi node permission (seperti PluginManager.addPermission di Paper)
+    // Registrasi node permission bawaan
     bool (*registerPermission)(const MantlePermissionDef* def);
     bool (*unregisterPermission)(const char* node);
 
@@ -622,13 +622,13 @@ typedef struct MantlePermissionApi {
     bool (*isOp)(const char* nameOrXuid);
     bool (*setOp)(const char* nameOrXuid, bool isOp);
 
-    // Runtime PermissionAttachment (seperti Permissible.addAttachment di Paper)
+    // Runtime PermissionAttachment per player
     uint64_t (*addAttachment)(const char* nameOrXuid, const char* pluginName);
     bool (*setAttachmentPermission)(uint64_t attachmentId, const char* permission, bool value);
     bool (*unsetAttachmentPermission)(uint64_t attachmentId, const char* permission);
     bool (*removeAttachment)(uint64_t attachmentId);
 
-    // External Provider Hook (cara LuckPerms / MantlePerms plug-in ke core secara transparan)
+    // External Provider Hook (agar plugin permission seperti MantlePerms dapat terhubung ke core secara transparan)
     bool (*registerProvider)(const MantlePermissionProvider* provider);
     bool (*unregisterProvider)(const char* providerName);
 } MantlePermissionApi;
