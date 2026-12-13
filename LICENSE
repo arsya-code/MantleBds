@@ -1,0 +1,22 @@
+MantleBDS Proprietary Freeware License
+Copyright (c) 2026 ArsyaDev & MantleBDS Contributors. All Rights Reserved.
+
+1. Grant of Use
+   MantleBDS binary releases ("Software") are provided FREE OF CHARGE for personal,
+   community, and hosting Minecraft Bedrock Dedicated Server deployments.
+
+2. Plugin SDK
+   The public Plugin SDK header (`sdk/include/mantle/MantleAPI.h`) and sample plugin
+   (`examples/sample_plugin/SamplePlugin.cpp`) may be used freely to develop, compile,
+   and distribute third-party plugins for MantleBDS.
+
+3. Restrictions
+   Without prior written permission from ArsyaDev, you may NOT:
+   - Sell, rent, lease, or re-brand the Software as your own product.
+   - Modify, patch, decompile, disassemble, or reverse-engineer the binary releases.
+   - Redistribute modified or unofficial builds claiming to be official MantleBDS.
+
+4. Disclaimer
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. Always verify
+   official release checksums (`sha256sums.txt`) from:
+   https://github.com/arsya-code/MantleBds/releases

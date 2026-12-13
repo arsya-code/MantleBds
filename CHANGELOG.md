@@ -1,0 +1,26 @@
+# Changelog MantleBDS
+
+Semua pembaruan rilis publik **MantleBDS** dicatat di dokumen ini.
+
+## [1.0.0] - 2026-12-14 (Public Debut Release)
+
+Rilis publik perdana **MantleBDS v1.0.0** beserta **Modular Plugin SDK `MantleAPI v1`** untuk Minecraft Bedrock Dedicated Server (Linux x64, Universal GLIBC ≥ 2.30).
+
+### Runtime Optimizer & Performa
+- **25 Active Native Hooks & 18+ Auto-Resolvers:** Intersepsi aman lintas update BDS untuk `Level::tick`, `Dimension::tick`, `EntitySystemsManager`, `LevelChunkSaveManager`, `NetworkSystem`, serta 12+ sistem ECS AI/sensor/navigasi/hopper/liquid.
+- **True Native Tiered Distance EAR & NoAI:** Pengaturan frekuensi AI mob bertingkat berdasarkan jarak real-time ke player terdekat (dekat / sedang / jauh) hingga **True Native NoAI** di luar jarak beku (`ear_freeze_range: 40`), tanpa efek slowness palsu, serta dapat dikonfigurasi di `mantle/config.json`.
+- **Adaptive TPS Guard & Proactive Green-Zone Throttling:** Menjaga TPS tetap stabil di `20.00` dengan sistem Zona Hijau/Kuning/Merah, Tick Staggering, Smart Idle-Stroll Throttling, serta perlindungan penuh untuk Add-on, Villager, Boss, Pet, dan mob ber-NameTag.
+- **1-Click Performance Presets:** Perintah console `mantle preset <smp|ramai|anarchy|vanilla>` untuk menyesuaikan profil optimasi secara instan.
+- **Smart Memory Trimmer & Item/XP Guard:** Allocator tuning & auto `malloc_trim` berkala, plus penggabungan item stackable dan penjagaan XP-orb ekstrem di chunk padat.
+
+### Live Web Profiler & Diagnostik
+- **Built-in Live Web Profiler:** Grafik real-time TPS/MSPT/CPU/RAM, breakdown ECS/Dimension/Network, daftar Active Native Hooks, Custom Add-ons (termasuk pack di dalam folder world), serta deteksi IP publik otomatis — dengan 0% overhead saat dimatikan.
+- **Script & Add-on Health Monitor:** Memantau error & warning `[Scripting]` per 60 detik secara real-time untuk mendeteksi add-on penyebab lag (`HIGH LAG RISK` / `ERROR` / `SPAM WARN`).
+- **Auto-Spike Forensics & Hang Watchdog:** Peringatan otomatis saat terjadi lag spike (`>= 75 ms`) beserta breakdown penyebabnya, dump hang otomatis jika tick membeku `>= 20s`, **Startup Performance Advisor**, dan file log baru per-start (`mantle/logs/mantle-YYYY-MM-DD_HH-MM-SS.log`).
+- **Auto-Install World Inspector:** Behavior Pack pendamping terpasang dan terdaftar otomatis tanpa menimpa pack lain di `world_behavior_packs.json`.
+
+### Modular Plugin Framework (`MantleAPI v1`)
+- **14 Domain Sub-Interfaces (`MantleAPI.h`) + C++17 RAII Wrapper (`MantleAPI.hpp`):** `logger`, `events`, `commands`, `permissions`, `services`, `scheduler`, `players`, `worlds`, `entities`, `ui`, `scoreboard`, `messenger`, `diagnostics`, dan `unsafe`.
+- **Built-in Permission Engine:** Mendukung `registerPermission` (`TRUE`/`FALSE`/`OP`/`NOT_OP`), `hasPermission`, wildcard `PermissionAttachment`, pembacaan otomatis `permissions.json` BDS, integrasi command permission, dan *External Provider Hook*.
+- **Native Slash Commands, Events & Safe World Bridge:** Tab-completion native, `Silent Command Execution`, `EventBus` 6-level prioritas (`LOWEST`..`MONITOR`), `Plugin Dependency Ordering` (`depend`/`softDepend`), `Service Registry`, `Main-Thread Scheduler`, `Chunk State Query`, `Sync Block R/W`, `Pre-Login`, `Fake Seed`, `Anti-Xray`, `Anti-Dupe`, dan Native UI Forms.
+- **Keamanan Hosting & Distribusi:** Safe API by default, audit simbol ELF, verifikasi hash **SHA-256** (`MANTLE_PLUGIN_MODE=open|strict|off`), serta **SHA-256 Verified Auto-Updater** opsional di launcher.
