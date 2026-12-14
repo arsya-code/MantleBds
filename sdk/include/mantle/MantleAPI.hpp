@@ -3,6 +3,8 @@
 #include "MantleAPI.h"
 
 #include <cstdint>
+#include <functional>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -49,6 +51,88 @@ private:
     uint64_t id_ = 0;
 };
 
+class ScopedTask {
+public:
+    ScopedTask() = default;
+    ScopedTask(const MantleSchedulerApi* api, uint64_t id) : api_(api), id_(id) {}
+    ~ScopedTask() { reset(); }
+
+    ScopedTask(const ScopedTask&) = delete;
+    ScopedTask& operator=(const ScopedTask&) = delete;
+
+    ScopedTask(ScopedTask&& other) noexcept : api_(other.api_), id_(other.id_) {
+        other.api_ = nullptr;
+        other.id_ = 0;
+    }
+
+    ScopedTask& operator=(ScopedTask&& other) noexcept {
+        if (this != &other) {
+            reset();
+            api_ = other.api_;
+            id_ = other.id_;
+            other.api_ = nullptr;
+            other.id_ = 0;
+        }
+        return *this;
+    }
+
+    void reset() {
+        if (api_ && api_->cancelTask && id_ != 0) {
+            api_->cancelTask(id_);
+        }
+        api_ = nullptr;
+        id_ = 0;
+    }
+
+    uint64_t id() const { return id_; }
+    explicit operator bool() const { return id_ != 0; }
+
+private:
+    const MantleSchedulerApi* api_ = nullptr;
+    uint64_t id_ = 0;
+};
+
+class ScopedAttachment {
+public:
+    ScopedAttachment() = default;
+    ScopedAttachment(const MantlePermissionApi* api, uint64_t id) : api_(api), id_(id) {}
+    ~ScopedAttachment() { reset(); }
+
+    ScopedAttachment(const ScopedAttachment&) = delete;
+    ScopedAttachment& operator=(const ScopedAttachment&) = delete;
+
+    ScopedAttachment(ScopedAttachment&& other) noexcept : api_(other.api_), id_(other.id_) {
+        other.api_ = nullptr;
+        other.id_ = 0;
+    }
+
+    ScopedAttachment& operator=(ScopedAttachment&& other) noexcept {
+        if (this != &other) {
+            reset();
+            api_ = other.api_;
+            id_ = other.id_;
+            other.api_ = nullptr;
+            other.id_ = 0;
+        }
+        return *this;
+    }
+
+    void reset() {
+        if (api_ && api_->removeAttachment && id_ != 0) {
+            api_->removeAttachment(id_);
+        }
+        api_ = nullptr;
+        id_ = 0;
+    }
+
+    uint64_t id() const { return id_; }
+    explicit operator bool() const { return id_ != 0; }
+
+private:
+    const MantlePermissionApi* api_ = nullptr;
+    uint64_t id_ = 0;
+};
+
 class ItemStackBuilder {
 public:
     explicit ItemStackBuilder(std::string itemId, int32_t count = 1)
@@ -65,6 +149,8 @@ public:
     ItemStackBuilder& durabilityDamage(int32_t v) { durabilityDamage_ = v; return *this; }
     ItemStackBuilder& keepOnDeath(bool v = true) { keepOnDeath_ = v; return *this; }
     ItemStackBuilder& lockMode(std::string v) { lockMode_ = std::move(v); hasLock_ = true; return *this; }
+    ItemStackBuilder& customTagJson(std::string v) { customTagJson_ = std::move(v); hasCustomTag_ = true; return *this; }
+    ItemStackBuilder& nbtBase64(std::string v) { nbtBase64_ = std::move(v); hasNbt_ = true; return *this; }
 
     MantleItemStack build() const {
         lorePtrs_.clear();
@@ -89,6 +175,8 @@ public:
         st.durabilityDamage = durabilityDamage_;
         st.keepOnDeath = keepOnDeath_;
         st.lockMode = hasLock_ ? lockMode_.c_str() : nullptr;
+        st.customTagJson = hasCustomTag_ ? customTagJson_.c_str() : nullptr;
+        st.nbtBase64 = hasNbt_ ? nbtBase64_.c_str() : nullptr;
         return st;
     }
 
@@ -105,6 +193,10 @@ private:
     bool keepOnDeath_ = false;
     std::string lockMode_;
     bool hasLock_ = false;
+    std::string customTagJson_;
+    bool hasCustomTag_ = false;
+    std::string nbtBase64_;
+    bool hasNbt_ = false;
 
     mutable std::vector<const char*> lorePtrs_;
     mutable std::vector<MantleItemEnchantment> enchants_;
@@ -121,6 +213,9 @@ public:
     }
     void error(const std::string& plugin, const std::string& msg) const {
         if (api_ && api_->error) api_->error(plugin.c_str(), msg.c_str());
+    }
+    void debug(const std::string& plugin, const std::string& msg) const {
+        if (api_ && api_->debug) api_->debug(plugin.c_str(), msg.c_str());
     }
     const MantleLoggerApi* raw() const { return api_; }
 
@@ -289,9 +384,62 @@ public:
         return api_ && api_->cancelTask && api_->cancelTask(taskId);
     }
 
+    uint64_t runTaskAsync(MantleTaskCallback cb, void* userData = nullptr) const {
+        return (api_ && api_->runTaskAsync) ? api_->runTaskAsync(cb, userData) : 0;
+    }
+
+    // One-shot lambda overload (self-deleting trampoline)
+    bool runTask(std::function<void()> fn) const {
+        if (!api_ || !api_->runTask || !fn) return false;
+        auto* heapFn = new std::function<void()>(std::move(fn));
+        if (!api_->runTask(&oneShotTrampoline, heapFn)) {
+            delete heapFn;
+            return false;
+        }
+        return true;
+    }
+
+    uint64_t runTaskAsync(std::function<void()> fn) const {
+        if (!api_ || !api_->runTaskAsync || !fn) return 0;
+        auto* heapFn = new std::function<void()>(std::move(fn));
+        uint64_t id = api_->runTaskAsync(&oneShotTrampoline, heapFn);
+        if (id == 0) delete heapFn;
+        return id;
+    }
+
+    bool isPrimaryThread() const {
+        return api_ && api_->isPrimaryThread && api_->isPrimaryThread();
+    }
+
+    ScopedTask runEntityTaskLater(int64_t entityUniqueId, uint64_t delayTicks,
+                                  MantleTaskCallback cb, void* userData = nullptr) const {
+        uint64_t id = (api_ && api_->runEntityTaskLater)
+            ? api_->runEntityTaskLater(entityUniqueId, delayTicks, cb, userData) : 0;
+        return ScopedTask(api_, id);
+    }
+
+    ScopedTask runEntityTaskTimer(int64_t entityUniqueId, uint64_t delayTicks, uint64_t intervalTicks,
+                                  MantleTaskCallback cb, void* userData = nullptr) const {
+        uint64_t id = (api_ && api_->runEntityTaskTimer)
+            ? api_->runEntityTaskTimer(entityUniqueId, delayTicks, intervalTicks, cb, userData) : 0;
+        return ScopedTask(api_, id);
+    }
+
+    ScopedTask runRegionTaskLater(const std::string& dimension, int32_t chunkX, int32_t chunkZ,
+                                  uint64_t delayTicks, MantleTaskCallback cb, void* userData = nullptr) const {
+        uint64_t id = (api_ && api_->runRegionTaskLater)
+            ? api_->runRegionTaskLater(dimension.c_str(), chunkX, chunkZ, delayTicks, cb, userData) : 0;
+        return ScopedTask(api_, id);
+    }
+
     const MantleSchedulerApi* raw() const { return api_; }
 
 private:
+    static void oneShotTrampoline(void* ud) {
+        std::unique_ptr<std::function<void()>> fn(static_cast<std::function<void()>*>(ud));
+        if (fn && *fn) (*fn)();
+    }
+
     const MantleSchedulerApi* api_ = nullptr;
 };
 
@@ -347,6 +495,68 @@ private:
     const MantlePlayerApi* api_ = nullptr;
 };
 
+class StorageManager {
+public:
+    explicit StorageManager(const MantleStorageApi* api = nullptr) : api_(api) {}
+    bool setProperty(MantleStorageScope scope, const std::string& targetId,
+                     const std::string& key, const std::string& value) const {
+        return api_ && api_->setProperty &&
+               api_->setProperty(scope, targetId.c_str(), key.c_str(), value.c_str());
+    }
+    std::string getProperty(MantleStorageScope scope, const std::string& targetId,
+                            const std::string& key, const std::string& defVal = "") const {
+        if (!api_ || !api_->getProperty) return defVal;
+        char buf[1024];
+        if (!api_->getProperty(scope, targetId.c_str(), key.c_str(), buf, sizeof(buf))) return defVal;
+        return std::string(buf);
+    }
+    bool removeProperty(MantleStorageScope scope, const std::string& targetId, const std::string& key) const {
+        return api_ && api_->removeProperty && api_->removeProperty(scope, targetId.c_str(), key.c_str());
+    }
+    const MantleStorageApi* raw() const { return api_; }
+private:
+    const MantleStorageApi* api_ = nullptr;
+};
+
+class TextFormatter {
+public:
+    explicit TextFormatter(const MantleTextApi* api = nullptr) : api_(api) {}
+    std::string format(const std::string& miniText) const {
+        if (!api_ || !api_->formatMiniText) return miniText;
+        char buf[2048];
+        api_->formatMiniText(miniText.c_str(), buf, sizeof(buf));
+        return std::string(buf);
+    }
+    std::string strip(const std::string& text) const {
+        if (!api_ || !api_->stripFormatting) return text;
+        char buf[2048];
+        api_->stripFormatting(text.c_str(), buf, sizeof(buf));
+        return std::string(buf);
+    }
+    const MantleTextApi* raw() const { return api_; }
+private:
+    const MantleTextApi* api_ = nullptr;
+};
+
+class PluginManager {
+public:
+    explicit PluginManager(const MantlePluginApi* api = nullptr) : api_(api) {}
+    bool isPluginEnabled(const std::string& name) const {
+        return api_ && api_->isPluginEnabled && api_->isPluginEnabled(name.c_str());
+    }
+    uint64_t loadConfig(const std::string& pluginName, const std::string& fileName = "config.json") const {
+        return (api_ && api_->loadPluginConfig) ? api_->loadPluginConfig(pluginName.c_str(), fileName.c_str()) : 0;
+    }
+    bool saveDefaultConfig(const std::string& pluginName, const std::string& fileName,
+                           const std::string& defaultContent) const {
+        return api_ && api_->saveDefaultConfig &&
+               api_->saveDefaultConfig(pluginName.c_str(), fileName.c_str(), defaultContent.c_str());
+    }
+    const MantlePluginApi* raw() const { return api_; }
+private:
+    const MantlePluginApi* api_ = nullptr;
+};
+
 class Server {
 public:
     explicit Server(const MantleServerContext* ctx = nullptr) : ctx_(ctx) {}
@@ -356,7 +566,8 @@ public:
                ctx_->logger && ctx_->events && ctx_->commands && ctx_->permissions &&
                ctx_->services && ctx_->scheduler && ctx_->players && ctx_->worlds &&
                ctx_->entities && ctx_->ui && ctx_->scoreboard && ctx_->messenger &&
-               ctx_->diagnostics && ctx_->unsafe;
+               ctx_->diagnostics && ctx_->unsafe &&
+               ctx_->storage && ctx_->packets && ctx_->plugins && ctx_->recipes && ctx_->text;
     }
 
     uint32_t apiVersion() const { return ctx_ ? ctx_->apiVersion : 0; }
@@ -369,6 +580,9 @@ public:
     ServiceManager services() const { return ServiceManager(ctx_ ? ctx_->services : nullptr); }
     Scheduler scheduler() const { return Scheduler(ctx_ ? ctx_->scheduler : nullptr); }
     PlayerManager players() const { return PlayerManager(ctx_ ? ctx_->players : nullptr); }
+    StorageManager storage() const { return StorageManager(ctx_ ? ctx_->storage : nullptr); }
+    PluginManager plugins() const { return PluginManager(ctx_ ? ctx_->plugins : nullptr); }
+    TextFormatter text() const { return TextFormatter(ctx_ ? ctx_->text : nullptr); }
 
     const MantleWorldApi* worlds() const { return ctx_ ? ctx_->worlds : nullptr; }
     const MantleEntityApi* entities() const { return ctx_ ? ctx_->entities : nullptr; }
@@ -377,6 +591,8 @@ public:
     const MantleMessengerApi* messenger() const { return ctx_ ? ctx_->messenger : nullptr; }
     const MantleDiagnosticsApi* diagnostics() const { return ctx_ ? ctx_->diagnostics : nullptr; }
     const MantleUnsafeApi* unsafe() const { return ctx_ ? ctx_->unsafe : nullptr; }
+    const MantlePacketApi* packets() const { return ctx_ ? ctx_->packets : nullptr; }
+    const MantleRecipeApi* recipes() const { return ctx_ ? ctx_->recipes : nullptr; }
 
     const MantleServerContext* raw() const { return ctx_; }
 

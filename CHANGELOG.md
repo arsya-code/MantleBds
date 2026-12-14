@@ -2,6 +2,20 @@
 
 Semua pembaruan rilis publik **MantleBDS** dicatat di dokumen ini.
 
+## [1.1.0] - 2026-12-14
+
+### Fitur Baru
+- **Hide Seed (`fake_seed`):** Menyembunyikan seed asli world dari client dengan mode `random`, `fixed` (seed kustom), dan `per_player_random`, dilengkapi auto-guard `client-side-chunk-generation-enabled`.
+- **Native Anti-Xray (`anti_xray`):**
+  - **Mode 1 (*Hide Ores*):** Menyembunyikan sebagian ore tersembunyi di dalam batu/deepslate (saat ini masih tahap awal dan akan terus disempurnakan di rilis berikutnya).
+  - **Mode 2 (*Fake Ores*):** Mengisi dinding batu/deepslate/netherrack dengan fake ore secara menyeluruh di Overworld & Nether.
+- **Built-in Anti-Dupe Engine (`anti_dupe`):** Proteksi terhadap celah duplikasi (Bundle+Redstone, Piston Container, Concurrent Container, Portal Container, Illegal Stacks) dengan pilihan hukuman (`warn`, `kick`, `tempban`, `ban`, `ban-ip`) serta pesan kustom `kick_message` dan `ban_message`.
+- **Sistem BanList & Perintah Konsol:** Penambahan perintah `mantle ban`, `mantle tempban`, `mantle unban`, dan `mantle banlist` dengan penegakan otomatis saat player mencoba masuk kembali.
+- **Auto-Migrasi Config (`ConfigMigrator`):** Opsi baru otomatis ditambahkan ke `mantle/config.json` saat update versi tanpa menghapus settingan lama (dengan backup `mantle/config.json.bak`).
+- **Keamanan & Stabilitas:** Autentikasi token 256-bit + rate limit pada Web Profiler (`bind_address` default `127.0.0.1`), mode keamanan plugin `strict` default (`mantle trust`), monitoring Heap/Fragmentation, `ChunkGuard` `merge_only` default + perbaikan sinkronisasi `chunk_guard.enabled` saat startup.
+
+---
+
 ## [1.0.0] - 2026-12-14 (Public Debut Release)
 
 Rilis publik perdana **MantleBDS v1.0.0** beserta **Modular Plugin SDK `MantleAPI v1`** untuk Minecraft Bedrock Dedicated Server (Linux x64, Universal GLIBC ≥ 2.30).

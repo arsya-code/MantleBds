@@ -224,7 +224,8 @@ docker run --rm -v "$PWD:/src" -w /src gcc:11-bullseye \
    mantle plugins
    ```
    Mantle akan menampilkan status plugin, dependency, beserta **hash SHA-256** setiap `.so`.
-3. **Mode Keamanan Hosting (dikunci via Environment Variable di Egg panel):**
-   - `MANTLE_PLUGIN_MODE=open` *(default)*: muat `.so` dengan Safe API + anti-symlink + tolak `777` + audit simbol sensitif.
-   - `MANTLE_PLUGIN_MODE=strict`: hanya `.so` yang hash SHA-256-nya terdaftar di `mantle/trusted_plugins.txt` (path dapat di-override via `MANTLE_TRUSTED_PLUGINS`) yang boleh dimuat.
+2. **Mode Keamanan & Trust Model (Default: `strict`):**
+   - **Penting:** Plugin native `.so` dimuat ke dalam proses BDS yang sama (`dlopen`) dan memiliki hak akses proses penuh — **verifikasi SHA-256, audit simbol ELF, dan Permission Engine bukan merupakan OS sandbox**. Hanya muat plugin dari sumber tepercaya.
+   - `MANTLE_PLUGIN_MODE=strict` *(default aman)*: semua `.so` pihak ketiga dianggap **tidak tepercaya secara default** sampai hash SHA-256-nya terdaftar di `mantle/trusted_plugins.txt` (jalankan `mantle trust NamaPlugin.so` di console, atau arahkan ke file *read-only* hosting via `MANTLE_TRUSTED_PLUGINS`).
+   - `MANTLE_PLUGIN_MODE=open`: muat `.so` dengan Safe API + anti-symlink + tolak `777` + peringatan audit simbol sensitif (hanya untuk server dev/pribadi).
    - `MANTLE_PLUGIN_MODE=off`: blokir total semua `.so` eksternal (mode *Optimizer + Profiler Only*).
