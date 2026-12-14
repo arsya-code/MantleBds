@@ -8,7 +8,7 @@
 extern "C" {
 #endif
 
-// Baseline MantleAPI v1 
+// Baseline bersih MantleAPI v1 (Modular Native C ABI — 19 Domain Sub-Interfaces)
 #define MANTLE_API_VERSION 1
 
 // ============================================================================
@@ -1267,7 +1267,7 @@ typedef struct MantleSchedulerApi {
     uint64_t (*runTaskAsync)(MantleTaskCallback cb, void* userData);
     bool (*isPrimaryThread)(void);
 
-    // Lifecycle-Bound Scheduler
+    // Lifecycle-Bound Scheduler (API-24)
     uint64_t (*runEntityTaskLater)(int64_t entityUniqueId, uint64_t delayTicks,
                                    MantleTaskCallback cb, void* userData);
     uint64_t (*runEntityTaskTimer)(int64_t entityUniqueId, uint64_t delayTicks, uint64_t intervalTicks,
@@ -1457,7 +1457,7 @@ typedef struct MantleWorldApi {
     const MantleChunkSnapshot* (*getChunkSnapshot)(const char* dimension, int32_t chunkX, int32_t chunkZ);
     void (*freeChunkSnapshot)(const MantleChunkSnapshot* snapshot);
 
-    // World Environment, Light 
+    // World Environment, Light & WorldBorder (API-30)
     bool (*getBiomeAt)(const char* dimension, int32_t x, int32_t y, int32_t z,
                        char* outBiome, size_t bufSize);
     bool (*setBiomeAt)(const char* dimension, int32_t x, int32_t y, int32_t z,
