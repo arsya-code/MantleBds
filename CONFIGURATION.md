@@ -1,14 +1,102 @@
-# Panduan Konfigurasi MantleBDS (`mantle/config.json`)
+# Panduan Konfigurasi Lengkap MantleBDS (`mantle/config.json`)
 
-Semua pengaturan utama **MantleBDS** tersimpan di file `mantle/config.json` yang dibuat otomatis saat server pertama kali dijalankan.
+Semua pengaturan **MantleBDS** tersimpan di `mantle/config.json` yang dibuat otomatis saat server pertama kali menyala.
 
-> **Auto-Migrasi Config (`ConfigMigrator`):** Setiap kali kamu memperbarui `mantle.so` ke versi terbaru, MantleBDS otomatis menambahkan opsi-opsi baru ke `mantle/config.json` **tanpa menghapus atau menimpa settingan lamamu** (backup otomatis disimpan di `mantle/config.json.bak`).
+> **Auto-Migrasi Config (`ConfigMigrator`):** Saat kamu update `mantle.so` ke versi baru, opsi-opsi baru otomatis ditambahkan ke `mantle/config.json` **tanpa mengubah settingan lamamu** (backup otomatis tersimpan di `mantle/config.json.bak`).
 
 ---
 
-## 1. Setup Web Viewer / Live Profiler (`web_viewer`)
+## 1. Pengaturan Umum (Root)
 
-Web Profiler bawaan **nonaktif secara default (`0%` beban)** dan hanya mengikat ke `127.0.0.1` demi keamanan.
+| Key | Default | Fungsi |
+| --- | --- | --- |
+| `version` | `"1.0.0"` | Versi skema konfigurasi internal MantleBDS |
+| `optimizer_enabled` | `true` | Saklar utama seluruh mesin optimasi (RAM trimmer, EAR, collision cap, idle-stroll) |
+| `console_commands_enabled` | `true` | Mengaktifkan perintah konsol `mantle ...` |
+| `plugins_enabled` | `true` | Mengaktifkan pemuatan plugin native `.so` dari `mantle/plugins/` |
+| `auto_install_inspector` | `true` | Otomatis memasang & mendaftarkan Behavior Pack `mantle_inspector` (World Inspector, ChunkGuard, Anti-Dupe, reveal Anti-Xray) tanpa menimpa pack lain |
+
+---
+
+## 2. Optimasi RAM (`memory_trim`)
+
+```json
+"memory_trim": {
+  "enabled": true,
+  "interval_sec": 300,
+  "high_watermark_mb": 0,
+  "tune_allocator": true
+}
+```
+
+| Key | Default | Fungsi |
+| --- | --- | --- |
+| `enabled` | `true` | Mengaktifkan pembersihan RAM heap glibc adaptif (`malloc_trim`) di background |
+| `interval_sec` | `300` | Interval pemeriksaan pembersihan RAM (dalam detik, minimal `60`s cooldown dan otomatis ditunda saat server sibuk `MSPT >= 30 ms`) |
+| `high_watermark_mb` | `0` | Batas RAM darurat (MiB) untuk memicu trim lebih cepat (`0` = nonaktif) |
+| `tune_allocator` | `true` | Mengoptimalkan allocator glibc (`M_ARENA_MAX=4`, `M_TRIM/MMAP_THRESHOLD=4MB`) agar RAM server tidak cepat membengkak |
+
+---
+
+## 3. Penjaga TPS (`tps_guard`)
+
+```json
+"tps_guard": {
+  "yellow_zone_mspt": 35.0,
+  "red_zone_mspt": 43.0
+}
+```
+
+| Key | Default | Fungsi |
+| --- | --- | --- |
+| `yellow_zone_mspt` | `35.0` | Ambang MSPT masuk **Zona Kuning** (mulai menurunkan beban AI & kolisi mob secara halus) |
+| `red_zone_mspt` | `43.0` | Ambang MSPT masuk **Zona Merah** (throttling agresif, penundaan chunk save sementara, dan trim RAM otomatis untuk menjaga TPS tetap `20.00`) |
+
+---
+
+## 4. Optimasi Mob & AI (`entity_optimizer`)
+
+```json
+"entity_optimizer": {
+  "ear_enabled": true,
+  "ear_near_range": 16,
+  "ear_near_divisor": 2,
+  "ear_mid_range": 28,
+  "ear_mid_divisor": 4,
+  "ear_freeze_range": 40,
+  "ear_far_divisor": 6,
+  "ear_activation_range": 28,
+  "ear_idle_skip_interval": 4,
+  "idle_stroll_throttle": true,
+  "idle_stroll_divisor": 3,
+  "collision_cap_enabled": true,
+  "max_collisions_per_tick": 6,
+  "protect_non_vanilla_namespaces": true,
+  "protect_named_entities": true,
+  "ignored_namespaces": ["custom", "boss", "decor"],
+  "ignored_entities": ["minecraft:ender_dragon", "minecraft:wither", "minecraft:warden"]
+}
+```
+
+| Key | Default | Fungsi |
+| --- | --- | --- |
+| `ear_enabled` | `true` | Mengaktifkan **True Native Tiered Distance EAR & NoAI** (mengatur frekuensi AI mob sesuai jarak ke player tanpa efek slowness palsu) |
+| `ear_near_range` / `ear_near_divisor` | `16` / `2` | Mob dalam jarak `<= 16` blok menjalankan AI setiap `1/2` tick (set divisor ke `1` jika ingin AI 100% penuh di dekat player) |
+| `ear_mid_range` / `ear_mid_divisor` | `28` / `4` | Mob di jarak `16..28` blok menjalankan AI setiap `1/4` tick |
+| `ear_freeze_range` / `ear_far_divisor` | `40` / `6` | Mob di jarak `28..40` blok menjalankan AI setiap `1/6` tick; di luar `> 40` blok masuk **True Native NoAI** (benar-benar diam) |
+| `ear_activation_range` / `ear_idle_skip_interval` | `28` / `4` | Parameter cadangan aktivasi & interval idle AI |
+| `idle_stroll_throttle` / `idle_stroll_divisor` | `true` / `3` | Mengurangi pathfinding jalan-jalan acak mob saat idle (`1/3` kesempatan di Zona Hijau) |
+| `collision_cap_enabled` / `max_collisions_per_tick` | `true` / `6` | Membatasi dorongan kolisi mob di kandang padat agar tidak membebani CPU |
+| `protect_non_vanilla_namespaces` | `true` | Melindungi seluruh mob custom Add-on (bukan `minecraft:`) agar tidak terkena throttling |
+| `protect_named_entities` | `true` | Melindungi mob yang memiliki NameTag agar tetap normal |
+| `ignored_namespaces` | `["custom", ...]` | Daftar namespace tambahan yang selalu dikecualikan dari throttling |
+| `ignored_entities` | `["minecraft:ender_dragon", ...]` | Daftar entity spesifik (Boss, dll.) yang selalu berjalan 100% penuh |
+
+---
+
+## 5. Setup Web Viewer / Live Profiler (`web_viewer`)
+
+Web Profiler **nonaktif secara default (`0%` beban)** dan mengikat ke `127.0.0.1` demi keamanan.
 
 ```json
 "web_viewer": {
@@ -16,28 +104,56 @@ Web Profiler bawaan **nonaktif secara default (`0%` beban)** dan hanya mengikat 
   "bind_address": "127.0.0.1",
   "port": 19136,
   "public_host": "",
-  "rate_limit_per_min": 120,
-  "auto_install_inspector": true
+  "rate_limit_per_min": 120
 }
 ```
 
-### Cara Mengakses Web Profiler dari Browser (VPS / Pterodactyl / Calagopus)
-1. Buka port tambahan di panel hosting / firewall VPS kamu (contoh: `19136` TCP).
-2. Ubah `"bind_address": "0.0.0.0"` di `mantle/config.json` (jika ingin mengakses langsung dari internet) dan sesuaikan `"port"` dengan alokasi port panelmu.
-   - *(Opsional)* Jika IP publik tidak terdeteksi otomatis, isi `"public_host": "IP_ATAU_DOMAIN_KAMU"`.
-   - *(Lebih aman)* Biarkan `"bind_address": "127.0.0.1"` lalu akses via SSH Tunnel (`ssh -L 19136:127.0.0.1:19136 user@vps`).
-3. Jalankan `mantle reload` atau restart server, lalu ketik di konsol:
-   ```text
-   mantle profiler start
-   ```
-4. Salin URL lengkap beserta `?token=...` yang muncul di konsol ke browser. Token acak 256-bit tersimpan aman di `mantle/web_token` (`chmod 600`).
-5. Setelah selesai memantau, ketik `mantle profiler stop` untuk mematikan Web Viewer & menyimpan laporan HTML ke `mantle/reports/`.
+| Key | Default | Fungsi |
+| --- | --- | --- |
+| `enabled` | `false` | Jika `true`, Web Profiler otomatis aktif saat server menyala (disarankan `false`, nyalakan manual saat perlu dengan `mantle profiler start`) |
+| `bind_address` | `"127.0.0.1"` | Alamat bind HTTP server (`"127.0.0.1"` hanya lokal/SSH tunnel; ubah ke `"0.0.0.0"` agar bisa dibuka dari internet via port panel/VPS) |
+| `port` | `19136` | Port TCP untuk Web Viewer (sesuaikan dengan port tambahan di Pterodactyl / Calagopus / firewall VPS) |
+| `public_host` | `""` | IP atau domain publik manual bila deteksi IP publik otomatis tidak sesuai |
+| `rate_limit_per_min` | `120` | Batas maksimal request HTTP per menit per IP |
+
+### Cara Membuka Web Profiler
+1. Pastikan port TCP (misal `19136`) sudah dibuka di panel hosting / firewall VPS.
+2. Ubah `"bind_address": "0.0.0.0"` di `mantle/config.json` lalu ketik `mantle reload` (atau restart server).
+3. Ketik di konsol: `mantle profiler start`
+4. Buka URL lengkap beserta `?token=...` yang tampil di konsol (token 256-bit tersimpan di `mantle/web_token`).
+5. Ketik `mantle profiler stop` setelah selesai untuk mematikan Web Viewer & menyimpan laporan HTML di `mantle/reports/`.
 
 ---
 
-## 2. Setup Hide Seed (`fake_seed`)
+## 6. Setup ChunkGuard (`chunk_guard`)
 
-Menyembunyikan seed asli world agar player tidak bisa memakai pencari struktur/biome (Chunkbase, dll.).
+Menjaga chunk dari tumpukan mob atau item drop ekstrem.
+
+```json
+"chunk_guard": {
+  "enabled": true,
+  "max_mobs_per_chunk": 100,
+  "max_items_per_chunk": 100,
+  "check_interval_sec": 10,
+  "item_cleanup_policy": "merge_only",
+  "max_chunks_per_tick": 6
+}
+```
+
+| Key | Default | Fungsi |
+| --- | --- | --- |
+| `enabled` | `true` | Mengaktifkan/mematikan ChunkGuard (`false` = benar-benar nonaktif sejak boot) |
+| `max_mobs_per_chunk` | `100` | Batas mob biasa per chunk (Boss, Villager, Pet, NameTag, & mob Add-on dilindungi) |
+| `max_items_per_chunk` | `100` | Ambang jumlah item drop per chunk sebelum penggabungan/pembersihan berjalan |
+| `check_interval_sec` | `10` | Interval pemindaian ChunkGuard (detik) |
+| `item_cleanup_policy` | `"merge_only"` | `"merge_only"` = hanya menggabungkan stack item (paling aman, tidak pernah menghapus item berharga); `"cull_excess"` = memangkas kelebihan item biasa di atas batas |
+| `max_chunks_per_tick` | `6` | Batas jumlah chunk yang diproses per tick agar pemindaian tidak menimbulkan lag spike |
+
+---
+
+## 7. Setup Hide Seed (`fake_seed`)
+
+Menyembunyikan seed asli world agar tidak bisa disalin player atau dimasukkan ke pencari struktur/biome.
 
 ```json
 "fake_seed": {
@@ -48,18 +164,24 @@ Menyembunyikan seed asli world agar player tidak bisa memakai pencari struktur/b
 }
 ```
 
-- **`enabled`**: Ubah ke `true` untuk mengaktifkan.
-- **`mode`**:
-  - `"random"` — menghasilkan seed palsu acak setiap server menyala.
-  - `"fixed"` — menggunakan angka seed dari field `"seed"` (contoh: `"seed": 999`).
-- **`per_player_random`**: Jika `true` (pada mode `"random"`), setiap player yang login mendapat seed palsu berbeda.
-- **Kontrol cepat via konsol:** `mantle fakeseed on`, `mantle fakeseed off`, `mantle fakeseed set <angka>`, `mantle fakeseed random`.
+| Key | Default | Fungsi |
+| --- | --- | --- |
+| `enabled` | `false` | Ubah ke `true` untuk menyembunyikan seed asli world |
+| `mode` | `"random"` | `"random"` = seed acak setiap start; `"fixed"` = memakai angka pasti dari field `seed` |
+| `seed` | `0` | Angka seed palsu yang ditampilkan ke client saat `mode` bernilai `"fixed"` (contoh: `999`) |
+| `per_player_random` | `false` | Jika `true` (pada mode `"random"`), setiap player menerima seed palsu yang berbeda-beda |
 
-> **PENTING (`server.properties`):** Pastikan `client-side-chunk-generation-enabled=false` di `server.properties` lalu restart server. Jika bernilai `true`, MantleBDS otomatis menahan `fake_seed` demi mencegah bug terrain/chunk mismatch di client.
+> **PENTING (`server.properties`):** Wajib set `client-side-chunk-generation-enabled=false` di `server.properties` lalu restart server. Jika masih `true`, MantleBDS otomatis menahan `fake_seed` demi mencegah chunk mismatch di client.
+
+### Preview Hide Seed
+| Sebelum (`fake_seed.enabled: false`) | Sesudah (`fake_seed.enabled: true`, `mode: "fixed"`, `seed: 999`) |
+| :---: | :---: |
+| ![Config Fake Seed OFF](assets/showcase/fake-seed-config-off.png) | ![Config Fake Seed ON](assets/showcase/fake-seed-config-on.png) |
+| ![Seed Asli](assets/showcase/fake-seed-before.png) | ![Seed Palsu 999](assets/showcase/fake-seed-after.png) |
 
 ---
 
-## 3. Setup Native Anti-Xray (`anti_xray`)
+## 8. Setup Native Anti-Xray (`anti_xray`)
 
 Melindungi ore dari resource pack / client X-ray langsung di level paket chunk BDS.
 
@@ -71,114 +193,110 @@ Melindungi ore dari resource pack / client X-ray langsung di level paket chunk B
   "max_y_nether": 128,
   "update_radius": 2,
   "fake_ore_density": 1.0,
-  "obfuscate_chunk_edges": false
+  "obfuscate_chunk_edges": false,
+  "hidden_blocks": [ ... ],
+  "replacement_blocks": [ ... ]
 }
 ```
 
-- **`enabled`**: Ubah ke `true` untuk mengaktifkan.
-- **`mode`**:
-  - **`1` (*Hide Ores*)**: Menyembunyikan ore yang tertutup blok padat agar tampak seperti batu/deepslate biasa. *(Catatan: Mode 1 saat ini masih terus disempurnakan di rilis mendatang.)*
-  - **`2` (*Fake Ores*)**: Mengisi blok padat di bawah tanah (Overworld & Nether) dengan ore palsu secara penuh sehingga pengguna X-ray tidak dapat membedakan ore asli dan palsu. **Direkomendasikan untuk proteksi maksimal.**
-- **`max_y_overworld` / `max_y_nether`**: Batas ketinggian Y maksimal yang diproses Anti-Xray.
-- **`update_radius`**: Radius blok yang langsung di-reveal otomatis saat player menghancurkan/membuka blok di dekat ore.
-- **`fake_ore_density`**: Kepadatan ore palsu pada Mode 2 (`0.1` – `1.0`).
-- **Kontrol cepat via konsol:** `mantle antixray on`, `mantle antixray off`, `mantle antixray mode 1`, `mantle antixray mode 2`, `mantle antixray stats`.
+| Key | Default | Fungsi |
+| --- | --- | --- |
+| `enabled` | `false` | Ubah ke `true` untuk mengaktifkan Native Anti-Xray |
+| `mode` | `1` | **`1` (*Hide Ores*)**: menyembunyikan sebagian ore tersembunyi *(masih tahap penyempurnaan di rilis berikutnya)*; **`2` (*Fake Ores*)**: memenuhi dinding batu/deepslate/netherrack dengan fake ore di Overworld & Nether **(rekomendasi)** |
+| `max_y_overworld` | `64` | Ketinggian Y maksimal di Overworld yang diproses Anti-Xray |
+| `max_y_nether` | `128` | Ketinggian Y maksimal di Nether yang diproses Anti-Xray |
+| `update_radius` | `2` | Radius blok yang langsung di-reveal otomatis saat player menghancurkan/membuka blok di sekitar ore |
+| `fake_ore_density` | `1.0` | Kepadatan ore palsu pada Mode 2 (`0.1` – `1.0`) |
+| `obfuscate_chunk_edges` | `false` | Apakah ikut mengaburkan blok di tepi batas chunk (`false` lebih ringan & minim glitch visual) |
+| `hidden_blocks` | *(daftar ore)* | Daftar ID blok ore yang disembunyikan (Mode 1) atau dijadikan ore palsu (Mode 2) |
+| `replacement_blocks` | *(daftar batu/tanah/netherrack)* | Daftar ID blok padat yang digunakan sebagai pengganti (Mode 1) atau target penyisipan ore palsu (Mode 2) |
 
-> **Saran (`server.properties`):** Set `client-side-chunk-generation-enabled=false` di `server.properties` agar chunk baru selalu melewati Anti-Xray server sebelum dikirim ke client.
+> **Saran (`server.properties`):** Set `client-side-chunk-generation-enabled=false` di `server.properties` agar semua chunk baru diproses oleh Anti-Xray server.
+
+### Preview Native Anti-Xray (Overworld & Nether)
+
+**Overworld:**
+| Anti-Xray OFF | Mode 1 (*Hide Ores* — tahap penyempurnaan) | Mode 2 (*Fake Ores*) |
+| :---: | :---: | :---: |
+| ![Overworld OFF](assets/showcase/antixray-overworld-off.jpg) | ![Overworld Mode 1](assets/showcase/antixray-overworld-mode1.jpg) | ![Overworld Mode 2](assets/showcase/antixray-overworld-mode2.jpg) |
+
+**Nether:**
+| Anti-Xray OFF | Mode 2 (*Fake Ores* — Ancient Debris & Nether Ores) |
+| :---: | :---: |
+| ![Nether OFF](assets/showcase/antixray-nether-off.jpg) | ![Nether Mode 2](assets/showcase/antixray-nether-mode2.jpg) |
 
 ---
 
-## 4. Setup Built-in Anti-Dupe (`anti_dupe`)
-
-Mencegah metode duplikasi item umum di Bedrock Edition (nonaktif secara default agar `0%` overhead bila tidak dipakai).
+## 9. Setup Built-in Anti-Dupe (`anti_dupe`)
 
 ```json
 "anti_dupe": {
   "enabled": false,
-  "block_bundle_redstone": true,
+  "block_bundle_redstone_dupe": true,
   "block_piston_container": true,
   "block_concurrent_container": true,
   "block_portal_container": true,
   "block_illegal_stacks": true,
   "action": "warn",
   "tempban_duration_sec": 3600,
-  "kick_message": "Terdeteksi percobaan duplikasi item ({type}).",
-  "ban_message": "Akun Anda di-ban karena percobaan duplikasi item ({type})."
+  "kick_message": "§c[Mantle Anti-Dupe] Kamu di-kick karena terdeteksi percobaan duplikasi ({type})!",
+  "ban_message": "§c[Mantle Anti-Dupe] Kamu di-ban karena terdeteksi percobaan duplikasi ({type})!"
 }
 ```
 
-- **Proteksi yang tersedia:**
-  - `block_bundle_redstone`: Memblokir celah duplikasi Bundle + Dropper/Hopper Redstone Clock.
-  - `block_piston_container`: Memblokir piston yang mendorong container berisi Bundle (shulker/furnace normal tetap aman).
-  - `block_concurrent_container`: Mencegah dua player mengeksploitasi container yang sama secara bersamaan.
-  - `block_portal_container`: Mencegah eksploitasi container di dekat portal.
-  - `block_illegal_stacks`: Membersihkan item dengan jumlah stack tidak wajar.
-- **Pilihan `action` (hukuman saat terdeteksi):**
-  - `"warn"` — blokir aksi & catat ke `mantle/logs/antidupe.log` (default aman).
-  - `"kick"` — blokir + kick player menggunakan `kick_message`.
-  - `"tempban"` — blokir + ban sementara selama `tempban_duration_sec` detik (minimal `60`) + kick menggunakan `ban_message`.
-  - `"ban"` — blokir + ban permanen + kick menggunakan `ban_message`.
-  - `"ban-ip"` — blokir + ban IP & ban akun + kick menggunakan `ban_message`.
-- **Placeholder pesan (`kick_message` & `ban_message`):** `{player}`, `{type}`, `{detail}`.
-- **Kontrol cepat via konsol:** `mantle antidupe on|off|status`, `mantle antidupe action <warn|kick|tempban|ban|ban-ip>`.
+| Key | Default | Fungsi |
+| --- | --- | --- |
+| `enabled` | `false` | Saklar utama Built-in Anti-Dupe (`0%` beban saat `false`) |
+| `block_bundle_redstone_dupe` | `true` | Memblokir duplikasi Bundle dengan Dropper/Hopper Redstone Clock |
+| `block_piston_container` | `true` | Memblokir piston yang mendorong container berisi Bundle (shulker/furnace normal tetap aman) |
+| `block_concurrent_container` | `true` | Mencegah eksploitasi akses container bersamaan oleh 2 player |
+| `block_portal_container` | `true` | Mencegah eksploitasi container di dekat portal |
+| `block_illegal_stacks` | `true` | Membersihkan item dengan jumlah stack ilegal/melebihi batas |
+| `action` | `"warn"` | Tindakan saat player ketahuan dupe: `"warn"` (log saja), `"kick"`, `"tempban"`, `"ban"`, atau `"ban-ip"` |
+| `tempban_duration_sec` | `3600` | Durasi ban sementara dalam detik saat `action` bernilai `"tempban"` (minimal `60` detik) |
+| `kick_message` | `...` | Pesan yang tampil saat player di-kick (mendukung placeholder `{player}`, `{type}`, `{detail}`) |
+| `ban_message` | `...` | Pesan yang tampil saat player di-ban / tempban / ban-ip (mendukung `{player}`, `{type}`, `{detail}`) |
+
+Log deteksi tersimpan di `mantle/logs/antidupe.log`.
 
 ---
 
-## 5. Manajemen BanList (Konsol)
+## 10. Sistem BanList (Konsol)
 
-Data ban tersimpan permanen di `mantle/bans.json` dan ditegakkan otomatis setiap kali player mencoba login kembali.
+Data ban tersimpan di `mantle/bans.json` dan ditegakkan otomatis saat player mencoba masuk kembali.
 
 | Perintah Konsol | Fungsi |
 | --- | --- |
-| `mantle banlist` | Menampilkan semua player/IP yang sedang di-ban beserta sisa durasi `tempban` & alasan |
+| `mantle banlist` | Lihat semua player/IP yang sedang di-ban (status permanen / sisa durasi `tempban` & alasan) |
 | `mantle ban <nama> [alasan]` | Ban permanen player dan langsung mengeluarkannya dari server |
-| `mantle tempban <nama> <detik> [alasan]` | Ban sementara player (otomatis bebas setelah durasi berakhir) |
-| `mantle unban <nama\|xuid\|ip>` | Mencabut ban player/XUID/IP dari BanList |
+| `mantle tempban <nama> <detik> [alasan]` | Ban sementara player (otomatis ter-unban ketika waktu habis) |
+| `mantle unban <nama\|xuid\|ip>` | Cabut ban player, XUID, atau IP dari BanList |
 
 ---
 
-## 6. Setup ChunkGuard (`chunk_guard`)
-
-Menjaga chunk agar tidak membeku akibat peternakan mob ekstrem atau tumpukan item drop.
+## 11. Keamanan Plugin (`plugin_security`) & Auto-Updater (`updater`)
 
 ```json
-"chunk_guard": {
-  "enabled": true,
-  "max_mobs_per_chunk": 100,
-  "max_items_per_chunk": 100,
-  "interval_sec": 10,
-  "item_policy": "merge_only",
-  "max_chunks_per_tick": 6
-}
-```
-
-- **`item_policy`**:
-  - `"merge_only"` *(default aman)* — hanya menggabungkan item stackable tanpa menghapus item berharga/non-stackable.
-  - `"cull_excess"` *(opt-in)* — memangkas kelebihan item biasa di atas batas `max_items_per_chunk` sambil tetap melindungi item berharga.
-- **`max_chunks_per_tick`**: Batas chunk yang dipindai per tick agar tidak menyebabkan spike.
-- Jika `"enabled": false`, ChunkGuard tidak akan dijalankan sama sekali sejak startup.
-
----
-
-## 7. Keamanan Plugin (`plugins`)
-
-```json
-"plugins": {
-  "enabled": true,
-  "security_mode": "strict",
+"plugin_security": {
+  "mode": "strict",
   "allow_privileged_hooks": false
+},
+"updater": {
+  "check_updates": true,
+  "auto_update": false
 }
 ```
 
-- **`security_mode`**:
-  - `"strict"` *(default aman)* — hanya memuat plugin `.so` yang sudah disetujui hash SHA-256-nya lewat perintah `mantle trust <NamaPlugin.so>`.
-  - `"open"` — memuat semua `.so` di `mantle/plugins/` sambil tetap mencatat audit simbol ELF & SHA-256.
-  - `"off"` — menonaktifkan pemuatan plugin eksternal.
-- Pengelola hosting dapat mengunci mode ini melalui environment variable `MANTLE_PLUGIN_MODE=strict|open|off`.
+| Key | Default | Fungsi |
+| --- | --- | --- |
+| `plugin_security.mode` | `"strict"` | `"strict"` = hanya memuat plugin `.so` yang sudah di-approve lewat `mantle trust <file.so>`; `"open"` = muat semua `.so` dengan audit ELF & SHA-256; `"off"` = matikan plugin eksternal (bisa dikunci hosting via `MANTLE_PLUGIN_MODE`) |
+| `plugin_security.allow_privileged_hooks` | `false` | Jika `false`, plugin tidak diizinkan memanggil raw `scanSignature` / `installHook` langsung ke memori BDS |
+| `updater.check_updates` | `true` | Mengecek notifikasi rilis baru di GitHub saat startup |
+| `updater.auto_update` | `false` | Jika `true`, launcher otomatis mengunduh & memverifikasi SHA-256 update terbaru (bisa dikunci via `MANTLE_AUTO_UPDATE=off`) |
 
 ---
 
-## 8. Ringkasan Perintah Konsol `mantle`
+## 12. Ringkasan Perintah Konsol `mantle`
 
 - `mantle help` — Daftar semua perintah MantleBDS
 - `mantle tps` / `mantle health` / `mantle stats` / `mantle profile` — Pantau performa real-time

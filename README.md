@@ -22,7 +22,7 @@
 - **Adaptive TPS Guard & 27 Active Native Hooks:**
   Menjaga TPS tetap stabil di `20.00` dengan sistem Zona Hijau/Kuning/Merah, **Proactive Green-Zone ECS Throttling**, **True Native Tiered Distance EAR & NoAI** (`> 40` blok, tanpa efek slowness palsu, melindungi Add-on/Villager/Boss/Pet/NameTag), serta **1-Click Presets** (`mantle preset <smp|ramai|anarchy|vanilla>`).
 - **Hide Seed (`fake_seed`) & Native Anti-Xray (`anti_xray`):**
-  Menyembunyikan seed asli world dari client (`random` / `fixed` / `per_player_random`) dan melindungi ore dari X-ray melalui **Mode 1** (*Hide Ores*, terus disempurnakan) serta **Mode 2** (*Fake Ores* yang memenuhi dinding batu/netherrack di Overworld & Nether).
+  Menyembunyikan seed asli world dari client (`random` / `fixed` / `per_player_random`) dan melindungi ore dari X-ray melalui **Mode 1** (*Hide Ores*, terus disempurnakan) serta **Mode 2** (*Fake Ores* yang memenuhi dinding batu/deepslate/netherrack di Overworld & Nether).
 - **Built-in Anti-Dupe & Sistem BanList:**
   Mencegah celah duplikasi populer (Bundle+Redstone, Piston Container, Concurrent Container, Portal Container, Illegal Stacks) dengan hukuman fleksibel (`warn`, `kick`, `tempban`, `ban`, `ban-ip`), custom `kick_message` / `ban_message`, serta manajemen ban langsung dari konsol (`mantle ban`, `mantle tempban`, `mantle unban`, `mantle banlist`).
 - **Built-in Live Web Profiler + Auto-Install World Inspector:**
@@ -31,6 +31,26 @@
   Saat update versi MantleBDS, opsi baru otomatis ditambahkan ke `mantle/config.json` tanpa menghapus settingan lama (disertai backup otomatis `mantle/config.json.bak`).
 - **Modular Plugin Framework (`MantleAPI v1`):**
   14 domain sub-interfaces (`MantleAPI.h`) + wrapper C++17 RAII (`MantleAPI.hpp`), Built-in Permission Engine, Native Slash Commands + Tab Completion, dan keamanan plugin `strict` by default (`mantle trust <file.so>`).
+
+---
+
+## Preview Fitur (`v1.1.0`)
+
+### Hide Seed (`fake_seed`)
+| Sebelum (`enabled: false`) | Sesudah (`mode: "fixed"`, `seed: 999`) |
+| :---: | :---: |
+| ![Seed Asli](assets/showcase/fake-seed-before.png) | ![Seed Palsu](assets/showcase/fake-seed-after.png) |
+
+### Native Anti-Xray (`anti_xray`)
+| Overworld (OFF) | Overworld (Mode 1) | Overworld (Mode 2 — Fake Ores) |
+| :---: | :---: | :---: |
+| ![Overworld OFF](assets/showcase/antixray-overworld-off.jpg) | ![Overworld Mode 1](assets/showcase/antixray-overworld-mode1.jpg) | ![Overworld Mode 2](assets/showcase/antixray-overworld-mode2.jpg) |
+
+| Nether (OFF) | Nether (Mode 2 — Fake Ores) |
+| :---: | :---: |
+| ![Nether OFF](assets/showcase/antixray-nether-off.jpg) | ![Nether Mode 2](assets/showcase/antixray-nether-mode2.jpg) |
+
+> Lihat panduan lengkap setiap opsi `mantle/config.json` di [**CONFIGURATION.md**](CONFIGURATION.md).
 
 ---
 
@@ -57,7 +77,7 @@
    chmod +x bedrock_server.bin
    ```
 4. Ekstrak `bedrock_server` (Mantle Launcher) dan `mantle.so` ke folder root server BDS, lalu jalankan seperti biasa (`./bedrock_server`).
-5. Baca [**CONFIGURATION.md**](CONFIGURATION.md) untuk panduan lengkap setup **Web Viewer**, **Hide Seed**, **Anti-Xray**, **Anti-Dupe**, **BanList**, dan **ChunkGuard**.
+5. Baca [**CONFIGURATION.md**](CONFIGURATION.md) untuk penjelasan lengkap seluruh isi `mantle/config.json` serta cara setup **Web Viewer**, **Hide Seed**, **Anti-Xray**, **Anti-Dupe**, **BanList**, dan **ChunkGuard**.
 
 ---
 
