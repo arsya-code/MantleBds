@@ -8,7 +8,7 @@
 extern "C" {
 #endif
 
-// Baseline bersih MantleAPI v1 (Paper-Style Modular Native C ABI — 19 Domain Sub-Interfaces)
+// Baseline MantleAPI v1 
 #define MANTLE_API_VERSION 1
 
 // ============================================================================
@@ -1267,7 +1267,7 @@ typedef struct MantleSchedulerApi {
     uint64_t (*runTaskAsync)(MantleTaskCallback cb, void* userData);
     bool (*isPrimaryThread)(void);
 
-    // Lifecycle-Bound Scheduler ala Paper/Folia (API-24)
+    // Lifecycle-Bound Scheduler
     uint64_t (*runEntityTaskLater)(int64_t entityUniqueId, uint64_t delayTicks,
                                    MantleTaskCallback cb, void* userData);
     uint64_t (*runEntityTaskTimer)(int64_t entityUniqueId, uint64_t delayTicks, uint64_t intervalTicks,
@@ -1339,7 +1339,7 @@ typedef struct MantlePlayerApi {
     bool (*getXuidByName)(const char* playerName, char* outXuid, size_t bufSize);
     bool (*getNameByXuid)(const char* xuid, char* outName, size_t bufSize);
 
-    // Paper-Style Server Primitives: BanList, Whitelist, Cooldown, Per-Player Env & Input Lock (API-33)
+    // Server Primitives: BanList, Whitelist, Cooldown, Per-Player Env & Input Lock (API-33)
     bool (*banPlayer)(const char* nameOrXuid, const char* reason,
                       int64_t expiresAtEpochSec, const char* source);
     bool (*banIp)(const char* ipAddress, const char* reason,
@@ -1457,7 +1457,7 @@ typedef struct MantleWorldApi {
     const MantleChunkSnapshot* (*getChunkSnapshot)(const char* dimension, int32_t chunkX, int32_t chunkZ);
     void (*freeChunkSnapshot)(const MantleChunkSnapshot* snapshot);
 
-    // World Environment, Light & Paper-Style WorldBorder (API-30)
+    // World Environment, Light 
     bool (*getBiomeAt)(const char* dimension, int32_t x, int32_t y, int32_t z,
                        char* outBiome, size_t bufSize);
     bool (*setBiomeAt)(const char* dimension, int32_t x, int32_t y, int32_t z,
