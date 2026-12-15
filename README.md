@@ -22,7 +22,7 @@
 
 **MantleBDS** adalah runtime optimizer native (`LD_PRELOAD`), web profiler real-time bawaan (**Mantle Web Profiler**), proteksi keamanan server (**Hide Seed**, **Native Anti-Xray**, **Built-in Anti-Dupe**, **BanList**), dan framework plugin C/C++ aman untuk **Minecraft Bedrock Dedicated Server (Linux x64)** — berjalan tanpa memodifikasi binary asli Mojang (`bedrock_server.bin`) dan tanpa menyentuh data world LevelDB.
 
-### Fitur Utama (`v1.1.0`)
+### Fitur Utama (`v1.2.0`)
 - **Adaptive TPS Guard & 28 Active Native Hooks:**
   Menjaga TPS tetap stabil di `20.00` dengan sistem Zona Hijau/Kuning/Merah, **Proactive Green-Zone ECS Throttling**, **True Native Tiered Distance EAR & NoAI** (`> 40` blok, tanpa efek slowness palsu, melindungi Add-on/Villager/Boss/Pet/NameTag), **Per-Entity Collision Cap**, serta **1-Click Presets** (`mantle preset <smp|ramai|anarchy|vanilla>`).
 - **Multi-Bahasa (`id` / `en`) & Startup Instan:**
@@ -40,7 +40,7 @@
 
 ---
 
-## Preview Fitur (`v1.1.0`)
+## Preview Fitur (`v1.2.0`)
 
 ### Hide Seed (`fake_seed`)
 | Sebelum (`enabled: false`) | Sesudah (`mode: "fixed"`, `seed: 999`) |
@@ -72,7 +72,7 @@
 
 ## Instalasi Cepat (Linux x64 / Pterodactyl / Calagopus)
 
-1. Unduh paket rilis terbaru (`MantleBDS-v1.1.0-linux-x64.zip`) dari halaman [**Releases**](https://github.com/arsya-code/MantleBds/releases/latest).
+1. Unduh paket rilis terbaru (`MantleBDS-v1.2.0-linux-x64.zip`) dari halaman [**Releases**](https://github.com/arsya-code/MantleBds/releases/latest).
 2. Verifikasi keaslian file dengan `sha256sums.txt`:
    ```bash
    sha256sum -c sha256sums.txt --ignore-missing

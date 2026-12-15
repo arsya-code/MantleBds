@@ -4,6 +4,22 @@
 
 Semua pembaruan rilis publik **MantleBDS** dicatat di dokumen ini.
 
+## [1.2.0] - 2026-12-16
+
+### Performa & Optimasi Inti
+- **Per-Entity Collision Cap (`PushActorsSystem::pushActors` — 28 Active Hooks):** Membatasi dorongan kolisi per-entity (`max_collisions_per_tick: 2` default) dengan *Round-Robin Fairness* dan `allow_entity_cramming_on_player: true` agar kandang mob padat tetap ringan tanpa mengganggu dorongan ke player.
+- **Villager Trading Hall & Stationary 1×1 Mob Optimizer:** Menurunkan beban AI villager trading hall (`DwellerSystem`) dan mob yang diam terus-menerus di kotak 1×1 tanpa merusak mekanik restock/trading.
+- **Smart Hopper & Crammed Mob Physics Throttling:** Pengaturan tick hopper adaptif (Zona Hijau `1` = 100% vanilla, Kuning `3`, Merah `6`) dan throttling fisika berbasis sel 4×4 untuk area mob menumpuk (`>= 8` mob/sel).
+- **Anti-Xray Mode 1 Disempurnakan & SubChunk LRU Cache:** Mode 1 (*Hide Ores*) kini menyembunyikan ore hingga tepi sub-chunk (`0..15`), Mode 2 otomatis mengisi full fake ore, ditambah cache LRU 2048 sub-chunk untuk menurunkan beban CPU.
+- **Signature Offset Cache (`mantle/sig_cache.dat`):** Waktu restart berkurang drastis menjadi `< 0.5 detik` (otomatis tervalidasi jika binary BDS diperbarui) serta deteksi versi BDS yang akurat.
+
+### Kemudahan Penggunaan & Kualitas Log
+- **Multi-Bahasa (`id` / `en`):** Dukungan Bahasa Indonesia (default) & English melalui `"language"` di `mantle/config.json` atau perintah `mantle lang <id|en>`, beserta dokumentasi repo publik dua bahasa.
+- **Auto-Simpan Perintah Konsol:** Perubahan lewat `mantle lang`, `mantle guard`, `mantle antidupe`, dan `mantle preset` otomatis tersimpan ke `mantle/config.json` agar tetap bertahan setelah restart.
+- **Log Konsol Lebih Rapi & Berwarna:** Warna ANSI untuk `[Mantle/WARN]` (kuning) dan `[Mantle/ERROR]` (merah) di konsol, serta ringkasan startup yang bersih tanpa spam daftar hook.
+
+---
+
 ## [1.1.0] - 2026-12-14
 
 ### Fitur Baru

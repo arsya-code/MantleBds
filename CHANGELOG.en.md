@@ -4,6 +4,22 @@
 
 All public **MantleBDS** release updates are documented here.
 
+## [1.2.0] - 2026-12-16
+
+### Core Performance & Optimizations
+- **Per-Entity Collision Cap (`PushActorsSystem::pushActors` — 28 Active Hooks):** Caps collision pushes per entity (`max_collisions_per_tick: 2` default) with *Round-Robin Fairness* and `allow_entity_cramming_on_player: true` so dense mob farms stay smooth while player collisions remain natural.
+- **Villager Trading Hall & Stationary 1×1 Mob Optimizer:** Reduces AI overhead for villager trading halls (`DwellerSystem`) and continuously stationary 1×1 mobs without breaking restocking or trading.
+- **Smart Hopper & Crammed Mob Physics Throttling:** Adaptive hopper tick scaling (Green Zone `1` = 100% vanilla speed, Yellow `3`, Red `6`) plus 4×4 spatial-cell physics throttling for overcrowded mob areas (`>= 8` mobs/cell).
+- **Perfected Anti-Xray Mode 1 & SubChunk LRU Cache:** Mode 1 (*Hide Ores*) now hides buried ores across full sub-chunk edges (`0..15`), Mode 2 automatically fills full fake ores, backed by a 2048-entry SubChunk LRU cache to reduce CPU overhead.
+- **Signature Offset Cache (`mantle/sig_cache.dat`):** Warm restart times cut dramatically to `< 0.5s` (auto-invalidated on BDS binary updates) with accurate BDS version detection.
+
+### Usability & Console Polish
+- **Multi-Language (`id` / `en`):** Indonesian (default) & English support via `"language"` in `mantle/config.json` or `mantle lang <id|en>`, plus bilingual public repository documentation.
+- **Auto-Persist Console Commands:** Changes made via `mantle lang`, `mantle guard`, `mantle antidupe`, and `mantle preset` are automatically saved to `mantle/config.json` so they persist across restarts.
+- **Cleaner & Colored Console Logs:** ANSI colors for `[Mantle/WARN]` (yellow) and `[Mantle/ERROR]` (red) on stdout, plus a concise startup summary without hook-list spam.
+
+---
+
 ## [1.1.0] - 2026-12-14
 
 ### New Features

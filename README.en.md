@@ -22,7 +22,7 @@
 
 **MantleBDS** is a native (`LD_PRELOAD`) runtime optimizer, built-in real-time web profiler (**Mantle Web Profiler**), server security suite (**Hide Seed**, **Native Anti-Xray**, **Built-in Anti-Dupe**, **BanList**), and safe C/C++ plugin framework for **Minecraft Bedrock Dedicated Server (Linux x64)** — running cleanly without modifying Mojang's official binary (`bedrock_server.bin`) and without ever touching LevelDB world files.
 
-### Key Features (`v1.1.0`)
+### Key Features (`v1.2.0`)
 - **Adaptive TPS Guard & 28 Active Native Hooks:**
   Keeps TPS locked at `20.00` using Green/Yellow/Red Zones, **Proactive Green-Zone ECS Throttling**, **True Native Tiered Distance EAR & NoAI** (`> 40` blocks, no fake slowness effects, fully protecting Add-on mobs/Villagers/Bosses/Pets/NameTags), **Per-Entity Collision Cap**, and **1-Click Presets** (`mantle preset <smp|ramai|anarchy|vanilla>`).
 - **Multi-Language (`id` / `en`) & Instant Startup:**
@@ -40,7 +40,7 @@
 
 ---
 
-## Feature Previews (`v1.1.0`)
+## Feature Previews (`v1.2.0`)
 
 ### Hide Seed (`fake_seed`)
 | Before (`enabled: false`) | After (`mode: "fixed"`, `seed: 999`) |
@@ -72,7 +72,7 @@
 
 ## Quick Installation (Linux x64 / Pterodactyl / Calagopus)
 
-1. Download the latest release package (`MantleBDS-v1.1.0-linux-x64.zip`) from [**Releases**](https://github.com/arsya-code/MantleBds/releases/latest).
+1. Download the latest release package (`MantleBDS-v1.2.0-linux-x64.zip`) from [**Releases**](https://github.com/arsya-code/MantleBds/releases/latest).
 2. Verify binary integrity with `sha256sums.txt`:
    ```bash
    sha256sum -c sha256sums.txt --ignore-missing
