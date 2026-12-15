@@ -12,7 +12,8 @@
         "eula"
     ],
     "docker_images": {
-        "Debian (Recommended)": "ghcr.io/parkervcp/yolks:debian"
+        "Debian (Recommended)": "ghcr.io/parkervcp/yolks:debian",
+        "Ubuntu": "ghcr.io/parkervcp/yolks:ubuntu"
     },
     "file_denylist": [],
     "startup": "./bedrock_server",
