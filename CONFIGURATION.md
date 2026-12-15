@@ -1,8 +1,10 @@
 # Panduan Konfigurasi Lengkap MantleBDS (`mantle/config.json`)
 
+> **🇮🇩 Bahasa Indonesia** | [🇺🇸 English](CONFIGURATION.en.md)
+
 Semua pengaturan **MantleBDS** tersimpan di `mantle/config.json` yang dibuat otomatis saat server pertama kali menyala.
 
-> **Auto-Migrasi Config (`ConfigMigrator`):** Saat kamu update `mantle.so` ke versi baru, opsi-opsi baru otomatis ditambahkan ke `mantle/config.json` **tanpa mengubah settingan lamamu** (backup otomatis tersimpan di `mantle/config.json.bak`).
+> **Auto-Migrasi & Auto-Simpan Config:** Saat update `mantle.so` ke versi baru, opsi baru otomatis ditambahkan ke `mantle/config.json` **tanpa mengubah settingan lamamu** (backup otomatis di `mantle/config.json.bak`). Perintah konsol (`mantle lang`, `mantle guard`, `mantle antidupe`, `mantle preset`) juga otomatis menyimpan perubahan ke `mantle/config.json`.
 
 ---
 
@@ -11,7 +13,8 @@ Semua pengaturan **MantleBDS** tersimpan di `mantle/config.json` yang dibuat oto
 | Key | Default | Fungsi |
 | --- | --- | --- |
 | `version` | `"1.0.0"` | Versi skema konfigurasi internal MantleBDS |
-| `optimizer_enabled` | `true` | Saklar utama seluruh mesin optimasi (RAM trimmer, EAR, collision cap, idle-stroll) |
+| `language` | `"id"` | Bahasa log & konsol MantleBDS (`"id"` = Bahasa Indonesia, `"en"` = English). Bisa diubah langsung via `mantle lang <id\|en>` |
+| `optimizer_enabled` | `true` | Saklar utama seluruh mesin optimasi (RAM trimmer, EAR, collision cap, idle-stroll, hopper, physics) |
 | `console_commands_enabled` | `true` | Mengaktifkan perintah konsol `mantle ...` |
 | `plugins_enabled` | `true` | Mengaktifkan pemuatan plugin native `.so` dari `mantle/plugins/` |
 | `auto_install_inspector` | `true` | Otomatis memasang & mendaftarkan Behavior Pack `mantle_inspector` (World Inspector, ChunkGuard, Anti-Dupe, reveal Anti-Xray) tanpa menimpa pack lain |
@@ -70,7 +73,18 @@ Semua pengaturan **MantleBDS** tersimpan di `mantle/config.json` yang dibuat oto
   "idle_stroll_throttle": true,
   "idle_stroll_divisor": 3,
   "collision_cap_enabled": true,
-  "max_collisions_per_tick": 6,
+  "max_collisions_per_tick": 2,
+  "allow_entity_cramming_on_player": true,
+  "villager_trading_hall_opt": true,
+  "villager_trading_hall_divisor": 4,
+  "stationary_mob_divisor": 4,
+  "hopper_optimizer_enabled": true,
+  "hopper_green_divisor": 1,
+  "hopper_yellow_divisor": 3,
+  "hopper_red_divisor": 6,
+  "physics_throttle_enabled": true,
+  "crammed_cell_threshold": 8,
+  "crammed_cell_divisor": 2,
   "protect_non_vanilla_namespaces": true,
   "protect_named_entities": true,
   "ignored_namespaces": ["custom", "boss", "decor"],
@@ -86,7 +100,12 @@ Semua pengaturan **MantleBDS** tersimpan di `mantle/config.json` yang dibuat oto
 | `ear_freeze_range` / `ear_far_divisor` | `40` / `6` | Mob di jarak `28..40` blok menjalankan AI setiap `1/6` tick; di luar `> 40` blok masuk **True Native NoAI** (benar-benar diam) |
 | `ear_activation_range` / `ear_idle_skip_interval` | `28` / `4` | Parameter cadangan aktivasi & interval idle AI |
 | `idle_stroll_throttle` / `idle_stroll_divisor` | `true` / `3` | Mengurangi pathfinding jalan-jalan acak mob saat idle (`1/3` kesempatan di Zona Hijau) |
-| `collision_cap_enabled` / `max_collisions_per_tick` | `true` / `6` | Membatasi dorongan kolisi mob di kandang padat agar tidak membebani CPU |
+| `collision_cap_enabled` / `max_collisions_per_tick` | `true` / `2` | Membatasi dorongan kolisi per-entity per-tick di kandang padat (dengan *Round-Robin Fairness*) agar ratusan mob tidak membuat CPU melonjak |
+| `allow_entity_cramming_on_player` | `true` | Player (dan mob dalam radius 1.8 blok dari player) tetap menerima dorongan kolisi penuh agar gameplay terasa natural |
+| `villager_trading_hall_opt` / `villager_trading_hall_divisor` | `true` / `4` | Mengurangi beban AI trading hall villager (`DwellerSystem` & villager diam di 1×1) tanpa merusak restock atau trading |
+| `stationary_mob_divisor` | `4` | Menurunkan frekuensi AI untuk mob yang diam terus-menerus di kotak 1×1 |
+| `hopper_optimizer_enabled` / `hopper_*_divisor` | `true` / `1, 3, 6` | Pengaturan tick hopper adaptif (Zona Hijau `1` = 100% kecepatan vanilla, Kuning `3`, Merah `6`) |
+| `physics_throttle_enabled` / `crammed_cell_*` | `true` / `8, 2` | Mengurangi kalkulasi fisika/gerakan pada sel 4×4 yang berisi mob menumpuk (`>= 8` mob per sel) |
 | `protect_non_vanilla_namespaces` | `true` | Melindungi seluruh mob custom Add-on (bukan `minecraft:`) agar tidak terkena throttling |
 | `protect_named_entities` | `true` | Melindungi mob yang memiliki NameTag agar tetap normal |
 | `ignored_namespaces` | `["custom", ...]` | Daftar namespace tambahan yang selalu dikecualikan dari throttling |
@@ -192,7 +211,6 @@ Melindungi ore dari resource pack / client X-ray langsung di level paket chunk B
   "max_y_overworld": 64,
   "max_y_nether": 128,
   "update_radius": 2,
-  "fake_ore_density": 1.0,
   "obfuscate_chunk_edges": false,
   "hidden_blocks": [ ... ],
   "replacement_blocks": [ ... ]
@@ -206,8 +224,7 @@ Melindungi ore dari resource pack / client X-ray langsung di level paket chunk B
 | `max_y_overworld` | `64` | Ketinggian Y maksimal di Overworld yang diproses Anti-Xray |
 | `max_y_nether` | `128` | Ketinggian Y maksimal di Nether yang diproses Anti-Xray |
 | `update_radius` | `2` | Radius blok yang langsung di-reveal otomatis saat player menghancurkan/membuka blok di sekitar ore |
-| `fake_ore_density` | `1.0` | Kepadatan ore palsu pada Mode 2 (`0.1` – `1.0`) |
-| `obfuscate_chunk_edges` | `false` | Apakah ikut mengaburkan blok di tepi batas chunk (`false` lebih ringan & minim glitch visual) |
+| `obfuscate_chunk_edges` | `false` | Apakah ikut mengaburkan blok di tepi batas chunk pada Mode 2 (`false` lebih ringan & minim glitch visual) |
 | `hidden_blocks` | *(daftar ore)* | Daftar ID blok ore yang disembunyikan (Mode 1) atau dijadikan ore palsu (Mode 2) |
 | `replacement_blocks` | *(daftar batu/tanah/netherrack)* | Daftar ID blok padat yang digunakan sebagai pengganti (Mode 1) atau target penyisipan ore palsu (Mode 2) |
 
@@ -299,12 +316,13 @@ Data ban tersimpan di `mantle/bans.json` dan ditegakkan otomatis saat player men
 ## 12. Ringkasan Perintah Konsol `mantle`
 
 - `mantle help` — Daftar semua perintah MantleBDS
+- `mantle lang <id|en>` — Ganti bahasa log & konsol (Indonesia / English, tersimpan otomatis ke `config.json`)
 - `mantle tps` / `mantle health` / `mantle stats` / `mantle profile` — Pantau performa real-time
 - `mantle profiler start|stop` / `mantle web [on|off]` — Kontrol Live Web Profiler
 - `mantle preset <smp|ramai|anarchy|vanilla>` — Terapkan preset optimasi 1-klik
 - `mantle guard [on|off]` — Kontrol Per-Chunk Mob & Item Guard
-- `mantle fakeseed [status|on|off|set <seed>|random]` — Kontrol Hide Seed
-- `mantle antixray [status|on|off|mode <1|2>|stats]` — Kontrol Native Anti-Xray
+- `mantle fakeseed [status]` — Cek status Hide Seed (ubah di `mantle/config.json` lalu restart)
+- `mantle antixray [stats]` — Cek status & statistik Native Anti-Xray (ubah di `mantle/config.json` lalu restart)
 - `mantle antidupe [status|on|off|stats|action <warn|kick|tempban|ban|ban-ip>]` — Kontrol Anti-Dupe
 - `mantle banlist` / `mantle ban` / `mantle tempban` / `mantle unban` — Manajemen BanList
 - `mantle plugins` / `mantle trust <file.so>` / `mantle hooks` — Manajemen plugin & hook

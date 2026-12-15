@@ -5,6 +5,10 @@
 <h3 align="center">Native C++17 Runtime Optimizer, Built-in Live Web Profiler, Anti-Xray, Anti-Dupe & Safe Plugin Framework for Minecraft Bedrock Dedicated Server (Linux x64)</h3>
 
 <p align="center">
+  <strong>🇮🇩 Bahasa Indonesia</strong> &nbsp;|&nbsp; <a href="README.en.md">🇺🇸 English</a>
+</p>
+
+<p align="center">
   <a href="https://github.com/arsya-code/MantleBds/releases/latest"><strong>Download Latest Release</strong></a> •
   <a href="CONFIGURATION.md">Configuration Guide</a> •
   <a href="PLUGIN_DEV_GUIDE.md">Plugin SDK Guide</a> •
@@ -19,8 +23,10 @@
 **MantleBDS** adalah runtime optimizer native (`LD_PRELOAD`), web profiler real-time bawaan (**Mantle Web Profiler**), proteksi keamanan server (**Hide Seed**, **Native Anti-Xray**, **Built-in Anti-Dupe**, **BanList**), dan framework plugin C/C++ aman untuk **Minecraft Bedrock Dedicated Server (Linux x64)** — berjalan tanpa memodifikasi binary asli Mojang (`bedrock_server.bin`) dan tanpa menyentuh data world LevelDB.
 
 ### Fitur Utama (`v1.1.0`)
-- **Adaptive TPS Guard & 27 Active Native Hooks:**
-  Menjaga TPS tetap stabil di `20.00` dengan sistem Zona Hijau/Kuning/Merah, **Proactive Green-Zone ECS Throttling**, **True Native Tiered Distance EAR & NoAI** (`> 40` blok, tanpa efek slowness palsu, melindungi Add-on/Villager/Boss/Pet/NameTag), serta **1-Click Presets** (`mantle preset <smp|ramai|anarchy|vanilla>`).
+- **Adaptive TPS Guard & 28 Active Native Hooks:**
+  Menjaga TPS tetap stabil di `20.00` dengan sistem Zona Hijau/Kuning/Merah, **Proactive Green-Zone ECS Throttling**, **True Native Tiered Distance EAR & NoAI** (`> 40` blok, tanpa efek slowness palsu, melindungi Add-on/Villager/Boss/Pet/NameTag), **Per-Entity Collision Cap**, serta **1-Click Presets** (`mantle preset <smp|ramai|anarchy|vanilla>`).
+- **Multi-Bahasa (`id` / `en`) & Startup Instan:**
+  Mendukung Bahasa Indonesia (default) dan Bahasa Inggris (`mantle lang <id|en>` atau `"language": "en"` di `mantle/config.json`) serta **Signature Offset Cache** untuk restart super cepat (`< 0.5 detik`).
 - **Hide Seed (`fake_seed`) & Native Anti-Xray (`anti_xray`):**
   Menyembunyikan seed asli world dari client (`random` / `fixed` / `per_player_random`) dan melindungi ore dari X-ray melalui **Mode 1** (*Hide Ores*, terus disempurnakan) serta **Mode 2** (*Fake Ores* yang memenuhi dinding batu/deepslate/netherrack di Overworld & Nether).
 - **Built-in Anti-Dupe & Sistem BanList:**

@@ -1,5 +1,7 @@
 # Changelog MantleBDS
 
+> **🇮🇩 Bahasa Indonesia** | [🇺🇸 English](CHANGELOG.en.md)
+
 Semua pembaruan rilis publik **MantleBDS** dicatat di dokumen ini.
 
 ## [1.1.0] - 2026-12-14
