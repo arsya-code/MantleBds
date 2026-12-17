@@ -4,6 +4,24 @@
 
 All public **MantleBDS** release updates are documented here.
 
+## [1.3.0] - 2026-12-17
+
+### Modular Architecture, Multi-Version Hooks & Diagnostics
+- **Rolling Multi-Version Hook Profiles (`mantle/signatures.json` v2):** Supports verified AOB profiles for recent BDS releases (officially verified: **`1.26.70.x`** & **`1.26.71.x`**) with `signatures.json.old` auto-migration, `.text`/prologue safety validation (`isSafeHookTarget`), and 3 explicit compatibility states (`VERIFIED`, `UNVERIFIED_NEWER`, `UNSUPPORTED_OLDER`) that cleanly fall back to the Safe Auto-Calibrator on newer BDS releases.
+- **`mantle verify` Command:** One-shot console self-check reporting BDS version, active profile, critical & packet hooks, live `ActorPositionStruct` (`OK/Fail`), split configs, `.lang` files, and modular Anti-Dupe assets.
+- **Modular Config Files (`mantle/config/*.json`) + `config_version`:** Splits configuration cleanly into `mantle/config.json` (core) and `mantle/config/{optimization,anti_xray,fake_seed,anti_dupe}.json`, each tagged with `"config_version": 2` & `"mantle_version": "1.3.0"`, automatically preserving all user settings and renaming old files to `*.json.old`.
+- **External `.lang` Language Files:** Console localization now lives in `mantle/lang/id.lang` & `mantle/lang/en.lang` (Minecraft Bedrock `.lang` format, freely editable or extendable with custom `mantle/lang/<code>.lang`, hot-reloaded via `mantle reload` / `mantle lang <code>`).
+- **Modular Core & Anti-Dupe Architecture:** Refactored native core (`core/optimizer/`, `core/fake_seed/`, `core/antidupe/`, `core/hooks/`, `core/commands/`, `core/api/`, `core/diagnostics/`, `core/security/`) and script modules (`scripts/antidupe/*.js`, 1 file per dupe type) for faster cross-version maintenance with zero `MantleAPI v1` ABI changes.
+
+### Bug Fixes
+- **Per-Entity Collision (`CollisionOptimizer`):**
+  - Renamed `allow_entity_cramming_on_player` → `bypass_collision_limit_on_player` (with automatic backward-compatible config migration).
+  - Fixed Green-Zone double-skipping when `PushActorsSystem::pushActors` is active so player collision bypass stays 100% responsive.
+  - Upgraded spatial collision bucket hashing from 2D `(bx, bz)` to 3D `(bx, by, bz)` so vertically stacked mob farms do not collide in a single bucket.
+  - Fixed the *Round-Robin Fairness* tick window so dense mob blocks rotate collision turns evenly.
+
+---
+
 ## [1.2.0] - 2026-12-16
 
 ### Core Performance & Optimizations

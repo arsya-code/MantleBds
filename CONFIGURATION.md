@@ -1,19 +1,27 @@
-# Panduan Konfigurasi Lengkap MantleBDS (`mantle/config.json`)
+# Panduan Konfigurasi Lengkap MantleBDS (`mantle/config.json` & `mantle/config/*.json`)
 
 > **🇮🇩 Bahasa Indonesia** | [🇺🇸 English](CONFIGURATION.en.md)
 
-Semua pengaturan **MantleBDS** tersimpan di `mantle/config.json` yang dibuat otomatis saat server pertama kali menyala.
+Semua pengaturan **MantleBDS** dibuat otomatis saat server pertama kali menyala dan dipisah secara modular agar rapi & mudah dikelola:
 
-> **Auto-Migrasi & Auto-Simpan Config:** Saat update `mantle.so` ke versi baru, opsi baru otomatis ditambahkan ke `mantle/config.json` **tanpa mengubah settingan lamamu** (backup otomatis di `mantle/config.json.bak`). Perintah konsol (`mantle lang`, `mantle guard`, `mantle antidupe`, `mantle preset`) juga otomatis menyimpan perubahan ke `mantle/config.json`.
+- `mantle/config.json` — Pengaturan inti (`language`, `optimizer_enabled`, `memory_trim`, `tps_guard`, `web_viewer`, `plugins`, `console_commands_enabled`)
+- `mantle/config/optimization.json` — Pengaturan optimasi (`entity_optimizer`, `chunk_guard`, `idle_stroll_throttle`, `villager_optimizer`, `hopper_optimizer`, `physics_throttle`)
+- `mantle/config/anti_xray.json` — Pengaturan Native Anti-Xray (`anti_xray`)
+- `mantle/config/fake_seed.json` — Pengaturan Hide Seed (`fake_seed`)
+- `mantle/config/anti_dupe.json` — Pengaturan Anti-Dupe Engine (`anti_dupe`)
+- `mantle/lang/id.lang` & `mantle/lang/en.lang` — File bahasa eksternal format `.lang` (`key=Value`). Bebas diedit atau tambah bahasa custom `mantle/lang/<kode>.lang`, lalu jalankan `mantle reload` tanpa restart.
+
+> **Auto-Migrasi & Versi Config (`config_version` + `mantle_version`):** Setiap file config menyimpan `"config_version"` dan `"mantle_version"`. Saat update `mantle.so` ke versi baru dengan key baru, seluruh value lamamu otomatis dipertahankan ke file baru dan file lama otomatis di-rename menjadi `*.json.old`. Perintah konsol (`mantle lang`, `mantle guard`, `mantle antidupe`, `mantle preset`) juga otomatis menyimpan perubahan ke file config terkait.
 
 ---
 
-## 1. Pengaturan Umum (Root)
+## 1. Pengaturan Umum (`mantle/config.json`)
 
 | Key | Default | Fungsi |
 | --- | --- | --- |
-| `version` | `"1.0.0"` | Versi skema konfigurasi internal MantleBDS |
-| `language` | `"id"` | Bahasa log & konsol MantleBDS (`"id"` = Bahasa Indonesia, `"en"` = English). Bisa diubah langsung via `mantle lang <id\|en>` |
+| `config_version` | `2` | Versi skema konfigurasi internal MantleBDS (untuk auto-migrasi aman ke `*.json.old`) |
+| `mantle_version` | `"1.3.0"` | Versi MantleBDS pembuat file konfigurasi |
+| `language` | `"id"` | Kode bahasa file `.lang` di `mantle/lang/<kode>.lang` (`"id"`, `"en"`, atau custom). Bisa diubah langsung via `mantle lang <kode>` |
 | `optimizer_enabled` | `true` | Saklar utama seluruh mesin optimasi (RAM trimmer, EAR, collision cap, idle-stroll, hopper, physics) |
 | `console_commands_enabled` | `true` | Mengaktifkan perintah konsol `mantle ...` |
 | `plugins_enabled` | `true` | Mengaktifkan pemuatan plugin native `.so` dari `mantle/plugins/` |
@@ -74,7 +82,7 @@ Semua pengaturan **MantleBDS** tersimpan di `mantle/config.json` yang dibuat oto
   "idle_stroll_divisor": 3,
   "collision_cap_enabled": true,
   "max_collisions_per_tick": 2,
-  "allow_entity_cramming_on_player": true,
+  "bypass_collision_limit_on_player": true,
   "villager_trading_hall_opt": true,
   "villager_trading_hall_divisor": 4,
   "stationary_mob_divisor": 4,
@@ -101,7 +109,7 @@ Semua pengaturan **MantleBDS** tersimpan di `mantle/config.json` yang dibuat oto
 | `ear_activation_range` / `ear_idle_skip_interval` | `28` / `4` | Parameter cadangan aktivasi & interval idle AI |
 | `idle_stroll_throttle` / `idle_stroll_divisor` | `true` / `3` | Mengurangi pathfinding jalan-jalan acak mob saat idle (`1/3` kesempatan di Zona Hijau) |
 | `collision_cap_enabled` / `max_collisions_per_tick` | `true` / `2` | Membatasi dorongan kolisi per-entity per-tick di kandang padat (dengan *Round-Robin Fairness*) agar ratusan mob tidak membuat CPU melonjak |
-| `allow_entity_cramming_on_player` | `true` | Player (dan mob dalam radius 1.8 blok dari player) tetap menerima dorongan kolisi penuh agar gameplay terasa natural |
+| `bypass_collision_limit_on_player` | `true` | Player (dan mob dalam radius 1.8 blok dari player) tetap menerima dorongan kolisi penuh agar gameplay terasa natural |
 | `villager_trading_hall_opt` / `villager_trading_hall_divisor` | `true` / `4` | Mengurangi beban AI trading hall villager (`DwellerSystem` & villager diam di 1×1) tanpa merusak restock atau trading |
 | `stationary_mob_divisor` | `4` | Menurunkan frekuensi AI untuk mob yang diam terus-menerus di kotak 1×1 |
 | `hopper_optimizer_enabled` / `hopper_*_divisor` | `true` / `1, 3, 6` | Pengaturan tick hopper adaptif (Zona Hijau `1` = 100% kecepatan vanilla, Kuning `3`, Merah `6`) |

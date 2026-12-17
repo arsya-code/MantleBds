@@ -1,19 +1,27 @@
-# Complete MantleBDS Configuration Guide (`mantle/config.json`)
+# Complete MantleBDS Configuration Guide (`mantle/config.json` & `mantle/config/*.json`)
 
 > [🇮🇩 Bahasa Indonesia](CONFIGURATION.md) | **🇺🇸 English**
 
-All **MantleBDS** settings are stored in `mantle/config.json`, automatically generated on first startup.
+All **MantleBDS** settings are automatically generated on first startup and split into modular configuration files for clean management:
 
-> **Auto-Migration & Auto-Save:** When updating `mantle.so` to a newer version, newly introduced options are automatically added to `mantle/config.json` **without overwriting your existing settings** (with an automatic backup saved to `mantle/config.json.bak`). Console commands (`mantle lang`, `mantle guard`, `mantle antidupe`, `mantle preset`) also automatically persist changes to `mantle/config.json`.
+- `mantle/config.json` — Core settings (`language`, `optimizer_enabled`, `memory_trim`, `tps_guard`, `web_viewer`, `plugins`, `console_commands_enabled`)
+- `mantle/config/optimization.json` — Optimization settings (`entity_optimizer`, `chunk_guard`, `idle_stroll_throttle`, `villager_optimizer`, `hopper_optimizer`, `physics_throttle`)
+- `mantle/config/anti_xray.json` — Native Anti-Xray settings (`anti_xray`)
+- `mantle/config/fake_seed.json` — Hide Seed settings (`fake_seed`)
+- `mantle/config/anti_dupe.json` — Anti-Dupe Engine settings (`anti_dupe`)
+- `mantle/lang/id.lang` & `mantle/lang/en.lang` — External `.lang` language files (`key=Value` format). Freely editable or extendable with custom `mantle/lang/<code>.lang` files, then apply live with `mantle reload`.
+
+> **Auto-Migration & Config Versioning (`config_version` + `mantle_version`):** Every config file tracks `"config_version"` and `"mantle_version"`. When upgrading `mantle.so` to a newer version with new keys, all existing user values are automatically preserved into the new file while the previous file is safely renamed to `*.json.old`. Console commands (`mantle lang`, `mantle guard`, `mantle antidupe`, `mantle preset`) also persist changes automatically to the corresponding config file.
 
 ---
 
-## 1. General Settings (Root)
+## 1. General Settings (`mantle/config.json`)
 
 | Key | Default | Description |
 | --- | --- | --- |
-| `version` | `"1.0.0"` | Internal MantleBDS configuration schema version |
-| `language` | `"id"` | Console & log language (`"id"` = Bahasa Indonesia, `"en"` = English). Can be switched live with `mantle lang <id\|en>` |
+| `config_version` | `2` | Internal MantleBDS configuration schema version (triggers safe `*.json.old` auto-migration) |
+| `mantle_version` | `"1.3.0"` | MantleBDS version that generated/migrated the config file |
+| `language` | `"id"` | Language code matching `mantle/lang/<code>.lang` (`"id"`, `"en"`, or custom). Can be switched live with `mantle lang <code>` |
 | `optimizer_enabled` | `true` | Master switch for all runtime optimizations (RAM trimmer, EAR, collision cap, idle-stroll, hopper, physics) |
 | `console_commands_enabled` | `true` | Enables `mantle ...` console commands |
 | `plugins_enabled` | `true` | Enables loading native `.so` plugins from `mantle/plugins/` |
@@ -74,7 +82,7 @@ All **MantleBDS** settings are stored in `mantle/config.json`, automatically gen
   "idle_stroll_divisor": 3,
   "collision_cap_enabled": true,
   "max_collisions_per_tick": 2,
-  "allow_entity_cramming_on_player": true,
+  "bypass_collision_limit_on_player": true,
   "villager_trading_hall_opt": true,
   "villager_trading_hall_divisor": 4,
   "stationary_mob_divisor": 4,
@@ -101,7 +109,7 @@ All **MantleBDS** settings are stored in `mantle/config.json`, automatically gen
 | `ear_activation_range` / `ear_idle_skip_interval` | `28` / `4` | Fallback activation range & idle AI interval |
 | `idle_stroll_throttle` / `idle_stroll_divisor` | `true` / `3` | Reduces random idle wandering pathfinding (`1/3` chance in Green Zone) |
 | `collision_cap_enabled` / `max_collisions_per_tick` | `true` / `2` | Caps per-entity collision pushes per tick in dense mob farms (with *Round-Robin Fairness*) so hundreds of mobs do not spike CPU |
-| `allow_entity_cramming_on_player` | `true` | Players (and mobs within 1.8 blocks of a player) always receive full collision pushes for natural gameplay |
+| `bypass_collision_limit_on_player` | `true` | Players (and mobs within 1.8 blocks of a player) always receive full collision pushes for natural gameplay |
 | `villager_trading_hall_opt` / `villager_trading_hall_divisor` | `true` / `4` | Reduces villager trading hall AI overhead (`DwellerSystem` & 1×1 boxed villagers) without breaking restocking or trading |
 | `stationary_mob_divisor` | `4` | Lowers AI tick rate for mobs staying continuously inside a 1×1 space |
 | `hopper_optimizer_enabled` / `hopper_*_divisor` | `true` / `1, 3, 6` | Adaptive hopper tick throttling (Green Zone `1` = 100% vanilla speed, Yellow `3`, Red `6`) |

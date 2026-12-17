@@ -22,25 +22,27 @@
 
 **MantleBDS** adalah runtime optimizer native (`LD_PRELOAD`), web profiler real-time bawaan (**Mantle Web Profiler**), proteksi keamanan server (**Hide Seed**, **Native Anti-Xray**, **Built-in Anti-Dupe**, **BanList**), dan framework plugin C/C++ aman untuk **Minecraft Bedrock Dedicated Server (Linux x64)** — berjalan tanpa memodifikasi binary asli Mojang (`bedrock_server.bin`) dan tanpa menyentuh data world LevelDB.
 
-### Fitur Utama (`v1.2.0`)
+### Fitur Utama (`v1.3.0`)
+- **Rolling Multi-Version Hook Profiles & `mantle verify` (BDS `1.26.70.x` – `1.26.71.x` Terverifikasi):**
+  Profil AOB otomatis mengikuti versi BDS yang terdeteksi (`mantle/signatures.json` v2, menyimpan 3–4 versi terakhir + validasi prologue & `.text` sebelum detour dipasang), dilengkapi **Universal Auto-Calibrator** lintas versi untuk update BDS baru serta perintah **`mantle verify`** untuk self-check kompatibilitas & struct offset secara langsung.
 - **Adaptive TPS Guard & 28 Active Native Hooks:**
-  Menjaga TPS tetap stabil di `20.00` dengan sistem Zona Hijau/Kuning/Merah, **Proactive Green-Zone ECS Throttling**, **True Native Tiered Distance EAR & NoAI** (`> 40` blok, tanpa efek slowness palsu, melindungi Add-on/Villager/Boss/Pet/NameTag), **Per-Entity Collision Cap**, serta **1-Click Presets** (`mantle preset <smp|ramai|anarchy|vanilla>`).
-- **Multi-Bahasa (`id` / `en`) & Startup Instan:**
-  Mendukung Bahasa Indonesia (default) dan Bahasa Inggris (`mantle lang <id|en>` atau `"language": "en"` di `mantle/config.json`) serta **Signature Offset Cache** untuk restart super cepat (`< 0.5 detik`).
+  Menjaga TPS tetap stabil di `20.00` dengan sistem Zona Hijau/Kuning/Merah, **Proactive Green-Zone ECS Throttling**, **True Native Tiered Distance EAR & NoAI** (`> 40` blok, tanpa efek slowness palsu, melindungi Add-on/Villager/Boss/Pet/NameTag), **Per-Entity Collision Cap** (grid spasial 3D + Round-Robin Fairness + `bypass_collision_limit_on_player`), serta **1-Click Presets** (`mantle preset <smp|ramai|anarchy|vanilla>`).
+- **Konfigurasi Modular (`mantle/config/*.json`) & Auto-Migrator:**
+  Pengaturan dipisah rapi menjadi `mantle/config.json` (inti), `optimization.json`, `anti_xray.json`, `fake_seed.json`, dan `anti_dupe.json` dengan `config_version` + `mantle_version` — otomatis mempertahankan semua settingan lama saat update (file lama di-rename menjadi `*.json.old`).
+- **File Bahasa Eksternal (`.lang`) & Startup Instan:**
+  Bahasa konsol tersimpan di `mantle/lang/id.lang` & `mantle/lang/en.lang` (format `.lang` Minecraft Bedrock, bebas diedit atau tambah `mantle/lang/<kode>.lang`, hot-reload via `mantle reload` / `mantle lang <kode>`), ditambah **Signature Offset Cache** untuk restart super cepat (`< 0.5 detik`).
 - **Hide Seed (`fake_seed`) & Native Anti-Xray (`anti_xray`):**
-  Menyembunyikan seed asli world dari client (`random` / `fixed` / `per_player_random`) dan melindungi ore dari X-ray melalui **Mode 1** (*Hide Ores*, terus disempurnakan) serta **Mode 2** (*Fake Ores* yang memenuhi dinding batu/deepslate/netherrack di Overworld & Nether).
-- **Built-in Anti-Dupe & Sistem BanList:**
-  Mencegah celah duplikasi populer (Bundle+Redstone, Piston Container, Concurrent Container, Portal Container, Illegal Stacks) dengan hukuman fleksibel (`warn`, `kick`, `tempban`, `ban`, `ban-ip`), custom `kick_message` / `ban_message`, serta manajemen ban langsung dari konsol (`mantle ban`, `mantle tempban`, `mantle unban`, `mantle banlist`).
+  Menyembunyikan seed asli world dari client (`random` / `fixed` / `per_player_random`) dan melindungi ore dari X-ray melalui **Mode 1** (*Hide Ores*) serta **Mode 2** (*Fake Ores* yang memenuhi dinding batu/deepslate/netherrack di Overworld & Nether).
+- **Built-in Modular Anti-Dupe & Sistem BanList:**
+  Arsitektur Anti-Dupe modular (`scripts/antidupe/*.js`, 1 file per jenis dupe) mencegah celah duplikasi populer (Bundle+Redstone, Piston Container, Concurrent Container, Portal Container, Illegal Stacks) dengan hukuman fleksibel (`warn`, `kick`, `tempban`, `ban`, `ban-ip`), custom `kick_message` / `ban_message`, serta manajemen ban langsung dari konsol (`mantle ban`, `mantle tempban`, `mantle unban`, `mantle banlist`).
 - **Built-in Live Web Profiler + Auto-Install World Inspector:**
   Pantau TPS, MSPT, CPU, RAM, Heap/Fragmentation, breakdown ECS/Dimension/Network, Add-on Health Monitor, serta hotspot entity/chunk langsung dari browser — dengan **0% beban** saat dimatikan, autentikasi token 256-bit (`mantle/web_token`), dan rate limiting bawaan.
-- **Auto-Migrasi Konfigurasi (`ConfigMigrator`):**
-  Saat update versi MantleBDS, opsi baru otomatis ditambahkan ke `mantle/config.json` tanpa menghapus settingan lama (disertai backup otomatis `mantle/config.json.bak`).
 - **Modular Plugin Framework (`MantleAPI v1`):**
   14 domain sub-interfaces (`MantleAPI.h`) + wrapper C++17 RAII (`MantleAPI.hpp`), Built-in Permission Engine, Native Slash Commands + Tab Completion, dan keamanan plugin `strict` by default (`mantle trust <file.so>`).
 
 ---
 
-## Preview Fitur (`v1.2.0`)
+## Preview Fitur (`v1.3.0`)
 
 ### Hide Seed (`fake_seed`)
 | Sebelum (`enabled: false`) | Sesudah (`mode: "fixed"`, `seed: 999`) |

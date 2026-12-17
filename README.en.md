@@ -22,25 +22,27 @@
 
 **MantleBDS** is a native (`LD_PRELOAD`) runtime optimizer, built-in real-time web profiler (**Mantle Web Profiler**), server security suite (**Hide Seed**, **Native Anti-Xray**, **Built-in Anti-Dupe**, **BanList**), and safe C/C++ plugin framework for **Minecraft Bedrock Dedicated Server (Linux x64)** — running cleanly without modifying Mojang's official binary (`bedrock_server.bin`) and without ever touching LevelDB world files.
 
-### Key Features (`v1.2.0`)
+### Key Features (`v1.3.0`)
+- **Rolling Multi-Version Hook Profiles & `mantle verify` (Verified BDS `1.26.70.x` – `1.26.71.x`):**
+  Automatically matches the detected BDS version against verified AOB profiles (`mantle/signatures.json` v2, rolling 3–4 latest versions + `.text`/prologue validation before detouring), backed by a **Universal Auto-Calibrator** for new BDS releases and **`mantle verify`** for live compatibility & struct-offset self-checks.
 - **Adaptive TPS Guard & 28 Active Native Hooks:**
-  Keeps TPS locked at `20.00` using Green/Yellow/Red Zones, **Proactive Green-Zone ECS Throttling**, **True Native Tiered Distance EAR & NoAI** (`> 40` blocks, no fake slowness effects, fully protecting Add-on mobs/Villagers/Bosses/Pets/NameTags), **Per-Entity Collision Cap**, and **1-Click Presets** (`mantle preset <smp|ramai|anarchy|vanilla>`).
-- **Multi-Language (`id` / `en`) & Instant Startup:**
-  Supports Indonesian (default) and English (`mantle lang <id|en>` or `"language": "en"` in `mantle/config.json`) plus a **Signature Offset Cache** for ultra-fast restarts (`< 0.5s`).
+  Keeps TPS locked at `20.00` using Green/Yellow/Red Zones, **Proactive Green-Zone ECS Throttling**, **True Native Tiered Distance EAR & NoAI** (`> 40` blocks, no fake slowness effects, protecting Add-on mobs/Villagers/Bosses/Pets/NameTags), **Per-Entity Collision Cap** (3D spatial grid + Round-Robin Fairness + `bypass_collision_limit_on_player`), and **1-Click Presets** (`mantle preset <smp|ramai|anarchy|vanilla>`).
+- **Modular Config Files (`mantle/config/*.json`) & Auto-Migrator:**
+  Cleanly split into `mantle/config.json` (core), `optimization.json`, `anti_xray.json`, `fake_seed.json`, and `anti_dupe.json` with `config_version` + `mantle_version` — automatically preserving all user values on upgrades (renaming previous files to `*.json.old`).
+- **External `.lang` Language Files & Instant Startup:**
+  Console strings live in `mantle/lang/id.lang` & `mantle/lang/en.lang` (Minecraft Bedrock `.lang` format, freely editable or extendable with custom `mantle/lang/<code>.lang`, hot-reloaded via `mantle reload` / `mantle lang <code>`), plus a **Signature Offset Cache** for ultra-fast restarts (`< 0.5s`).
 - **Hide Seed (`fake_seed`) & Native Anti-Xray (`anti_xray`):**
   Hides the real world seed from clients (`random` / `fixed` / `per_player_random`) and protects ores from X-ray packs via **Mode 1** (*Hide Ores*) and **Mode 2** (*Fake Ores* filling stone/deepslate/netherrack in Overworld & Nether).
-- **Built-in Anti-Dupe & BanList System:**
-  Blocks popular duplication exploits (Bundle+Redstone, Piston Container, Concurrent Container, Portal Container, Illegal Stacks) with configurable punishments (`warn`, `kick`, `tempban`, `ban`, `ban-ip`), custom `kick_message` / `ban_message`, and console ban management (`mantle ban`, `mantle tempban`, `mantle unban`, `mantle banlist`).
+- **Built-in Modular Anti-Dupe & BanList System:**
+  Modular Anti-Dupe architecture (`scripts/antidupe/*.js`, 1 file per dupe type) blocks popular duplication exploits (Bundle+Redstone, Piston Container, Concurrent Container, Portal Container, Illegal Stacks) with configurable punishments (`warn`, `kick`, `tempban`, `ban`, `ban-ip`), custom `kick_message` / `ban_message`, and console ban management (`mantle ban`, `mantle tempban`, `mantle unban`, `mantle banlist`).
 - **Built-in Live Web Profiler + Auto-Install World Inspector:**
   Inspect TPS, MSPT, CPU, RAM, Heap/Fragmentation, ECS/Dimension/Network breakdown, Add-on Health Monitor, and entity/chunk hotspots directly in your browser — with **0% overhead** when disabled, 256-bit token authentication (`mantle/web_token`), and built-in rate limiting.
-- **Automatic Config Migration (`ConfigMigrator`):**
-  When updating MantleBDS, new config keys are automatically added to `mantle/config.json` without overwriting your existing settings (with automatic `mantle/config.json.bak` backup).
 - **Modular Plugin Framework (`MantleAPI v1`):**
   14 domain sub-interfaces (`MantleAPI.h`) + C++17 RAII wrapper (`MantleAPI.hpp`), Built-in Permission Engine, Native Slash Commands + Tab Completion, and `strict` plugin security by default (`mantle trust <file.so>`).
 
 ---
 
-## Feature Previews (`v1.2.0`)
+## Feature Previews (`v1.3.0`)
 
 ### Hide Seed (`fake_seed`)
 | Before (`enabled: false`) | After (`mode: "fixed"`, `seed: 999`) |

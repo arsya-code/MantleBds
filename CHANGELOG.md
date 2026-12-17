@@ -4,6 +4,24 @@
 
 Semua pembaruan rilis publik **MantleBDS** dicatat di dokumen ini.
 
+## [1.3.0] - 2026-12-17
+
+### Arsitektur Modular, Multi-Version Hooks & Diagnostik
+- **Rolling Multi-Version Hook Profiles (`mantle/signatures.json` v2):** Mendukung profil AOB terverifikasi untuk beberapa versi BDS terakhir (resmi terverifikasi: **`1.26.70.x`** & **`1.26.71.x`**) dengan auto-migrator `signatures.json.old`, validasi keamanan prologue/segmen `.text` (`isSafeHookTarget`), serta 3 status kompatibilitas jujur (`VERIFIED`, `UNVERIFIED_NEWER`, `UNSUPPORTED_OLDER`) yang otomatis beralih ke Safe Auto-Calibrator untuk versi BDS baru.
+- **Perintah `mantle verify`:** Self-check sekali ketik di konsol untuk memverifikasi versi BDS, profil aktif, hook kritis, packet hooks, live `ActorPositionStruct` (`OK/Fail`), split config, file bahasa `.lang`, dan modul Anti-Dupe.
+- **Konfigurasi Modular (`mantle/config/*.json`) + `config_version`:** Konfigurasi dipecah rapi menjadi `mantle/config.json` (inti) dan `mantle/config/{optimization,anti_xray,fake_seed,anti_dupe}.json`, lengkap dengan `"config_version": 2`, `"mantle_version": "1.3.0"`, dan auto-migrator yang mempertahankan semua settingan lama sambil me-rename file lama ke `*.json.old`.
+- **File Bahasa Eksternal (`.lang`):** Bahasa konsol kini tersimpan di `mantle/lang/id.lang` & `mantle/lang/en.lang` (format `.lang` standar Minecraft Bedrock, bebas diedit atau tambah bahasa custom `mantle/lang/<kode>.lang`, hot-reload via `mantle reload` / `mantle lang <kode>`).
+- **Arsitektur Core & Anti-Dupe Modular:** Pemecahan modul inti C++ (`core/optimizer/`, `core/fake_seed/`, `core/antidupe/`, `core/hooks/`, `core/commands/`, `core/api/`, `core/diagnostics/`, `core/security/`) dan modul script `scripts/antidupe/*.js` (1 file per jenis dupe) agar perawatan & update lintas versi jauh lebih cepat dan bersih tanpa mengubah ABI `MantleAPI v1`.
+
+### Perbaikan Bug
+- **Per-Entity Collision (`CollisionOptimizer`):**
+  - Rename `allow_entity_cramming_on_player` → `bypass_collision_limit_on_player` (kompatibel mundur saat migrasi config).
+  - Memperbaiki *double-skip* di Zona Hijau saat `PushActorsSystem::pushActors` aktif sehingga dorongan kolisi ke player tetap 100% responsif.
+  - Upgrade grid spasial kolisi dari 2D `(bx, bz)` menjadi 3D `(bx, by, bz)` agar farm mob bertingkat vertikal tidak saling bertabrakan bucket.
+  - Memperbaiki jendela *Round-Robin Fairness* agar rotasi giliran kolisi di blok padat berjalan merata.
+
+---
+
 ## [1.2.0] - 2026-12-16
 
 ### Performa & Optimasi Inti
