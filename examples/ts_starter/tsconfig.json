@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "None",
+    "strict": true,
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "types": []
+  },
+  "include": [
+    "src/**/*.ts",
+    "../../sdk/typescript/mantle-api.d.ts"
+  ]
+}

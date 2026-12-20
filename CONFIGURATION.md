@@ -8,7 +8,7 @@ Semua pengaturan **MantleBDS** dibuat otomatis saat server pertama kali menyala 
 - `mantle/config/optimization.json` — Pengaturan optimasi (`entity_optimizer`, `chunk_guard`, `idle_stroll_throttle`, `villager_optimizer`, `hopper_optimizer`, `physics_throttle`)
 - `mantle/config/anti_xray.json` — Pengaturan Native Anti-Xray (`anti_xray`)
 - `mantle/config/fake_seed.json` — Pengaturan Hide Seed (`fake_seed`)
-- `mantle/config/anti_dupe.json` — Pengaturan Anti-Dupe Engine (`anti_dupe`)
+- `mantle/config/api_debug.json` — Pengaturan API Debugger untuk developer Mantle & plugin (`api_debug`, default nonaktif / 0% overhead)
 - `mantle/lang/id.lang` & `mantle/lang/en.lang` — File bahasa eksternal format `.lang` (`key=Value`). Bebas diedit atau tambah bahasa custom `mantle/lang/<kode>.lang`, lalu jalankan `mantle reload` tanpa restart.
 
 > **Auto-Migrasi & Versi Config (`config_version` + `mantle_version`):** Setiap file config menyimpan `"config_version"` dan `"mantle_version"`. Saat update `mantle.so` ke versi baru dengan key baru, seluruh value lamamu otomatis dipertahankan ke file baru dan file lama otomatis di-rename menjadi `*.json.old`. Perintah konsol (`mantle lang`, `mantle guard`, `mantle antidupe`, `mantle preset`) juga otomatis menyimpan perubahan ke file config terkait.
@@ -252,37 +252,31 @@ Melindungi ore dari resource pack / client X-ray langsung di level paket chunk B
 
 ---
 
-## 9. Setup Built-in Anti-Dupe (`anti_dupe`)
+## 9. Sinkronisasi Scoreboard Ping & TPS (`scoreboard_sync` di `mantle/config.json`)
 
 ```json
-"anti_dupe": {
-  "enabled": false,
-  "block_bundle_redstone_dupe": true,
-  "block_piston_container": true,
-  "block_concurrent_container": true,
-  "block_portal_container": true,
-  "block_illegal_stacks": true,
-  "action": "warn",
-  "tempban_duration_sec": 3600,
-  "kick_message": "§c[Mantle Anti-Dupe] Kamu di-kick karena terdeteksi percobaan duplikasi ({type})!",
-  "ban_message": "§c[Mantle Anti-Dupe] Kamu di-ban karena terdeteksi percobaan duplikasi ({type})!"
+"scoreboard_sync": {
+  "enabled": true,
+  "interval_sec": 2,
+  "ping_objective": "mantle_ping",
+  "tps_objective": "mantle_tps",
+  "tps_dec_objective": "mantle_tps_dec",
+  "sync_ping": true,
+  "sync_tps": true,
+  "tps_scale": 1
 }
 ```
 
 | Key | Default | Fungsi |
 | --- | --- | --- |
-| `enabled` | `false` | Saklar utama Built-in Anti-Dupe (`0%` beban saat `false`) |
-| `block_bundle_redstone_dupe` | `true` | Memblokir duplikasi Bundle dengan Dropper/Hopper Redstone Clock |
-| `block_piston_container` | `true` | Memblokir piston yang mendorong container berisi Bundle (shulker/furnace normal tetap aman) |
-| `block_concurrent_container` | `true` | Mencegah eksploitasi akses container bersamaan oleh 2 player |
-| `block_portal_container` | `true` | Mencegah eksploitasi container di dekat portal |
-| `block_illegal_stacks` | `true` | Membersihkan item dengan jumlah stack ilegal/melebihi batas |
-| `action` | `"warn"` | Tindakan saat player ketahuan dupe: `"warn"` (log saja), `"kick"`, `"tempban"`, `"ban"`, atau `"ban-ip"` |
-| `tempban_duration_sec` | `3600` | Durasi ban sementara dalam detik saat `action` bernilai `"tempban"` (minimal `60` detik) |
-| `kick_message` | `...` | Pesan yang tampil saat player di-kick (mendukung placeholder `{player}`, `{type}`, `{detail}`) |
-| `ban_message` | `...` | Pesan yang tampil saat player di-ban / tempban / ban-ip (mendukung `{player}`, `{type}`, `{detail}`) |
-
-Log deteksi tersimpan di `mantle/logs/antidupe.log`.
+| `enabled` | `true` | Aktifkan sinkronisasi ping asli (NetherNet STUN / RakNet) & TPS C++ ke scoreboard |
+| `interval_sec` | `2` | Interval pembaruan scoreboard dalam detik (0 beban saat server kosong) |
+| `ping_objective` | `"mantle_ping"` | Nama objective scoreboard untuk ping per-player (ms) |
+| `tps_objective` | `"mantle_tps"` | Nama objective scoreboard untuk angka bulat TPS (`0–20`, atau `0–200` bila `tps_scale: 10`) |
+| `tps_dec_objective` | `"mantle_tps_dec"` | Nama objective pendamping untuk 1 angka di belakang koma TPS (`0–9`, misal `19.6` = `mantle_tps: 19` + `mantle_tps_dec: 6`) |
+| `sync_ping` | `true` | Sinkronkan ping per-player |
+| `sync_tps` | `true` | Sinkronkan TPS server |
+| `tps_scale` | `1` | `1` = bulat `0–20` (+ `mantle_tps_dec`), `10` = persepuluh `0–200` |
 
 ---
 
@@ -334,4 +328,45 @@ Data ban tersimpan di `mantle/bans.json` dan ditegakkan otomatis saat player men
 - `mantle antidupe [status|on|off|stats|action <warn|kick|tempban|ban|ban-ip>]` — Kontrol Anti-Dupe
 - `mantle banlist` / `mantle ban` / `mantle tempban` / `mantle unban` — Manajemen BanList
 - `mantle plugins` / `mantle trust <file.so>` / `mantle hooks` — Manajemen plugin & hook
+- `mantle debug [status|on|off|trace|events|slow|stats|inspect|dump]` — API Debugger (tracing 19 domain API, EventBus, slow-call detector, matriks kapabilitas & dump ring-buffer)
 - `mantle trim` / `mantle reload` — Bersihkan RAM heap / muat ulang `config.json`
+
+---
+
+## 13. API Debugger (`mantle/config/api_debug.json`)
+
+Fitur **opt-in** untuk developer plugin Mantle dan developer core MantleBDS (*0% overhead* saat `enabled: false`).
+
+```json
+{
+  "config_version": 2,
+  "mantle_version": "1.3.0",
+  "api_debug": {
+    "enabled": false,
+    "sync_logger_debug": true,
+    "log_to_console": true,
+    "log_to_file": false,
+    "trace_api_calls": true,
+    "trace_events": false,
+    "failures_only": false,
+    "slow_call_threshold_ms": 2.0,
+    "ring_buffer_size": 512,
+    "include_domains": [],
+    "exclude_events": ["onTick"]
+  }
+}
+```
+
+| Key | Default | Fungsi |
+| --- | --- | --- |
+| `enabled` | `false` | Saklar utama API Debugger (bisa diubah live via `mantle debug on\|off`) |
+| `sync_logger_debug` | `true` | Otomatis menyalakan `Logger::debug` & `ctx->logger->debug(...)` saat API Debugger aktif |
+| `log_to_console` | `true` | Menampilkan trace `[API-DEBUG]` secara live di konsol server |
+| `log_to_file` | `false` | Menulis trace ke file khusus `mantle/logs/api-debug-<timestamp>.log` (auto-rotasi 5 MB) |
+| `trace_api_calls` | `true` | Melacak panggilan API pada seluruh 19 domain sub-interface |
+| `trace_events` | `false` | Melacak dispatch EventBus (nama event, jumlah listener, status cancel, durasi) |
+| `failures_only` | `false` | Hanya mencetak panggilan API yang gagal atau melewati `slow_call_threshold_ms` |
+| `slow_call_threshold_ms` | `2.0` | Ambang deteksi panggilan lambat dalam milidetik (`0` = nonaktif) |
+| `ring_buffer_size` | `512` | Kapasitas ring-buffer in-memory (`64..4096`) untuk `mantle debug dump` dan `GET /api/debug` |
+| `include_domains` | `[]` | Daftar domain yang dilacak (kosong = seluruh 19 domain; mis. `["players", "worlds", "ui"]`) |
+| `exclude_events` | `["onTick"]` | Daftar event yang dilewati saat `trace_events: true` agar konsol tidak spam |

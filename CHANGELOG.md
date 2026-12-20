@@ -4,21 +4,28 @@
 
 Semua pembaruan rilis publik **MantleBDS** dicatat di dokumen ini.
 
-## [1.3.0] - 2026-12-17
+## [1.3.0] - 2026-12-20
 
-### Arsitektur Modular, Multi-Version Hooks & Diagnostik
-- **Rolling Multi-Version Hook Profiles (`mantle/signatures.json` v2):** Mendukung profil AOB terverifikasi untuk beberapa versi BDS terakhir (resmi terverifikasi: **`1.26.70.x`** & **`1.26.71.x`**) dengan auto-migrator `signatures.json.old`, validasi keamanan prologue/segmen `.text` (`isSafeHookTarget`), serta 3 status kompatibilitas jujur (`VERIFIED`, `UNVERIFIED_NEWER`, `UNSUPPORTED_OLDER`) yang otomatis beralih ke Safe Auto-Calibrator untuk versi BDS baru.
-- **Perintah `mantle verify`:** Self-check sekali ketik di konsol untuk memverifikasi versi BDS, profil aktif, hook kritis, packet hooks, live `ActorPositionStruct` (`OK/Fail`), split config, file bahasa `.lang`, dan modul Anti-Dupe.
-- **Konfigurasi Modular (`mantle/config/*.json`) + `config_version`:** Konfigurasi dipecah rapi menjadi `mantle/config.json` (inti) dan `mantle/config/{optimization,anti_xray,fake_seed,anti_dupe}.json`, lengkap dengan `"config_version": 2`, `"mantle_version": "1.3.0"`, dan auto-migrator yang mempertahankan semua settingan lama sambil me-rename file lama ke `*.json.old`.
-- **File Bahasa Eksternal (`.lang`):** Bahasa konsol kini tersimpan di `mantle/lang/id.lang` & `mantle/lang/en.lang` (format `.lang` standar Minecraft Bedrock, bebas diedit atau tambah bahasa custom `mantle/lang/<kode>.lang`, hot-reload via `mantle reload` / `mantle lang <kode>`).
-- **Arsitektur Core & Anti-Dupe Modular:** Pemecahan modul inti C++ (`core/optimizer/`, `core/fake_seed/`, `core/antidupe/`, `core/hooks/`, `core/commands/`, `core/api/`, `core/diagnostics/`, `core/security/`) dan modul script `scripts/antidupe/*.js` (1 file per jenis dupe) agar perawatan & update lintas versi jauh lebih cepat dan bersih tanpa mengubah ABI `MantleAPI v1`.
+### Ekosistem Plugin Terbuka (MantleAPI v1 — 24 Domain & Multi-Bahasa)
+- **MantleAPI v1 Lengkap (24 Domain, 1.260/1.260 C++17 SDK Parity):**
+  - C++17 RAII SDK penuh (`MantleAPI.hpp`, `MantleBinaryStream.hpp`, `MantleNbt.hpp`, `MantleCommandBuilder.hpp`), dokumentasi lengkap di `api-docs/`, serta **Inter-Plugin Service Registry** agar plugin dapat saling menyediakan API dengan auto-cleanup aman sebelum `dlclose()`.
+  - **Standar Bundel Plugin `.mpl` & `MantlePackApi` (Domain #24):** Auto-install companion `resource_pack/` & `behavior_pack/`, `mantle plugin inspect`, dan CLI validator/packager `scripts/mantle_sdk_check.py`.
+  - **Native Packets untuk UI Forms, Scoreboard/Sidebar & Per-Player Time/Weather:** Pengiriman langsung tanpa latensi via `NativePacketSender`, plus **Dynamic Custom Dimension Registry**, **HTTP Client & HTTP Server/Webhook (Domain #23)**, **WebSocket/TLS Client**, dan **Hardened SQLite/MySQL Database Engine**.
+  - **Multi-Language Plugin Ecosystem (Tier 1 & Tier 2, 0% overhead di core):**
+    - **Rust SDK** (`sdk/rust/mantle-sdk/` + `examples/rust_starter/`) & **Zig SDK** (`sdk/zig/mantle.zig` + `examples/zig_starter/`) — 100% native `.mpl`.
+    - **TypeScript / JavaScript Adapter** (`MantleJS.mpl` via QuickJS-NG + `sdk/typescript/mantle-api.d.ts` + `examples/ts_starter/`) & **Lua 5.4 Adapter** (`MantleLua.mpl` + `sdk/lua/mantle.lua` + `examples/lua_starter/`) — opsional & hot-reloadable.
+- **Mantle API Debugger (`mantle/config/api_debug.json`):** Perintah `mantle debug [status|on|off|trace|events|stats|inspect|dump]` + endpoint `GET /api/debug` (default nonaktif, 0% overhead).
+
+### Native Anti-Xray Pure C++, Telemetry Ping/TPS & Multi-Version Hooks
+- **Anti-Xray 100% Pure Native C++ Instant Reveal:** Seluruh reveal blok tetangga (mining tunggal & ledakan TNT masif Mode 1/2) kini berjalan 100% di native C++ (`AntiXrayShadowCache` 16.384 subchunk 4-bit packed + `UpdateSubChunkBlocksPacket` & `UpdateBlockPacket` dengan dukungan ZigZag `Y` BDS 1.26.71 & anti-ghost-block), 0% beban JS.
+- **Native Ping & TPS Scoreboard Telemetry (`mantle_ping`, `mantle_tps`, `mantle_tps_dec`):** Mengukur ping asli langsung dari layer jaringan (**NetherNet STUN** + **RakNet**, 0 Beta APIs), perintah `mantle ping`, dan sinkronisasi otomatis ke scoreboard vanilla (termasuk 1 angka desimal TPS via `mantle_tps` + `mantle_tps_dec`).
+- **Rolling Multi-Version Hook Profiles (`signatures.json` v2) & `mantle verify`:** Profil terverifikasi untuk **`1.26.70.x`** & **`1.26.71.x`** (50 hook aktif), 5-byte near jump fallback (`PushActorsSystem::pushActors`), `MountPathingGoal::tick` CrashGuard, dan Chained Crash Backtrace Handler.
+- **Konfigurasi Modular (`mantle/config/*.json`) & Bahasa Eksternal (`.lang`):** Pemisahan config (`optimization`, `anti_xray`, `fake_seed`, `api_debug`) dengan auto-migrator `*.json.old` serta file bahasa eksternal `mantle/lang/{id,en}.lang` (hot-reload via `mantle reload` / `mantle lang`).
+- **Built-in Anti-Dupe dipisahkan dari Core:** Primitif native `MantleAPI v1` (`onItemStackRequest`, `onPlayerItemDrop`, `onPlayerItemPickup`, `onPlayerContainerOpen`) tetap dipertahankan 100% agar fitur Anti-Dupe dapat dijalankan secara modular sebagai plugin `.mpl` eksternal.
 
 ### Perbaikan Bug
-- **Per-Entity Collision (`CollisionOptimizer`):**
-  - Rename `allow_entity_cramming_on_player` → `bypass_collision_limit_on_player` (kompatibel mundur saat migrasi config).
-  - Memperbaiki *double-skip* di Zona Hijau saat `PushActorsSystem::pushActors` aktif sehingga dorongan kolisi ke player tetap 100% responsif.
-  - Upgrade grid spasial kolisi dari 2D `(bx, bz)` menjadi 3D `(bx, by, bz)` agar farm mob bertingkat vertikal tidak saling bertabrakan bucket.
-  - Memperbaiki jendela *Round-Robin Fairness* agar rotasi giliran kolisi di blok padat berjalan merata.
+- **CrashGuard `MountPathingGoal::tick` & Hardening Core:** Menutup crash `SIGSEGV` saat mob tunggangan/jockey despawn, hardening deadlock/UAF/data-race lintas subsistem, serta bounds-check `densePagesEnd` di `EarDistanceOptimizer`.
+- **Per-Entity Collision (`CollisionOptimizer`):** Rename `allow_entity_cramming_on_player` → `bypass_collision_limit_on_player`, fix *double-skip* Zona Hijau, upgrade grid spasial 3D `(bx, by, bz)`, dan fix *Round-Robin Fairness*.
 
 ---
 

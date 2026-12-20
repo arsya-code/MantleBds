@@ -1,0 +1,470 @@
+//! Raw `#[repr(C)]` FFI bindings for `sdk/include/mantle/MantleAPI.h` (MantleAPI v1).
+//!
+//! Field order and types mirror `MantleAPI.h` exactly so plugins can invoke
+//! `mantle.so` directly with zero overhead and full ABI safety.
+
+#![allow(non_camel_case_types, non_snake_case, dead_code)]
+
+use std::ffi::{c_char, c_double, c_float, c_int, c_void};
+
+pub const MANTLE_API_VERSION: u32 = 1;
+
+pub type MantleEventPriority = i32;
+pub const MANTLE_PRIORITY_LOWEST: MantleEventPriority = 0;
+pub const MANTLE_PRIORITY_LOW: MantleEventPriority = 1;
+pub const MANTLE_PRIORITY_NORMAL: MantleEventPriority = 2;
+pub const MANTLE_PRIORITY_HIGH: MantleEventPriority = 3;
+pub const MANTLE_PRIORITY_HIGHEST: MantleEventPriority = 4;
+pub const MANTLE_PRIORITY_MONITOR: MantleEventPriority = 5;
+
+pub type MantleGamemode = i32;
+pub const MANTLE_GAMEMODE_SURVIVAL: MantleGamemode = 0;
+pub const MANTLE_GAMEMODE_CREATIVE: MantleGamemode = 1;
+pub const MANTLE_GAMEMODE_ADVENTURE: MantleGamemode = 2;
+pub const MANTLE_GAMEMODE_SPECTATOR: MantleGamemode = 6;
+
+pub type MantleStorageScope = i32;
+pub const MANTLE_STORAGE_WORLD: MantleStorageScope = 0;
+pub const MANTLE_STORAGE_PLAYER: MantleStorageScope = 1;
+pub const MANTLE_STORAGE_ENTITY: MantleStorageScope = 2;
+
+pub type MantleTriState = i32;
+pub type MantleZone = i32;
+pub type MantlePluginPackStatus = i32;
+
+#[repr(C)]
+pub struct MantlePluginInfo {
+    pub name: *const c_char,
+    pub version: *const c_char,
+    pub author: *const c_char,
+    pub description: *const c_char,
+    pub depend: *const *const c_char,
+    pub dependCount: usize,
+    pub softDepend: *const *const c_char,
+    pub softDependCount: usize,
+}
+
+unsafe impl Sync for MantlePluginInfo {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct MantleStatsSnapshot {
+    pub currentMspt: c_double,
+    pub averageMspt: c_double,
+    pub tps: c_double,
+    pub ramRssMb: c_double,
+    pub totalTicks: u64,
+    pub aiCallsTotal: u64,
+    pub aiCallsSkipped: u64,
+    pub collisionsSkipped: u64,
+    pub currentZone: MantleZone,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct MantlePlayerState {
+    pub name: [c_char; 64],
+    pub xuid: [c_char; 32],
+    pub dimension: [c_char; 32],
+    pub x: c_double,
+    pub y: c_double,
+    pub z: c_double,
+    pub yaw: c_float,
+    pub pitch: c_float,
+    pub health: c_float,
+    pub maxHealth: c_float,
+    pub gamemode: MantleGamemode,
+    pub heldItemId: [c_char; 64],
+    pub online: bool,
+    pub uniqueId: i64,
+    pub runtimeId: u64,
+}
+
+#[repr(C)]
+pub struct MantlePlayerJoinEvent {
+    pub playerName: *const c_char,
+    pub xuid: *const c_char,
+    pub uniqueId: i64,
+    pub runtimeId: u64,
+}
+
+#[repr(C)]
+pub struct MantlePlayerQuitEvent {
+    pub playerName: *const c_char,
+    pub xuid: *const c_char,
+    pub uniqueId: i64,
+}
+
+#[repr(C)]
+pub struct MantleChatEvent {
+    pub senderName: *const c_char,
+    pub senderXuid: *const c_char,
+    pub message: *const c_char,
+    pub modifiedMessage: [c_char; 512],
+    pub messageModified: bool,
+    pub cancelled: bool,
+    pub recipients: [[c_char; 64]; 64],
+    pub recipientCount: usize,
+    pub recipientsModified: bool,
+}
+
+// Callback signatures
+pub type MantleTickCallback = extern "C" fn(tick: u64, mspt: c_double, userData: *mut c_void);
+pub type MantleLifecycleCallback = extern "C" fn(userData: *mut c_void);
+pub type MantleTaskCallback = extern "C" fn(userData: *mut c_void);
+pub type MantleConsoleCommandHandler = extern "C" fn(rawArgs: *const c_char, userData: *mut c_void);
+pub type MantleChatCommandHandler =
+    extern "C" fn(playerName: *const c_char, args: *const c_char, userData: *mut c_void);
+pub type MantlePlayerJoinCallback =
+    extern "C" fn(ev: *const MantlePlayerJoinEvent, userData: *mut c_void);
+pub type MantlePlayerQuitCallback =
+    extern "C" fn(ev: *const MantlePlayerQuitEvent, userData: *mut c_void);
+pub type MantleChatCallback = extern "C" fn(ev: *mut MantleChatEvent, userData: *mut c_void);
+
+// ============================================================================
+// Domain Sub-Interfaces (24 Modular Domains, structSize at offset 0)
+// ============================================================================
+
+#[repr(C)]
+pub struct MantleLoggerApi {
+    pub structSize: u32,
+    pub info: Option<extern "C" fn(pluginName: *const c_char, message: *const c_char)>,
+    pub warn: Option<extern "C" fn(pluginName: *const c_char, message: *const c_char)>,
+    pub error: Option<extern "C" fn(pluginName: *const c_char, message: *const c_char)>,
+    pub debug: Option<extern "C" fn(pluginName: *const c_char, message: *const c_char)>,
+}
+
+#[repr(C)]
+pub struct MantleEventApi {
+    pub structSize: u32,
+    pub unregister: Option<extern "C" fn(listenerId: u64) -> bool>,
+    pub onTick: Option<extern "C" fn(cb: MantleTickCallback, userData: *mut c_void) -> u64>,
+    pub onConfigReload:
+        Option<extern "C" fn(cb: MantleLifecycleCallback, userData: *mut c_void) -> u64>,
+    pub onServerStopping:
+        Option<extern "C" fn(cb: MantleLifecycleCallback, userData: *mut c_void) -> u64>,
+    pub onPlayerPreLogin: *const c_void,
+    pub onPlayerJoin: Option<
+        extern "C" fn(
+            cb: MantlePlayerJoinCallback,
+            priority: MantleEventPriority,
+            userData: *mut c_void,
+        ) -> u64,
+    >,
+    pub onPlayerQuit: Option<
+        extern "C" fn(
+            cb: MantlePlayerQuitCallback,
+            priority: MantleEventPriority,
+            userData: *mut c_void,
+        ) -> u64,
+    >,
+    pub onPlayerRespawn: *const c_void,
+    pub onPlayerDeath: *const c_void,
+    pub onPlayerChat: Option<
+        extern "C" fn(
+            cb: MantleChatCallback,
+            priority: MantleEventPriority,
+            ignoreCancelled: bool,
+            userData: *mut c_void,
+        ) -> u64,
+    >,
+}
+
+#[repr(C)]
+pub struct MantleCommandApi {
+    pub structSize: u32,
+    pub isNativeBridgeAvailable: Option<extern "C" fn() -> bool>,
+    pub registerNative: *const c_void,
+    pub registerEnum: *const c_void,
+    pub updateSoftEnum: *const c_void,
+    pub registerOverload: *const c_void,
+    pub setNativePermission: *const c_void,
+    pub registerConsole: Option<
+        extern "C" fn(
+            cmdName: *const c_char,
+            description: *const c_char,
+            handler: MantleConsoleCommandHandler,
+            userData: *mut c_void,
+        ) -> bool,
+    >,
+    pub registerChatCommand: Option<
+        extern "C" fn(
+            cmdName: *const c_char,
+            description: *const c_char,
+            handler: MantleChatCommandHandler,
+            userData: *mut c_void,
+        ) -> bool,
+    >,
+    pub setChatCommandPermission: Option<
+        extern "C" fn(
+            cmdName: *const c_char,
+            permission: *const c_char,
+            denyMessage: *const c_char,
+        ) -> bool,
+    >,
+    pub dispatchCommand: Option<extern "C" fn(command: *const c_char, silent: bool) -> bool>,
+    pub unregisterNative: Option<extern "C" fn(cmdName: *const c_char) -> bool>,
+    pub unregisterChatCommand: Option<extern "C" fn(cmdName: *const c_char) -> bool>,
+    pub syncCommandsToPlayer: Option<extern "C" fn(playerName: *const c_char) -> bool>,
+}
+
+#[repr(C)]
+pub struct MantlePermissionApi {
+    pub structSize: u32,
+    pub registerPermission: *const c_void,
+    pub unregisterPermission: Option<extern "C" fn(node: *const c_char) -> bool>,
+    pub hasPermission:
+        Option<extern "C" fn(nameOrXuid: *const c_char, permission: *const c_char) -> bool>,
+    pub getPermissionValue:
+        Option<extern "C" fn(nameOrXuid: *const c_char, permission: *const c_char) -> MantleTriState>,
+    pub isOp: Option<extern "C" fn(nameOrXuid: *const c_char) -> bool>,
+    pub setOp: Option<extern "C" fn(nameOrXuid: *const c_char, isOp: bool) -> bool>,
+}
+
+#[repr(C)]
+pub struct MantleSchedulerApi {
+    pub structSize: u32,
+    pub runTask: Option<extern "C" fn(cb: MantleTaskCallback, userData: *mut c_void) -> bool>,
+    pub runTaskLater:
+        Option<extern "C" fn(delayTicks: u64, cb: MantleTaskCallback, userData: *mut c_void) -> u64>,
+    pub runTaskTimer: Option<
+        extern "C" fn(
+            delayTicks: u64,
+            intervalTicks: u64,
+            cb: MantleTaskCallback,
+            userData: *mut c_void,
+        ) -> u64,
+    >,
+    pub cancelTask: Option<extern "C" fn(taskId: u64) -> bool>,
+    pub runTaskAsync: Option<extern "C" fn(cb: MantleTaskCallback, userData: *mut c_void) -> u64>,
+    pub isPrimaryThread: Option<extern "C" fn() -> bool>,
+}
+
+#[repr(C)]
+pub struct MantlePlayerApi {
+    pub structSize: u32,
+    pub getState:
+        Option<extern "C" fn(nameOrXuid: *const c_char, outState: *mut MantlePlayerState) -> bool>,
+    pub getNetworkInfo: *const c_void,
+    pub getMovementFlags: *const c_void,
+    pub getOnlinePlayers:
+        Option<extern "C" fn(outArray: *mut MantlePlayerState, maxCount: usize) -> usize>,
+    pub sendMessage:
+        Option<extern "C" fn(playerName: *const c_char, message: *const c_char) -> bool>,
+    pub sendActionBar:
+        Option<extern "C" fn(playerName: *const c_char, message: *const c_char) -> bool>,
+    pub sendTitle: Option<
+        extern "C" fn(
+            playerName: *const c_char,
+            title: *const c_char,
+            subtitle: *const c_char,
+            fadeInTicks: c_int,
+            stayTicks: c_int,
+            fadeOutTicks: c_int,
+        ) -> bool,
+    >,
+    pub sendToast: Option<
+        extern "C" fn(
+            playerName: *const c_char,
+            title: *const c_char,
+            body: *const c_char,
+        ) -> bool,
+    >,
+    pub teleport: Option<
+        extern "C" fn(
+            playerName: *const c_char,
+            dimension: *const c_char,
+            x: c_double,
+            y: c_double,
+            z: c_double,
+            yaw: c_float,
+            pitch: c_float,
+        ) -> bool,
+    >,
+    pub kick: Option<extern "C" fn(playerName: *const c_char, reason: *const c_char) -> bool>,
+    pub transfer: Option<
+        extern "C" fn(playerName: *const c_char, host: *const c_char, port: u16) -> bool,
+    >,
+    pub setGamemode:
+        Option<extern "C" fn(playerName: *const c_char, gamemode: MantleGamemode) -> bool>,
+    pub setHealth: Option<extern "C" fn(playerName: *const c_char, health: c_float) -> bool>,
+    pub setHunger: Option<
+        extern "C" fn(playerName: *const c_char, food: i32, saturation: c_float) -> bool,
+    >,
+    pub setFlight: Option<
+        extern "C" fn(playerName: *const c_char, allowFlight: bool, isFlying: bool) -> bool,
+    >,
+}
+
+#[repr(C)]
+pub struct MantleWorldApi {
+    pub structSize: u32,
+    pub isNativeBlockAccessAvailable: Option<extern "C" fn() -> bool>,
+    pub getBlockSync: Option<
+        extern "C" fn(
+            dimension: *const c_char,
+            x: i32,
+            y: i32,
+            z: i32,
+            outBlockId: *mut c_char,
+            outBufSize: usize,
+        ) -> bool,
+    >,
+    pub setBlockSync: Option<
+        extern "C" fn(
+            dimension: *const c_char,
+            x: i32,
+            y: i32,
+            z: i32,
+            blockId: *const c_char,
+        ) -> bool,
+    >,
+    pub fillBlocksSync: *const c_void,
+    pub queryBlockAsync: *const c_void,
+    pub isNativeChunkQueryAvailable: Option<extern "C" fn() -> bool>,
+    pub isChunkLoaded:
+        Option<extern "C" fn(dimension: *const c_char, chunkX: i32, chunkZ: i32) -> bool>,
+    pub areChunksLoaded: *const c_void,
+    pub setTime: Option<extern "C" fn(timeTicks: i32) -> bool>,
+}
+
+#[repr(C)]
+pub struct MantleScoreboardApi {
+    pub structSize: u32,
+    pub setSidebar: Option<
+        extern "C" fn(
+            playerName: *const c_char,
+            title: *const c_char,
+            lines: *const *const c_char,
+            lineCount: usize,
+        ) -> bool,
+    >,
+    pub clearSidebar: Option<extern "C" fn(playerName: *const c_char) -> bool>,
+    pub queryScore: *const c_void,
+    pub setScore: Option<
+        extern "C" fn(objective: *const c_char, target: *const c_char, score: i32) -> bool,
+    >,
+    pub setBelowName:
+        Option<extern "C" fn(objective: *const c_char, displayName: *const c_char) -> bool>,
+    pub clearBelowName: Option<extern "C" fn() -> bool>,
+    pub setListScore: Option<
+        extern "C" fn(
+            objective: *const c_char,
+            displayName: *const c_char,
+            ascending: bool,
+        ) -> bool,
+    >,
+    pub createObjective:
+        Option<extern "C" fn(objective: *const c_char, displayName: *const c_char) -> bool>,
+    pub removeObjective: Option<extern "C" fn(objective: *const c_char) -> bool>,
+}
+
+#[repr(C)]
+pub struct MantleDiagnosticsApi {
+    pub structSize: u32,
+    pub getStats: Option<extern "C" fn(outStats: *mut MantleStatsSnapshot)>,
+    pub triggerMemoryTrim: Option<extern "C" fn() -> bool>,
+    pub onMsptWarn: *const c_void,
+    pub getLatestWorldJson: Option<extern "C" fn(outBuf: *mut c_char, bufSize: usize) -> usize>,
+    pub setServerMotd:
+        Option<extern "C" fn(motd: *const c_char, subMotd: *const c_char) -> bool>,
+    pub setMaxPlayers: Option<extern "C" fn(maxPlayers: i32) -> bool>,
+    pub getPluginDataDir: Option<
+        extern "C" fn(
+            pluginName: *const c_char,
+            outBuf: *mut c_char,
+            bufSize: usize,
+        ) -> *const c_char,
+    >,
+    pub isNativePreDamageAvailable: Option<extern "C" fn() -> bool>,
+    pub isNativePreLoginAvailable: Option<extern "C" fn() -> bool>,
+    pub isNativeAntiDupeAvailable: Option<extern "C" fn() -> bool>,
+    pub isApiDebugEnabled: Option<extern "C" fn() -> bool>,
+}
+
+#[repr(C)]
+pub struct MantleStorageApi {
+    pub structSize: u32,
+    pub setProperty: Option<
+        extern "C" fn(
+            scope: MantleStorageScope,
+            targetId: *const c_char,
+            key: *const c_char,
+            value: *const c_char,
+        ) -> bool,
+    >,
+    pub getProperty: Option<
+        extern "C" fn(
+            scope: MantleStorageScope,
+            targetId: *const c_char,
+            key: *const c_char,
+            outBuf: *mut c_char,
+            bufSize: usize,
+        ) -> bool,
+    >,
+    pub removeProperty: Option<
+        extern "C" fn(
+            scope: MantleStorageScope,
+            targetId: *const c_char,
+            key: *const c_char,
+        ) -> bool,
+    >,
+    pub hasProperty: Option<
+        extern "C" fn(
+            scope: MantleStorageScope,
+            targetId: *const c_char,
+            key: *const c_char,
+        ) -> bool,
+    >,
+}
+
+#[repr(C)]
+pub struct MantlePackApi {
+    pub structSize: u32,
+    pub getInstalledPacks: *const c_void,
+    pub isPackActive: Option<extern "C" fn(uuid: *const c_char) -> bool>,
+    pub isTexturePackRequired: Option<extern "C" fn() -> bool>,
+    pub getPluginPackStatus:
+        Option<extern "C" fn(pluginName: *const c_char) -> MantlePluginPackStatus>,
+    pub getPluginPackUuids: Option<
+        extern "C" fn(
+            pluginName: *const c_char,
+            outRpUuid: *mut c_char,
+            rpCap: usize,
+            outBpUuid: *mut c_char,
+            bpCap: usize,
+        ) -> bool,
+    >,
+}
+
+/// Root `MantleServerContext` (all 24 modular domains, MantleAPI v1).
+#[repr(C)]
+pub struct MantleServerContext {
+    pub apiVersion: u32,
+    pub structSize: u32,
+    pub mantleVersion: *const c_char,
+    pub logger: *const MantleLoggerApi,
+    pub events: *const MantleEventApi,
+    pub commands: *const MantleCommandApi,
+    pub permissions: *const MantlePermissionApi,
+    pub services: *const c_void,
+    pub scheduler: *const MantleSchedulerApi,
+    pub players: *const MantlePlayerApi,
+    pub worlds: *const MantleWorldApi,
+    pub entities: *const c_void,
+    pub ui: *const c_void,
+    pub scoreboard: *const MantleScoreboardApi,
+    pub messenger: *const c_void,
+    pub diagnostics: *const MantleDiagnosticsApi,
+    pub unsafe_api: *const c_void,
+    pub storage: *const MantleStorageApi,
+    pub packets: *const c_void,
+    pub plugins: *const c_void,
+    pub recipes: *const c_void,
+    pub text: *const c_void,
+    pub http: *const c_void,
+    pub database: *const c_void,
+    pub websocket: *const c_void,
+    pub httpServer: *const c_void,
+    pub packs: *const MantlePackApi,
+}

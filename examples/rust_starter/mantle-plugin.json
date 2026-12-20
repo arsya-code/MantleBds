@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "name": "RustStarterPlugin",
+  "version": "1.0.0",
+  "author": "CommunityDev",
+  "description": "Official Rust native plugin starter for MantleBDS (MantleAPI v1)",
+  "apiVersion": 1,
+  "license": "MIT",
+  "binary": "bin/linux-x64.so"
+}

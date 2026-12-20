@@ -1,0 +1,16 @@
+{
+  "name": "MantleStarterPlugin",
+  "version": "1.0.0",
+  "author": "CommunityDev",
+  "description": "Official MantleBDS C++17 community plugin starter template",
+  "website": "https://github.com/your-org/mantle-starter-plugin",
+  "license": "MIT",
+  "minMantleVersion": "1.3.0",
+  "apiVersion": 1,
+  "depend": [],
+  "softDepend": [],
+  "requiredCapabilities": [
+    "sqlite",
+    "websocket"
+  ]
+}

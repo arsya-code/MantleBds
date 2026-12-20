@@ -1,0 +1,11 @@
+{
+  "name": "mantle-ts-starter",
+  "version": "1.0.0",
+  "description": "Official TypeScript plugin starter for MantleJS (MantleBDS)",
+  "scripts": {
+    "build": "tsc"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0"
+  }
+}

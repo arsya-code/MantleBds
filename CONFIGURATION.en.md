@@ -8,7 +8,7 @@ All **MantleBDS** settings are automatically generated on first startup and spli
 - `mantle/config/optimization.json` — Optimization settings (`entity_optimizer`, `chunk_guard`, `idle_stroll_throttle`, `villager_optimizer`, `hopper_optimizer`, `physics_throttle`)
 - `mantle/config/anti_xray.json` — Native Anti-Xray settings (`anti_xray`)
 - `mantle/config/fake_seed.json` — Hide Seed settings (`fake_seed`)
-- `mantle/config/anti_dupe.json` — Anti-Dupe Engine settings (`anti_dupe`)
+- `mantle/config/api_debug.json` — API Debugger settings for Mantle & plugin developers (`api_debug`, opt-in default disabled / 0% overhead)
 - `mantle/lang/id.lang` & `mantle/lang/en.lang` — External `.lang` language files (`key=Value` format). Freely editable or extendable with custom `mantle/lang/<code>.lang` files, then apply live with `mantle reload`.
 
 > **Auto-Migration & Config Versioning (`config_version` + `mantle_version`):** Every config file tracks `"config_version"` and `"mantle_version"`. When upgrading `mantle.so` to a newer version with new keys, all existing user values are automatically preserved into the new file while the previous file is safely renamed to `*.json.old`. Console commands (`mantle lang`, `mantle guard`, `mantle antidupe`, `mantle preset`) also persist changes automatically to the corresponding config file.
@@ -252,37 +252,31 @@ Protects ores against X-ray resource packs and clients directly at the BDS chunk
 
 ---
 
-## 9. Built-in Anti-Dupe Setup (`anti_dupe`)
+## 9. Ping & TPS Scoreboard Sync (`scoreboard_sync` in `mantle/config.json`)
 
 ```json
-"anti_dupe": {
-  "enabled": false,
-  "block_bundle_redstone_dupe": true,
-  "block_piston_container": true,
-  "block_concurrent_container": true,
-  "block_portal_container": true,
-  "block_illegal_stacks": true,
-  "action": "warn",
-  "tempban_duration_sec": 3600,
-  "kick_message": "§c[Mantle Anti-Dupe] You were kicked for attempting duplication ({type})!",
-  "ban_message": "§c[Mantle Anti-Dupe] You were banned for attempting duplication ({type})!"
+"scoreboard_sync": {
+  "enabled": true,
+  "interval_sec": 2,
+  "ping_objective": "mantle_ping",
+  "tps_objective": "mantle_tps",
+  "tps_dec_objective": "mantle_tps_dec",
+  "sync_ping": true,
+  "sync_tps": true,
+  "tps_scale": 1
 }
 ```
 
 | Key | Default | Description |
 | --- | --- | --- |
-| `enabled` | `false` | Master switch for Built-in Anti-Dupe (`0%` overhead when `false`) |
-| `block_bundle_redstone_dupe` | `true` | Blocks Bundle duplication via Dropper/Hopper Redstone Clocks |
-| `block_piston_container` | `true` | Blocks pistons pushing containers holding a Bundle (normal shulkers/furnaces remain usable) |
-| `block_concurrent_container` | `true` | Prevents simultaneous container access exploits by 2 players |
-| `block_portal_container` | `true` | Prevents container duplication exploits near portals |
-| `block_illegal_stacks` | `true` | Cleans items with illegal/oversized stack counts |
-| `action` | `"warn"` | Punishment on detection: `"warn"` (log only), `"kick"`, `"tempban"`, `"ban"`, or `"ban-ip"` |
-| `tempban_duration_sec` | `3600` | Temporary ban duration in seconds when `action` is `"tempban"` (minimum `60`s) |
-| `kick_message` | `...` | Custom message shown when kicked (supports `{player}`, `{type}`, `{detail}` placeholders) |
-| `ban_message` | `...` | Custom message shown when banned / tempbanned / IP-banned (supports `{player}`, `{type}`, `{detail}`) |
-
-Detection logs are saved to `mantle/logs/antidupe.log`.
+| `enabled` | `true` | Sync native per-player ping (NetherNet STUN / RakNet) & C++ TPS to vanilla scoreboards |
+| `interval_sec` | `2` | Scoreboard sync interval in seconds (0% overhead when server is empty) |
+| `ping_objective` | `"mantle_ping"` | Scoreboard objective name for per-player ping (ms) |
+| `tps_objective` | `"mantle_tps"` | Scoreboard objective name for integer TPS (`0–20`, or `0–200` when `tps_scale: 10`) |
+| `tps_dec_objective` | `"mantle_tps_dec"` | Companion objective for 1-decimal TPS digit (`0–9`, e.g. `19.6` = `mantle_tps: 19` + `mantle_tps_dec: 6`) |
+| `sync_ping` | `true` | Sync per-player ping |
+| `sync_tps` | `true` | Sync server TPS |
+| `tps_scale` | `1` | `1` = integer `0–20` (+ `mantle_tps_dec`), `10` = tenths `0–200` |
 
 ---
 
@@ -334,4 +328,45 @@ Ban entries are stored in `mantle/bans.json` and automatically enforced whenever
 - `mantle antidupe [status|on|off|stats|action <warn|kick|tempban|ban|ban-ip>]` — Control Anti-Dupe (auto-saved)
 - `mantle banlist` / `mantle ban` / `mantle tempban` / `mantle unban` — BanList management
 - `mantle plugins` / `mantle trust <file.so>` / `mantle hooks` — Plugin & native hook management
+- `mantle debug [status|on|off|trace|events|slow|stats|inspect|dump]` — API Debugger (19-domain API tracing, EventBus tracing, slow-call detector, capability matrix & ring-buffer dump)
 - `mantle trim` / `mantle reload` — Manually trim heap RAM / reload `config.json`
+
+---
+
+## 13. API Debugger (`mantle/config/api_debug.json`)
+
+**Opt-in** diagnostic toolkit for Mantle plugin and core developers (*0% overhead* when `enabled: false`).
+
+```json
+{
+  "config_version": 2,
+  "mantle_version": "1.3.0",
+  "api_debug": {
+    "enabled": false,
+    "sync_logger_debug": true,
+    "log_to_console": true,
+    "log_to_file": false,
+    "trace_api_calls": true,
+    "trace_events": false,
+    "failures_only": false,
+    "slow_call_threshold_ms": 2.0,
+    "ring_buffer_size": 512,
+    "include_domains": [],
+    "exclude_events": ["onTick"]
+  }
+}
+```
+
+| Key | Default | Description |
+| --- | --- | --- |
+| `enabled` | `false` | Master toggle for API Debugger (live toggle via `mantle debug on\|off`) |
+| `sync_logger_debug` | `true` | Automatically enables `Logger::debug` & `ctx->logger->debug(...)` when API Debugger is active |
+| `log_to_console` | `true` | Prints live `[API-DEBUG]` traces to the server console |
+| `log_to_file` | `false` | Writes traces to `mantle/logs/api-debug-<timestamp>.log` (5 MB auto-rotation) |
+| `trace_api_calls` | `true` | Traces calls across all 19 API domain sub-interfaces |
+| `trace_events` | `false` | Traces EventBus dispatches (event name, listener count, cancelled state, duration) |
+| `failures_only` | `false` | Only prints failed API calls or calls exceeding `slow_call_threshold_ms` |
+| `slow_call_threshold_ms` | `2.0` | Slow-call warning threshold in milliseconds (`0` = disabled) |
+| `ring_buffer_size` | `512` | In-memory ring-buffer capacity (`64..4096`) for `mantle debug dump` and `GET /api/debug` |
+| `include_domains` | `[]` | Domain allowlist (empty = all 19 domains; e.g. `["players", "worlds", "ui"]`) |
+| `exclude_events` | `["onTick"]` | Event names skipped when `trace_events: true` to avoid tick spam |

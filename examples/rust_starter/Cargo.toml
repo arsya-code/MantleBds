@@ -1,0 +1,16 @@
+[package]
+name = "mantle_rust_starter"
+version = "1.0.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+mantle-sdk = { path = "../../sdk/rust/mantle-sdk" }
+
+[profile.release]
+opt-level = 3
+lto = true
+strip = "symbols"
+panic = "unwind"

@@ -9,7 +9,7 @@ Dokumen ini menjelaskan ringkasan cepat (*quick-start*) cara membuat, meng-compi
 ## 1. Arsitektur Modular `MantleAPI v1`
 
 - **14 Domain Sub-Interfaces:** `MantleServerContext` terbagi rapi ke 14 modul (`logger`, `events`, `commands`, `permissions`, `services`, `scheduler`, `players`, `worlds`, `entities`, `ui`, `scoreboard`, `messenger`, `diagnostics`, `unsafe`), masing-masing memiliki `uint32_t structSize` agar stabil lintas update.
-- **C++17 RAII Wrapper (`MantleAPI.hpp`):** Menyediakan `mantle::sdk::Server`, `ScopedListener` (auto-unregister saat unload), `ItemStackBuilder`, `PermissionManager`, `CommandManager`, `EventManager`, `Scheduler`, `ServiceManager`, dan `PlayerManager`.
+- **C++17 RAII Wrapper (`MantleAPI.hpp`):** Menyediakan `mantle::sdk::Server`, `ScopedListener` (auto-unregister saat unload), `ScopedService<T>` (auto-publish/unpublish API plugin), `ServiceClient<T>` (auto-refresh & anti dangling pointer via `onServiceEvent`), `ItemStackBuilder`, `PermissionManager`, `CommandManager`, `EventManager`, `Scheduler`, `ServiceManager`, dan `PlayerManager`.
 - **Built-in Permission Engine:** Mendukung `registerPermission` (`TRUE` / `FALSE` / `OP` / `NOT_OP`), `hasPermission`, `PermissionAttachment` dengan wildcard (`a.b.*` / `*`), membaca `permissions.json` BDS otomatis, serta *External Provider Hook* (seperti `MantlePerms`).
 - **Safe API by Default:** Fungsi raw memory di `ctx->unsafe` (`scanSignature` & `installHook`) **diblokir secara default** (`PrivilegedHooks: BLOCKED`).
 - **Hosting-Safe:** Mendukung verifikasi **SHA-256**, audit simbol ELF (`system`/`popen`/`execve`/`mprotect`), dan kunci mode `MANTLE_PLUGIN_MODE=open|strict|off`.
@@ -22,7 +22,7 @@ Setiap plugin berupa *shared library* Linux x64 (`.so`) yang ditaruh di `mantle/
 
 1. `const MantlePluginInfo* Mantle_GetInfo(void)` — Metadata nama, versi, author, deskripsi, `depend`, dan `softDepend`.
 2. `bool Mantle_OnLoad(const MantleServerContext* ctx)` — Dipanggil saat server start; tempat mendaftarkan permission, event, command, dan service. Return `true` jika berhasil.
-3. `void Mantle_OnUnload(void)` — Dipanggil saat server shutdown bersih.
+3. `void Mantle_OnUnload(void)` — Dipanggil saat server shutdown bersih. *(Catatan: panggilan `ctx->commands->dispatch()` di dalam `Mantle_OnUnload()` otomatis diabaikan secara aman oleh `ConsoleInterceptor` karena server sudah dalam fase teardown.)*
 
 ---
 
@@ -229,3 +229,28 @@ docker run --rm -v "$PWD:/src" -w /src gcc:11-bullseye \
    - `MANTLE_PLUGIN_MODE=strict` *(default aman)*: semua `.so` pihak ketiga dianggap **tidak tepercaya secara default** sampai hash SHA-256-nya terdaftar di `mantle/trusted_plugins.txt` (jalankan `mantle trust NamaPlugin.so` di console, atau arahkan ke file *read-only* hosting via `MANTLE_TRUSTED_PLUGINS`).
    - `MANTLE_PLUGIN_MODE=open`: muat `.so` dengan Safe API + anti-symlink + tolak `777` + peringatan audit simbol sensitif (hanya untuk server dev/pribadi).
    - `MANTLE_PLUGIN_MODE=off`: blokir total semua `.so` eksternal (mode *Optimizer + Profiler Only*).
+
+---
+
+## 7. Debugging API untuk Developer Plugin & Core (`mantle debug`)
+
+MantleBDS menyediakan **API Debugger** bawaan (`mantle/config/api_debug.json`, default nonaktif / *0% overhead* saat mati) untuk memudahkan pengujian panggilan API dan event:
+
+- **Kontrol Konsol Live:**
+  - `mantle debug on` / `mantle debug off` — menyalakan/mematikan API Debugger sekaligus mengaktifkan `ctx->logger->debug(...)`.
+  - `mantle debug trace players,worlds` atau `mantle debug trace failures` — filter trace per domain atau khusus panggilan gagal/lambat.
+  - `mantle debug events on` — lacak dispatch EventBus (jumlah listener, status *cancelled*, dan durasi ms).
+  - `mantle debug slow 2.0` — tandai & log panggilan API atau listener yang melebihi 2 ms.
+  - `mantle debug inspect api|events|services|commands|permissions` — inspeksi matriks kapabilitas 19 domain & native backend, listener aktif, service, command, dan permission.
+  - `mantle debug stats` / `mantle debug dump save` — lihat metrik top API & simpan snapshot JSON ke `mantle/logs/api-debug-dump-*.json`.
+- **Helper dari Kode Plugin (`MantleAPI.hpp` / `MantleAPI.h`):**
+  ```cpp
+  mantle::sdk::Server server(ctx);
+  if (!ctx->players->sendMessage("Steve", "")) {
+      // Membaca alasan kegagalan panggilan API terakhir pada thread ini
+      ctx->logger->warn("MyPlugin", ("API error: " + server.debug().lastError()).c_str());
+  }
+  // Kirim marker trace kustom ke ring-buffer, console, log file & GET /api/debug
+  server.debug().trace("MyPlugin", "shop_buy", "player=Steve,item=diamond");
+  ```
+- **Live HTTP Endpoint:** Bila Web Profiler aktif (`mantle web on`), akses `GET /api/debug?token=<token>` untuk melihat trace dan metrik API dalam format JSON.

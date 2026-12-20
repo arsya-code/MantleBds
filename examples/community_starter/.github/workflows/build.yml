@@ -1,0 +1,46 @@
+name: Build MantleBDS Community Plugin
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-linux-x64:
+    runs-on: ubuntu-latest
+    container:
+      image: gcc:12-bookworm
+    steps:
+      - name: Checkout plugin repository
+        uses: actions/checkout@v4
+
+      - name: Install CMake & Python3
+        run: apt-get update && apt-get install -y --no-install-recommends cmake python3
+
+      - name: Configure & Build (.so)
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DMANTLE_SDK_DIR="${GITHUB_WORKSPACE}/sdk/include"
+          cmake --build build --parallel
+
+      - name: Package .mpl Bundle & Validate SDK/GLIBC/ELF
+        run: |
+          mkdir -p dist
+          python3 "${GITHUB_WORKSPACE}/scripts/mantle_sdk_check.py" \
+            --pack build/MantleStarterPlugin.so \
+            --manifest mantle-plugin.json \
+            --max-glibc 2.36 \
+            -o dist/MantleStarterPlugin.mpl
+
+      - name: Generate SHA-256 for MantleBDS STRICT mode
+        run: |
+          cd dist
+          sha256sum MantleStarterPlugin.mpl | tee MantleStarterPlugin.mpl.sha256
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MantleStarterPlugin-linux-x64
+          path: |
+            dist/MantleStarterPlugin.mpl
+            dist/MantleStarterPlugin.mpl.sha256
