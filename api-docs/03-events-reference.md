@@ -10,6 +10,17 @@ Sistem event MantleBDS mengikuti arsitektur **Paper / Bukkit EventBus** dengan *
 5. `MANTLE_PRIORITY_HIGHEST` (4) — Keputusan final pembatalan/modifikasi.
 6. `MANTLE_PRIORITY_MONITOR` (5) — **Read-only** untuk logging/analytics; jangan ubah `cancelled` di sini.
 
+### Kontrak ABI Event Struct (`structSize`)
+- Setiap event struct (`Mantle*Event`) diawali `uint32_t structSize` pada offset 0. Host selalu mengisi `structSize = sizeof(...)` sebelum memanggil listener; listener tidak perlu mengisinya sendiri.
+- Field baru hanya boleh ditambahkan di **akhir** struct (*append-only*) tanpa menghapus, mengubah tipe, atau mengubah urutan field lama.
+- Plugin yang dikompilasi dengan header SDK lebih lama tetap aman karena host mengetahui ukuran struct-nya sendiri; plugin yang lebih baru dan berjalan di host lebih lama wajib memeriksa `ev->structSize` sebelum membaca field yang ditambahkan setelah versi host tersebut:
+```c
+if (ev->structSize >= offsetof(MantlePlayerMoveEvent, newField) + sizeof(ev->newField)) {
+    // field baru tersedia
+}
+```
+- Untuk `MantleCustomEvent` yang dibuat plugin lalu dikirim ke `events->fireCustomEvent()`, host yang mengisi `structSize` sebelum meneruskan event ke listener.
+
 ---
 
 ## Fungsi Registrasi & Manajemen Event (`ctx->events`, 270 Fungsi)
@@ -358,7 +369,7 @@ mantle::sdk::ScopedListener chatListener = server.events().onPlayerChat(
 
 ---
 
-## Daftar Lengkap Event Structs (89 Struct)
+## Daftar Lengkap Event Structs
 
 ### `struct MantleTickEvent`
 

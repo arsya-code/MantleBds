@@ -339,3 +339,12 @@ auto adminRoute = hs.get("/api/store/status/*",
 ---
 
 [← Kembali ke Indeks](../README.md)
+### Cleanup Per-Plugin, Driver Check & Async HTTP Server
+- `cancelPluginRequests(pluginName)`: membatalkan request HTTP tertunda milik plugin (`ctx->http`).
+- `closePluginDatabases(pluginName)`: menutup seluruh koneksi database milik plugin (`ctx->database`).
+- `isSqliteDriverAvailable()`: mengecek ketersediaan driver SQLite (`ctx->database`).
+- `closePluginConnections(pluginName)`: menutup seluruh koneksi WebSocket milik plugin (`ctx->websocket`).
+- `registerAsyncRoute(method, pathPattern, requireAuth, runOnMainThread, cb, userData)`: mendaftarkan route HTTP async (`ctx->httpServer`).
+- `completeAsyncResponse(responseHandle, statusCode, contentType, data, len, headersJson)`: menyelesaikan respons HTTP async (`ctx->httpServer`).
+- `unregisterPluginRoutes(pluginName)`: melepas seluruh route milik plugin (`ctx->httpServer`).
+- `setAuthCallback(cb, userData)`: mendaftarkan callback otorisasi custom untuk route `requireAuth` (`ctx->httpServer`).

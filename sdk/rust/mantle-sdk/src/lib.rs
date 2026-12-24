@@ -614,6 +614,15 @@ macro_rules! mantle_plugin {
             dependCount: 0,
             softDepend: std::ptr::null(),
             softDependCount: 0,
+            apiVersion: $crate::ffi::MANTLE_API_VERSION,
+            minMantleVersion: std::ptr::null(),
+            loadBefore: std::ptr::null(),
+            loadBeforeCount: 0,
+            provides: std::ptr::null(),
+            providesCount: 0,
+            license: std::ptr::null(),
+            website: std::ptr::null(),
+            reloadable: false,
         };
 
         #[no_mangle]
@@ -633,7 +642,7 @@ macro_rules! mantle_plugin {
         }
 
         #[no_mangle]
-        pub extern "C" fn Mantle_OnUnload() {
+        pub extern "C" fn Mantle_OnUnload(_ctx: *const $crate::ffi::MantleServerContext) {
             let _ = std::panic::catch_unwind(|| {
                 $on_unload();
             });

@@ -31,8 +31,8 @@ bool resolveServerPlaceholder(const char* /*playerName*/, const char* params,
 void onPlayerChat(MantleChatEvent* ev, void* /*userData*/) {
     if (!ev || !ev->senderName || !ev->message) return;
 
-    // ServiceClient::get() selalu aman (otomatis menjadi nullptr jika provider di-unload)
-    if (const auto* papi = g_papi.get()) {
+    // ServiceClient::acquire() memegang ServiceLease yang aman terhadap hot-reload
+    if (auto papi = g_papi.acquire()) {
         char formatted[512] = {};
         if (papi->parse(ev->senderName, ev->message, formatted, sizeof(formatted)) > 0) {
             g_server.logger().info("DemoChatConsumer", formatted);
@@ -52,7 +52,14 @@ const MantlePluginInfo* Mantle_GetInfo(void) {
         "MantleBDS",
         "Contoh plugin konsumen yang memakai DemoPlaceholderAPI secara opsional (softDepend)",
         nullptr, 0,
-        kSoftDeps, 1
+        kSoftDeps, 1,
+        MANTLE_API_VERSION,
+        nullptr,
+        nullptr, 0,
+        nullptr, 0,
+        nullptr,
+        nullptr,
+        false
     };
     return &info;
 }
@@ -68,7 +75,7 @@ bool Mantle_OnLoad(const MantleServerContext* ctx) {
 void Mantle_OnPostLoad(const MantleServerContext* /*ctx*/) {
     // Bind ServiceClient setelah semua plugin selesai Mantle_OnLoad()
     if (g_papi.bind(g_server.services(), DEMO_PLACEHOLDER_SERVICE_NAME, DEMO_PLACEHOLDER_API_VERSION)) {
-        if (auto* papi = g_papi.get()) {
+        if (auto papi = g_papi.acquire()) {
             g_expansionRegistered = papi->registerExpansion("server", "DemoChatConsumer", resolveServerPlaceholder, nullptr);
             g_server.logger().info("DemoChatConsumer", "Terhubung ke DemoPlaceholderAPI & mendaftarkan %server_tps%.");
         }
@@ -77,9 +84,9 @@ void Mantle_OnPostLoad(const MantleServerContext* /*ctx*/) {
     }
 }
 
-void Mantle_OnUnload(void) {
+void Mantle_OnUnload(const MantleServerContext* /*ctx*/) {
     if (g_expansionRegistered) {
-        if (auto* papi = g_papi.get()) {
+        if (auto papi = g_papi.acquire()) {
             papi->unregisterExpansion("server");
         }
         g_expansionRegistered = false;

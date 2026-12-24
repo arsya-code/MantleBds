@@ -42,6 +42,16 @@ pub struct MantlePluginInfo {
     pub dependCount: usize,
     pub softDepend: *const *const c_char,
     pub softDependCount: usize,
+    // SE-01 (Append-Only)
+    pub apiVersion: u32,
+    pub minMantleVersion: *const c_char,
+    pub loadBefore: *const *const c_char,
+    pub loadBeforeCount: usize,
+    pub provides: *const *const c_char,
+    pub providesCount: usize,
+    pub license: *const c_char,
+    pub website: *const c_char,
+    pub reloadable: bool,
 }
 
 unsafe impl Sync for MantlePluginInfo {}
@@ -58,6 +68,13 @@ pub struct MantleStatsSnapshot {
     pub aiCallsSkipped: u64,
     pub collisionsSkipped: u64,
     pub currentZone: MantleZone,
+    // SE-14 (Append-Only)
+    pub packetsPerSec: c_double,
+    pub bytesPerSec: c_double,
+    pub activeEntities: u32,
+    pub loadedChunks: u32,
+    pub onlinePlayers: u32,
+    pub cpuUsagePercent: c_double,
 }
 
 #[repr(C)]
@@ -78,34 +95,74 @@ pub struct MantlePlayerState {
     pub online: bool,
     pub uniqueId: i64,
     pub runtimeId: u64,
+    // SE-05 (Append-Only)
+    pub uuid: [c_char; 40],
+    pub displayName: [c_char; 128],
+    pub isOp: bool,
+    pub selectedSlot: i32,
+    pub food: c_float,
+    pub saturation: c_float,
+    pub xpLevel: i32,
+    pub xpProgress: c_float,
+    pub pingMs: i32,
+    pub heldItemData: i32,
+    pub heldItemCount: i32,
 }
 
 #[repr(C)]
 pub struct MantlePlayerJoinEvent {
+    pub structSize: u32,
     pub playerName: *const c_char,
     pub xuid: *const c_char,
     pub uniqueId: i64,
     pub runtimeId: u64,
+    // EV-03 (Append-Only)
+    pub ipAddress: *const c_char,
+    pub deviceOS: i32,
+    pub firstJoin: bool,
+    pub dimension: *const c_char,
+    pub x: c_double,
+    pub y: c_double,
+    pub z: c_double,
+    pub modifiedJoinMessage: *const c_char,
+    pub joinMessageModified: bool,
 }
 
 #[repr(C)]
 pub struct MantlePlayerQuitEvent {
+    pub structSize: u32,
     pub playerName: *const c_char,
     pub xuid: *const c_char,
     pub uniqueId: i64,
+    // EV-04 (Append-Only)
+    pub quitReason: *const c_char,
+    pub dimension: *const c_char,
+    pub x: c_double,
+    pub y: c_double,
+    pub z: c_double,
+    pub runtimeId: u64,
+    pub modifiedQuitMessage: *const c_char,
+    pub quitMessageModified: bool,
 }
 
 #[repr(C)]
 pub struct MantleChatEvent {
+    pub structSize: u32,
     pub senderName: *const c_char,
     pub senderXuid: *const c_char,
     pub message: *const c_char,
-    pub modifiedMessage: [c_char; 512],
+    pub modifiedMessage: *const c_char,
     pub messageModified: bool,
     pub cancelled: bool,
-    pub recipients: [[c_char; 64]; 64],
+    pub recipients: *const *const c_char,
     pub recipientCount: usize,
     pub recipientsModified: bool,
+    pub _internal: *mut c_void,
+    pub setMessage: Option<extern "C" fn(ev: *mut MantleChatEvent, newMessage: *const c_char) -> bool>,
+    pub setRecipients: Option<
+        extern "C" fn(ev: *mut MantleChatEvent, names: *const *const c_char, count: usize) -> bool,
+    >,
+    pub clearRecipients: Option<extern "C" fn(ev: *mut MantleChatEvent) -> bool>,
 }
 
 // Callback signatures
@@ -158,8 +215,6 @@ pub struct MantleEventApi {
             userData: *mut c_void,
         ) -> u64,
     >,
-    pub onPlayerRespawn: *const c_void,
-    pub onPlayerDeath: *const c_void,
     pub onPlayerChat: Option<
         extern "C" fn(
             cb: MantleChatCallback,
@@ -288,9 +343,6 @@ pub struct MantlePlayerApi {
     pub setGamemode:
         Option<extern "C" fn(playerName: *const c_char, gamemode: MantleGamemode) -> bool>,
     pub setHealth: Option<extern "C" fn(playerName: *const c_char, health: c_float) -> bool>,
-    pub setHunger: Option<
-        extern "C" fn(playerName: *const c_char, food: i32, saturation: c_float) -> bool,
-    >,
     pub setFlight: Option<
         extern "C" fn(playerName: *const c_char, allowFlight: bool, isFlying: bool) -> bool,
     >,
@@ -437,7 +489,73 @@ pub struct MantlePackApi {
     >,
 }
 
-/// Root `MantleServerContext` (all 24 modular domains, MantleAPI v1).
+/// Domain #25: Native World Generation & Mega-Structure API (`ctx->worldGen`)
+#[repr(C)]
+pub struct MantleWorldGenApi {
+    pub structSize: u32,
+    pub isNativeWorldGenAvailable: Option<extern "C" fn() -> bool>,
+    pub getStats: Option<extern "C" fn(outStats: *mut c_void) -> bool>,
+    pub resolveBlockHandle: Option<extern "C" fn(blockId: *const c_char, statesJson: *const c_char) -> u32>,
+    pub getBlockIdFromHandle: Option<extern "C" fn(handle: u32, outBuf: *mut c_char, bufSize: usize) -> usize>,
+    pub resolveBiomeHandle: Option<extern "C" fn(biomeId: *const c_char) -> u16>,
+    pub getBiomeIdFromHandle: Option<extern "C" fn(handle: u16, outBuf: *mut c_char, bufSize: usize) -> usize>,
+    pub getBuiltinBlocks: Option<extern "C" fn(outBlocks: *mut c_void) -> bool>,
+    pub registerGenerator: Option<extern "C" fn(desc: *const c_void) -> u64>,
+    pub unregisterGenerator: Option<extern "C" fn(generatorId: u64) -> bool>,
+    pub getRegisteredGeneratorCount: Option<extern "C" fn(optionalDimension: *const c_char) -> usize>,
+    pub loadStructureTemplateFromFile: Option<extern "C" fn(name: *const c_char, filePath: *const c_char, format: i32) -> u64>,
+    pub loadStructureTemplateFromBytes: Option<extern "C" fn(name: *const c_char, data: *const u8, len: usize, format: i32) -> u64>,
+    pub createStructureTemplate: Option<extern "C" fn(name: *const c_char, sx: i32, sy: i32, sz: i32) -> u64>,
+    pub setStructureTemplateBlock: Option<extern "C" fn(templateId: u64, x: i32, y: i32, z: i32, block: u32) -> bool>,
+    pub setStructureTemplateBlockEntity: Option<extern "C" fn(templateId: u64, x: i32, y: i32, z: i32, nbtBase64: *const c_char) -> bool>,
+    pub unregisterStructureTemplate: Option<extern "C" fn(templateId: u64) -> bool>,
+    pub getStructureTemplateSize: Option<extern "C" fn(templateId: u64, outX: *mut i32, outY: *mut i32, outZ: *mut i32) -> bool>,
+    pub planStructurePlacement: Option<extern "C" fn(dimension: *const c_char, structureTypeId: *const c_char, templateId: u64, opts: *const c_void) -> u64>,
+    pub cancelStructurePlacement: Option<extern "C" fn(placementId: u64) -> bool>,
+    pub computeStructureGrid: Option<extern "C" fn(worldSeed: i64, salt: u32, spacing: i32, separation: i32, cx: i32, cz: i32, outCx: *mut i32, outCz: *mut i32) -> bool>,
+    pub registerCustomStructureType: Option<extern "C" fn(structureTypeId: *const c_char, displayName: *const c_char) -> bool>,
+    pub locateCustomStructure: Option<extern "C" fn(dimension: *const c_char, structureTypeId: *const c_char, ox: i32, oz: i32, maxRadius: i32, outX: *mut i32, outY: *mut i32, outZ: *mut i32) -> bool>,
+}
+
+/// Domain #26: Pure C++17 Cryptography, Hashing, Base64, CSPRNG & UUID v4 (`ctx->crypto`)
+#[repr(C)]
+pub struct MantleCryptoApi {
+    pub structSize: u32,
+    pub sha256: Option<extern "C" fn(data: *const u8, len: usize, outDigest32: *mut u8) -> bool>,
+    pub sha256Hex: Option<extern "C" fn(data: *const u8, len: usize, outBuf: *mut c_char, bufSize: usize) -> usize>,
+    pub hmacSha256: Option<extern "C" fn(key: *const u8, keyLen: usize, data: *const u8, dataLen: usize, outDigest32: *mut u8) -> bool>,
+    pub hmacSha256Hex: Option<extern "C" fn(key: *const u8, keyLen: usize, data: *const u8, dataLen: usize, outBuf: *mut c_char, bufSize: usize) -> usize>,
+    pub verifyHmacSha256: Option<extern "C" fn(data: *const u8, dataLen: usize, secret: *const c_char, expectedHexSignature: *const c_char) -> bool>,
+    pub constantTimeEquals: Option<extern "C" fn(a: *const u8, aLen: usize, b: *const u8, bLen: usize) -> bool>,
+    pub base64Encode: Option<extern "C" fn(data: *const u8, len: usize, outBuf: *mut c_char, bufSize: usize) -> usize>,
+    pub base64Decode: Option<extern "C" fn(encoded: *const c_char, encodedLen: usize, outBuf: *mut u8, bufSize: usize) -> usize>,
+    pub randomBytes: Option<extern "C" fn(outBuf: *mut u8, len: usize) -> bool>,
+    pub generateUuidV4: Option<extern "C" fn(outUuid37: *mut c_char) -> bool>,
+}
+
+/// Domain #27: Pure C++17 Bedrock Little-Endian NBT & JSON Compound Engine (`ctx->nbt`)
+#[repr(C)]
+pub struct MantleNbtApi {
+    pub structSize: u32,
+    pub createCompound: Option<extern "C" fn() -> u64>,
+    pub parseBinary: Option<extern "C" fn(data: *const u8, len: usize) -> u64>,
+    pub parseJson: Option<extern "C" fn(jsonStr: *const c_char) -> u64>,
+    pub serializeBinary: Option<extern "C" fn(handle: u64, outBuf: *mut u8, bufSize: usize) -> usize>,
+    pub toJson: Option<extern "C" fn(handle: u64, outBuf: *mut c_char, bufSize: usize) -> usize>,
+    pub destroy: Option<extern "C" fn(handle: u64) -> bool>,
+    pub hasKey: Option<extern "C" fn(handle: u64, key: *const c_char) -> bool>,
+    pub removeKey: Option<extern "C" fn(handle: u64, key: *const c_char) -> bool>,
+    pub getKeyCount: Option<extern "C" fn(handle: u64) -> usize>,
+    pub setInt: Option<extern "C" fn(handle: u64, key: *const c_char, value: i64) -> bool>,
+    pub getInt: Option<extern "C" fn(handle: u64, key: *const c_char, defaultValue: i64) -> i64>,
+    pub setDouble: Option<extern "C" fn(handle: u64, key: *const c_char, value: f64) -> bool>,
+    pub getDouble: Option<extern "C" fn(handle: u64, key: *const c_char, defaultValue: f64) -> f64>,
+    pub setString: Option<extern "C" fn(handle: u64, key: *const c_char, value: *const c_char) -> bool>,
+    pub getString: Option<extern "C" fn(handle: u64, key: *const c_char, outBuf: *mut c_char, bufSize: usize) -> usize>,
+    pub clearPluginTags: Option<extern "C" fn(pluginName: *const c_char) -> usize>,
+}
+
+/// Root `MantleServerContext` (all 27 modular domains, MantleAPI v1).
 #[repr(C)]
 pub struct MantleServerContext {
     pub apiVersion: u32,
@@ -467,4 +585,7 @@ pub struct MantleServerContext {
     pub websocket: *const c_void,
     pub httpServer: *const c_void,
     pub packs: *const MantlePackApi,
+    pub worldGen: *const MantleWorldGenApi,
+    pub crypto: *const MantleCryptoApi,
+    pub nbt: *const MantleNbtApi,
 }

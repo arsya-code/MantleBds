@@ -1,6 +1,6 @@
 # 01. Memulai Pengembangan Plugin MantleBDS (`MantleAPI v1`)
 
-Panduan ini mencakup siklus hidup plugin, kompilasi Linux x64, jaminan kompatibilitas ABI, aturan *thread-safety*, serta kebijakan keamanan hosting di **MantleBDS v1.3.0**.
+Panduan ini mencakup siklus hidup plugin, kompilasi Linux x64, jaminan kompatibilitas ABI, aturan *thread-safety*, serta kebijakan keamanan hosting di **MantleBDS v1.4.0**.
 
 ---
 

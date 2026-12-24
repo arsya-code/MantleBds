@@ -96,4 +96,25 @@ pub const Server = struct {
         if (ev.*.unregister) |f| return f(id);
         return false;
     }
+
+    pub fn worldGen(self: Server) ?*const c.MantleWorldGenApi {
+        if (self.ctx.structSize < @offsetOf(c.MantleServerContext, "worldGen") + @sizeOf(?*const c.MantleWorldGenApi)) {
+            return null;
+        }
+        return self.ctx.worldGen;
+    }
+
+    pub fn crypto(self: Server) ?*const c.MantleCryptoApi {
+        if (self.ctx.structSize < @offsetOf(c.MantleServerContext, "crypto") + @sizeOf(?*const c.MantleCryptoApi)) {
+            return null;
+        }
+        return self.ctx.crypto;
+    }
+
+    pub fn nbt(self: Server) ?*const c.MantleNbtApi {
+        if (self.ctx.structSize < @offsetOf(c.MantleServerContext, "nbt") + @sizeOf(?*const c.MantleNbtApi)) {
+            return null;
+        }
+        return self.ctx.nbt;
+    }
 };

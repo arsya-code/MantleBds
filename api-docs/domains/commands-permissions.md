@@ -103,7 +103,7 @@ bool dispatch(const std::string& command, bool silent = true) const;
 bool unregisterNative(const std::string& cmdName) const;
 bool unregisterChatCommand(const std::string& cmdName) const;
 bool syncCommandsToPlayer(const std::string& playerName) const;
-std::string executeWithOutput(const std::string& command, size_t maxBuf = 4096) const;
+std::string executeWithOutput(const std::string& command) const;
 bool dispatchAsPlayer(const std::string& playerName, const std::string& command) const;
 std::vector<std::string> getRegisteredCommands() const;
 std::string getCommandInfo(const std::string& cmdName) const;

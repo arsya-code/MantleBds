@@ -1,0 +1,11 @@
+{
+  "enable_overworld": true,
+  "enable_nether": true,
+  "enable_end": true,
+  "preserve_end_central_island": true,
+  "enable_3d_caves": true,
+  "mountain_scale": 1.15,
+  "river_width": 0.065,
+  "river_depth": 10.0,
+  "tree_attempts_per_chunk": 4
+}

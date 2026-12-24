@@ -33,7 +33,7 @@ if (server.worlds().isChunkLoaded(0, 0, 0)) {
 | `areChunksLoaded` | `bool` | `const char* dimension, int32_t minChunkX, int32_t minChunkZ, int32_t maxChunkX, int32_t maxChunkZ` | - |
 | `setTime` | `bool` | `int32_t timeTicks` | Environment & Visuals |
 | `setWeather` | `bool` | `const char* weather, int32_t durationSec` | - |
-| `spawnParticle` | `bool` | `const char* dimension, const char* particleId, double x, double y, double z` | - |
+| `spawnParticle` | `bool` | `const char* dimension, const char* particleId, double x, double y, double z, const char* molangVarsJson` | - |
 | `isFakeSeedAvailable` | `bool` | `void` | World Packet Features (Fake Seed & Anti-Xray) |
 | `setFakeSeed` | `bool` | `bool enabled, int64_t fakeSeed` | - |
 | `getFakeSeed` | `bool` | `bool* outEnabled, int64_t* outFakeSeed` | - |
@@ -60,7 +60,7 @@ if (server.worlds().isChunkLoaded(0, 0, 0)) {
 | `spawnFakeEntity` | `int64_t` | `const char* playerName, const char* entityTypeId, double x, double y, double z, float yaw, float pitch, const char* nameTag` | - |
 | `updateFakeEntity` | `bool` | `const char* playerName, int64_t fakeEntityId, double x, double y, double z, float yaw, float pitch, const char* nameTag` | - |
 | `removeFakeEntity` | `bool` | `const char* playerName, int64_t fakeEntityId` | - |
-| `raycastBlock` | `bool` | `const char* dimension, double ox, double oy, double oz, double dx, double dy, double dz, double maxDistance, bool includeFluids, MantleBlockRaycastHit* outHit` | Raycast & Thread-Safe ChunkSnapshot (API-21, API-22) |
+| `raycastBlock` | `bool` | `const char* dimension, double ox, double oy, double oz, double dx, double dy, double dz, double maxDistance, bool includeFluids, bool ignorePassable, MantleBlockRaycastHit* outHit` | Raycast & Thread-Safe ChunkSnapshot (API-21, API-22) |
 | `raycastEntity` | `bool` | `const char* dimension, double ox, double oy, double oz, double dx, double dy, double dz, double maxDistance, int64_t ignoreEntityId, MantleEntityRaycastHit* outHit` | - |
 | `getChunkSnapshot` | `const MantleChunkSnapshot*` | `const char* dimension, int32_t chunkX, int32_t chunkZ` | - |
 | `freeChunkSnapshot` | `void` | `const MantleChunkSnapshot* snapshot` | - |
@@ -141,7 +141,6 @@ if (server.worlds().isChunkLoaded(0, 0, 0)) {
 | `setItemFrameItem` | `bool` | `const char* dimension, int32_t x, int32_t y, int32_t z, const MantleItemStack* item, int32_t rot` | - |
 | `isPositionInStructure` | `bool` | `const char* dimension, int32_t x, int32_t y, int32_t z, const char* structureType` | - |
 | `getChunkStructures` | `size_t` | `const char* dimension, int32_t cx, int32_t cz, MantleStringVisitorCallback cb, void* userData` | - |
-| `raycastBlockEx` | `bool` | `const char* dimension, double ox, double oy, double oz, double dx, double dy, double dz, double maxDist, bool includeFluids, bool ignorePassable, MantleBlockRaycastHit* outHit` | - |
 | `getHighestSolidBlockY` | `bool` | `const char* dimension, int32_t x, int32_t z, int32_t* outY` | - |
 | `getLoadedChunkCoords` | `size_t` | `const char* dimension, int32_t* outXZPairs, size_t maxChunks` | - |
 | `dropItemNaturally` | `int64_t` | `const char* dimension, double x, double y, double z, const MantleItemStack* item` | - |
@@ -162,7 +161,6 @@ if (server.worlds().isChunkLoaded(0, 0, 0)) {
 | `getContainerSize` | `int32_t` | `const char* dimension, int32_t x, int32_t y, int32_t z` | - |
 | `clearContainer` | `bool` | `const char* dimension, int32_t x, int32_t y, int32_t z` | - |
 | `getContainerItems` | `size_t` | `const char* dimension, int32_t x, int32_t y, int32_t z, MantleSlotItem* outItems, size_t maxCount` | - |
-| `spawnParticleEx` | `bool` | `const char* dimension, const char* particleId, double x, double y, double z, const char* molangVarsJson` | - |
 | `copyRegion` | `bool` | `const char* srcDim, int32_t minX, int32_t minY, int32_t minZ, int32_t maxX, int32_t maxY, int32_t maxZ, const char* dstDim, int32_t dstX, int32_t dstY, int32_t dstZ` | - |
 | `rollLootTable` | `size_t` | `const char* lootTableId, MantleSlotItem* outItems, size_t maxCount` | - |
 | `getBlocksInVolume` | `size_t` | `const char* dimension, int32_t minX, int32_t minY, int32_t minZ, int32_t maxX, int32_t maxY, int32_t maxZ, const char* filterBlockId` | - |
@@ -290,13 +288,13 @@ bool setWorldBorder(const std::string& dimension, const MantleWorldBorder& borde
 std::optional<Vec3d> getSpawnLocation(const std::string& dimension = "overworld") const;
 bool setSpawnLocation(const std::string& dimension, double x, double y, double z) const;
 std::optional<Vec3d> findNearestSafeLocation(const std::string& dimension, double x, double y, double z, int32_t maxRadius = 16) const;
-std::optional<MantleBlockRaycastHit> raycastBlock(const std::string& dimension, double ox, double oy, double oz, double dx, double dy, double dz, double maxDistance, bool includeFluids = false) const;
+std::optional<MantleBlockRaycastHit> raycastBlock(const std::string& dimension, double ox, double oy, double oz, double dx, double dy, double dz, double maxDistance, bool includeFluids = false, bool ignorePassable = false) const;
 std::optional<MantleEntityRaycastHit> raycastEntity(const std::string& dimension, double ox, double oy, double oz, double dx, double dy, double dz, double maxDistance, int64_t ignoreEntityId = 0) const;
 int64_t dropItem(const std::string& dimension, double x, double y, double z, const MantleItemStack& item) const;
 int64_t dropItem(const std::string& dimension, double x, double y, double z, const ItemStackBuilder& builder) const;
 bool createExplosion(const std::string& dimension, double x, double y, double z, float radius, bool causesFire = false, bool breaksBlocks = true) const;
 bool playSoundAt(const std::string& dimension, const std::string& soundId, double x, double y, double z, float volume = 1.0f, float pitch = 1.0f) const;
-bool spawnParticle(const std::string& dimension, const std::string& particleId, double x, double y, double z) const;
+bool spawnParticle(const std::string& dimension, const std::string& particleId, double x, double y, double z, const std::string& molangVarsJson = {}) const;
 bool strikeLightning(const std::string& dimension, double x, double y, double z, bool effectOnly = false) const;
 bool saveAll(bool flush = true) const;
 bool setPvpEnabled(const std::string& dimension, bool enabled) const;
@@ -363,3 +361,5 @@ uint8_t blockLight = 0;
 ---
 
 [← Kembali ke Indeks](../README.md)
+### Cleanup Per-Plugin
+- `clearPluginChunkTickets(pluginName)`: melepas seluruh chunk ticket milik plugin.

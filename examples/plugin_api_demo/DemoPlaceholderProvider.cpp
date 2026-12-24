@@ -111,7 +111,14 @@ const MantlePluginInfo* Mantle_GetInfo(void) {
         "MantleBDS",
         "Contoh plugin penyedia PlaceholderAPI menggunakan ServiceRegistry MantleBDS",
         nullptr, 0,
-        nullptr, 0
+        nullptr, 0,
+        MANTLE_API_VERSION,
+        nullptr,
+        nullptr, 0,
+        nullptr, 0,
+        nullptr,
+        nullptr,
+        false
     };
     return &info;
 }
@@ -141,7 +148,7 @@ bool Mantle_OnLoad(const MantleServerContext* ctx) {
     return true;
 }
 
-void Mantle_OnUnload(void) {
+void Mantle_OnUnload(const MantleServerContext* /*ctx*/) {
     // Otomatis memanggil unregisterService & memicu MANTLE_SERVICE_UNREGISTERED ke semua konsumen!
     g_publishedApi.reset();
     std::lock_guard<std::mutex> lock(g_expMutex);

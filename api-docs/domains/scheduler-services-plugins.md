@@ -54,10 +54,9 @@ Daftarkan layanan lintas plugin dengan prioritas (`MantleServicePriority`) dan b
 
 | Fungsi | Return | Parameter | Keterangan |
 |---|---|---|---|
-| `registerService` | `bool` | `const char* serviceName, uint32_t serviceVersion, const void* apiTable, MantleServicePriority priority` | - |
+| `registerService` | `bool` | `const MantleServiceDescriptor* desc` | Ownership, ABI Negotiation, Inspection, Lifecycle Events |
 | `unregisterService` | `bool` | `const char* serviceName, const void* apiTable` | - |
 | `getService` | `const void*` | `const char* serviceName, uint32_t* outVersion` | - |
-| `registerServiceEx` | `bool` | `const MantleServiceDescriptor* desc` | Paper-grade Service Registry Extensions (Ownership, ABI Negotiation, Inspection, Lifecycle Events) |
 | `getServiceChecked` | `const void*` | `const char* serviceName, uint32_t minVersion, uint32_t minStructSize, MantleServiceInfo* outInfo` | - |
 | `hasService` | `bool` | `const char* serviceName, uint32_t minVersion` | - |
 | `getServiceProviders` | `size_t` | `const char* serviceName, MantleServiceInfo* outArray, size_t maxCount` | - |
@@ -181,8 +180,7 @@ explicit operator bool() const;
 **Public Methods (12):**
 ```cpp
 explicit ServiceManager(const MantleServiceApi* api = nullptr) : api_(api);
-bool registerService(const std::string& name, uint32_t version, const T* apiTable, MantleServicePriority priority = MANTLE_SERVICE_NORMAL) const;
-bool registerServiceEx(const std::string& name, uint32_t version, const T* apiTable, MantleServicePriority priority = MANTLE_SERVICE_NORMAL, uint32_t minCompatibleVersion = 0, const std::string& description =;
+bool registerService(const std::string& name, uint32_t version, const T* apiTable, MantleServicePriority priority = MANTLE_SERVICE_NORMAL, uint32_t minCompatibleVersion = 0, const std::string& description = {}, const std::string& ownerPlugin = {}) const;
 bool unregisterService(const std::string& name, const void* apiTable) const;
 const T* getService(const std::string& name, uint32_t* outVersion = nullptr) const;
 const T* getServiceChecked(const std::string& name, uint32_t minVersion = 1, MantleServiceInfo* outInfo = nullptr) const;
@@ -270,3 +268,15 @@ const MantleLoggerApi* raw() const;
 ---
 
 [← Kembali ke Indeks](../README.md)
+### Cleanup Per-Plugin & Refcounted Lease Guard
+- `unregisterPluginListeners(pluginName)`: melepas seluruh listener milik plugin (`ctx->events`).
+- `onChunkRadiusChange(cb, priority, ignoreCancelled, userData)`: event terstruktur perubahan chunk radius pemain (`MantleChunkRadiusChangeEvent`).
+- `onPlayerAuthInput(cb, priority, ignoreCancelled, userData)`: event terstruktur input otoritatif pemain (`MantlePlayerAuthInputEvent`).
+- `onPlayerAction(cb, priority, ignoreCancelled, userData)`: event terstruktur aksi pemain (`MantlePlayerActionEvent`).
+- `onPlayerSkinChange(cb, priority, ignoreCancelled, userData)`: event terstruktur perubahan skin (`MantlePlayerSkinChangeEvent`).
+- `onPlayerAbilitiesChange(cb, priority, ignoreCancelled, userData)`: event terstruktur perubahan abilities (`MantlePlayerAbilitiesChangeEvent`).
+- `onBlockActorData(cb, priority, ignoreCancelled, userData)`: event terstruktur update data block actor (`MantleBlockActorDataEvent`).
+- `acquireService(serviceName, minVersion, minStructSize, outLeaseId, outInfo)`: memperoleh pointer service dengan lease refcount aman hot-reload (`ctx->services`).
+- `releaseService(leaseId)`: melepas lease service (`ctx->services`).
+- `unregisterPluginServices(pluginName)`: melepas seluruh service milik plugin (`ctx->services`).
+- `enablePlugin(pluginName)`: mengaktifkan kembali plugin (`ctx->plugins`, pasangan `disablePlugin`).

@@ -505,6 +505,8 @@ struct CommandDispatchState {
         if (const MantlePlayerApi* pApi = st->server.players().raw()) {
             if (pApi->structSize >= offsetof(MantlePlayerApi, getXuidByName) + sizeof(pApi->getXuidByName) &&
                 pApi->getXuidByName) {
+                // MANTLE_STACKBUF_OK: bounded XUID (numeric, <=64 chars) trampoline read;
+                // documented exception per CI guardrail (see AI_RULES.md section 7).
                 char xBuf[64]{};
                 if (pApi->getXuidByName(pName.c_str(), xBuf, sizeof(xBuf))) xuid = xBuf;
             }

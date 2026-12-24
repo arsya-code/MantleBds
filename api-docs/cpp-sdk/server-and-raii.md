@@ -31,7 +31,6 @@ PlayerManager players() const;
 StorageManager storage() const;
 PluginManager plugins() const;
 TextFormatter text() const;
-DebugTools debug() const;
 WorldManager worlds() const;
 EntityManager entities() const;
 UiManager ui() const;
@@ -358,7 +357,7 @@ void Mantle_OnUnload(void) {
 | `Scheduler`, `ScopedTask`, `ServiceManager`, `ScopedService`, `ServiceClient`, `PluginManager`, `Logger` | [domains/scheduler-services-plugins.md](../domains/scheduler-services-plugins.md) |
 | `StorageManager`, `DatabaseManager`, `ScopedDatabase`, `DbParam`, `DbStatement`, `DbExecResult`, `DbQueryResult`, `HttpClient`, `HttpResponse` | [domains/storage-database-http.md](../domains/storage-database-http.md) |
 | `PacketManager`, `ScopedPacketListener`, `MessengerManager`, `ScopedIncomingChannel`, `RecipeManager` | [domains/packets-messenger-recipes.md](../domains/packets-messenger-recipes.md) |
-| `DiagnosticsManager`, `DebugTools`, `ScopedProfileSpan`, `TpsHistory`, `MemoryBreakdown`, `PacketStats` | [domains/diagnostics-unsafe.md](../domains/diagnostics-unsafe.md) |
+| `DiagnosticsManager`, `ScopedProfileSpan`, `TpsHistory`, `MemoryBreakdown`, `PacketStats` | [domains/diagnostics-unsafe.md](../domains/diagnostics-unsafe.md) |
 
 ---
 [← Kembali ke Indeks](../README.md)

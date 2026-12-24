@@ -136,44 +136,6 @@ const MantleDiagnosticsApi* operator->() const;
 explicit operator bool() const;
 ```
 
-### `class mantle::sdk::DebugTools`
-
-**Public Methods (30):**
-```cpp
-explicit DebugTools(const MantleDiagnosticsApi* api = nullptr) : api_(api);
-bool isEnabled() const;
-std::string lastError() const;
-void trace(const std::string& pluginName, const std::string& tag, const std::string& detail =;
-std::string snapshotJson() const;
-bool hasCapability(MantleCapability cap) const;
-bool hasCapabilityByName(const std::string& capName) const;
-std::vector<std::string> listCapabilities() const;
-bool shutdown(const std::string& reason = "") const;
-std::string bdsVersion() const;
-int32_t maxPlayers() const;
-uint64_t beginProfileSpan(const std::string& pluginName, const std::string& spanName) const;
-double endProfileSpan(uint64_t spanId) const;
-bool getTpsHistory(double& out10s, double& out1m, double& out5m) const;
-std::vector<uint64_t> getTickTimesNs(size_t maxCount = 120) const;
-std::string getServerProperty(const std::string& key) const;
-std::string resolveSafePluginPath(const std::string& pluginName, const std::string& relPath) const;
-std::string ensurePluginSubDir(const std::string& pluginName, const std::string& relSubDir) const;
-int32_t viewDistance() const;
-int32_t simulationDistance() const;
-int32_t serverPort() const;
-std::string serverIp() const;
-int32_t onlinePlayerCount() const;
-int32_t loadedDimensionsCount() const;
-bool isServerStopping() const;
-bool reloadWhitelist() const;
-bool reloadPermissions() const;
-bool reloadRecipes() const;
-bool getMemoryBreakdown(double& outPrivateMb, double& outRssMb, double& outPeakMb, double& outSystemTotalMb) const;
-std::string getAobHookStatus(const std::string& hookName) const;
-std::vector<std::string> listActiveHooks() const;
-const MantleDiagnosticsApi* raw() const;
-```
-
 ### `class mantle::sdk::ScopedProfileSpan`
 > RAII Guard untuk Spark Profile Span (API-U96 / API-U108)
 
@@ -215,3 +177,7 @@ uint64_t outbound = 0;
 ---
 
 [← Kembali ke Indeks](../README.md)
+### Kontrol Level Logger, Symmetry & Build Info
+- `isDebugEnabled()`: mengecek apakah mode debug API aktif (`ctx->logger`).
+- `unregisterMsptWarn(listenerId)`: melepas listener dari `onMsptWarn` (`ctx->diagnostics`).
+- `getMantleBuildInfo(outBuf, bufSize)`: two-pass JSON informasi versi MantleBDS, ABI, dan BDS (`ctx->diagnostics`).

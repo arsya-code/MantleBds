@@ -2,16 +2,17 @@
   <img src="assets/mantle-wordmark-color.png" alt="MantleBDS Logo" width="540">
 </p>
 
-<h3 align="center">Native C++17 Runtime Optimizer, Built-in Live Web Profiler, Anti-Xray, Anti-Dupe & Safe Plugin Framework for Minecraft Bedrock Dedicated Server (Linux x64)</h3>
+<h3 align="center">Native C++17 Runtime Optimizer, Bundled mimalloc, Built-in Live Web Profiler, Pure Native Anti-Xray &amp; Safe Plugin Framework for Minecraft Bedrock Dedicated Server (Linux x64)</h3>
 
 <p align="center">
   <strong>🇮🇩 Bahasa Indonesia</strong> &nbsp;|&nbsp; <a href="README.en.md">🇺🇸 English</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/arsya-code/MantleBds/releases/latest"><strong>Download Latest Release</strong></a> •
+  <a href="https://github.com/arsya-code/MantleBds/releases/latest"><strong>Download Latest Release (v1.4.0)</strong></a> •
   <a href="CONFIGURATION.md">Configuration Guide</a> •
   <a href="PLUGIN_DEV_GUIDE.md">Plugin SDK Guide</a> •
+  <a href="api-docs/">API Docs (27 Domains)</a> •
   <a href="CHANGELOG.md">Changelog</a> •
   <a href="https://github.com/arsya-code/MantleBds/issues">Report Issue</a>
 </p>
@@ -20,29 +21,27 @@
 
 ## Apa itu MantleBDS?
 
-**MantleBDS** adalah runtime optimizer native (`LD_PRELOAD`), web profiler real-time bawaan (**Mantle Web Profiler**), proteksi keamanan server (**Hide Seed**, **Native Anti-Xray**, **Built-in Anti-Dupe**, **BanList**), dan framework plugin C/C++ aman untuk **Minecraft Bedrock Dedicated Server (Linux x64)** — berjalan tanpa memodifikasi binary asli Mojang (`bedrock_server.bin`) dan tanpa menyentuh data world LevelDB.
+**MantleBDS** adalah runtime optimizer native (`LD_PRELOAD`), web profiler real-time bawaan (**Mantle Web Profiler**), proteksi keamanan server (**Hide Seed**, **Pure Native Anti-Xray**, **CrashGuard**, **BanList**), dan framework plugin `.mpl` multi-bahasa untuk **Minecraft Bedrock Dedicated Server (Linux x64)** — berjalan tanpa memodifikasi binary asli Mojang (`bedrock_server.bin`) dan tanpa menyentuh data world LevelDB.
 
-### Fitur Utama (`v1.3.0`)
+### Fitur Utama (`v1.4.0`)
+- **Bundled Microsoft `mimalloc v2.1.7` (MIT) & Dual-Allocator `MemoryTrimmer`:**
+  `libmimalloc.so` (~180 KB, *lock-free multi-thread heap*) dibundel otomatis dan di-preload oleh launcher (`memory_trim.allocator: "auto"`), memangkas pemakaian RAM ~20–27% lebih hemat serta menghilangkan *lock contention* `glibc` saat generasi chunk multi-thread (fallback aman ke `glibc`).
+- **52 Active Native Hooks, Adaptive TPS Guard & Idle-Server Sleep Mode:**
+  Menjaga TPS stabil di `20.00` dengan Zona Hijau/Kuning/Merah, **Proactive ECS Throttling**, **True Native Tiered Distance EAR**, **Per-Entity Collision Cap** (grid spasial 3D + Round-Robin Fairness), **Idle-Server Sleep Mode** (jeda pekerjaan background otomatis saat 0 player `> 60s`), **ChunkGuard Adaptive & Auto-Clean Projectile** (`arrow`/`snowball`/`egg`; `trident` terlindungi), serta **1-Click Presets** (`mantle preset <smp|ramai|anarchy|vanilla>`).
 - **Rolling Multi-Version Hook Profiles & `mantle verify` (BDS `1.26.70.x` – `1.26.71.x` Terverifikasi):**
-  Profil AOB otomatis mengikuti versi BDS yang terdeteksi (`mantle/signatures.json` v2, menyimpan 3–4 versi terakhir + validasi prologue & `.text` sebelum detour dipasang), dilengkapi **Universal Auto-Calibrator** lintas versi untuk update BDS baru serta perintah **`mantle verify`** untuk self-check kompatibilitas & struct offset secara langsung.
-- **Adaptive TPS Guard & 28 Active Native Hooks:**
-  Menjaga TPS tetap stabil di `20.00` dengan sistem Zona Hijau/Kuning/Merah, **Proactive Green-Zone ECS Throttling**, **True Native Tiered Distance EAR & NoAI** (`> 40` blok, tanpa efek slowness palsu, melindungi Add-on/Villager/Boss/Pet/NameTag), **Per-Entity Collision Cap** (grid spasial 3D + Round-Robin Fairness + `bypass_collision_limit_on_player`), serta **1-Click Presets** (`mantle preset <smp|ramai|anarchy|vanilla>`).
-- **Konfigurasi Modular (`mantle/config/*.json`) & Auto-Migrator:**
-  Pengaturan dipisah rapi menjadi `mantle/config.json` (inti), `optimization.json`, `anti_xray.json`, `fake_seed.json`, dan `anti_dupe.json` dengan `config_version` + `mantle_version` — otomatis mempertahankan semua settingan lama saat update (file lama di-rename menjadi `*.json.old`).
-- **File Bahasa Eksternal (`.lang`) & Startup Instan:**
-  Bahasa konsol tersimpan di `mantle/lang/id.lang` & `mantle/lang/en.lang` (format `.lang` Minecraft Bedrock, bebas diedit atau tambah `mantle/lang/<kode>.lang`, hot-reload via `mantle reload` / `mantle lang <kode>`), ditambah **Signature Offset Cache** untuk restart super cepat (`< 0.5 detik`).
-- **Hide Seed (`fake_seed`) & Native Anti-Xray (`anti_xray`):**
-  Menyembunyikan seed asli world dari client (`random` / `fixed` / `per_player_random`) dan melindungi ore dari X-ray melalui **Mode 1** (*Hide Ores*) serta **Mode 2** (*Fake Ores* yang memenuhi dinding batu/deepslate/netherrack di Overworld & Nether).
-- **Built-in Modular Anti-Dupe & Sistem BanList:**
-  Arsitektur Anti-Dupe modular (`scripts/antidupe/*.js`, 1 file per jenis dupe) mencegah celah duplikasi populer (Bundle+Redstone, Piston Container, Concurrent Container, Portal Container, Illegal Stacks) dengan hukuman fleksibel (`warn`, `kick`, `tempban`, `ban`, `ban-ip`), custom `kick_message` / `ban_message`, serta manajemen ban langsung dari konsol (`mantle ban`, `mantle tempban`, `mantle unban`, `mantle banlist`).
-- **Built-in Live Web Profiler + Auto-Install World Inspector:**
-  Pantau TPS, MSPT, CPU, RAM, Heap/Fragmentation, breakdown ECS/Dimension/Network, Add-on Health Monitor, serta hotspot entity/chunk langsung dari browser — dengan **0% beban** saat dimatikan, autentikasi token 256-bit (`mantle/web_token`), dan rate limiting bawaan.
-- **Modular Plugin Framework (`MantleAPI v1`):**
-  14 domain sub-interfaces (`MantleAPI.h`) + wrapper C++17 RAII (`MantleAPI.hpp`), Built-in Permission Engine, Native Slash Commands + Tab Completion, dan keamanan plugin `strict` by default (`mantle trust <file.so>`).
+  Profil AOB otomatis (`mantle/signatures.json` v2) + **Universal Auto-Calibrator** lintas versi + **Signature Offset Cache** untuk restart instan (`< 0.5 detik`).
+- **Hide Seed (`fake_seed`) & 100% Pure Native C++ Anti-Xray (`anti_xray`):**
+  Menyembunyikan seed asli world (`random` / `fixed` / `per_player_random`) dan melindungi ore melalui **Mode 1** (*Hide Ores*) serta **Mode 2** (*Fake Ores* di Overworld & Nether) dengan instant neighbor reveal native C++ (0% beban JS, anti-ghost-block).
+- **Built-in Live Web Profiler, QuickJS Split & TPS Auto-Alert:**
+  Pantau TPS, MSPT, CPU, RAM, Allocator (`[mimalloc v2.1.7]`), pemisahan murni **`% QuickJS Script Engine`** vs BDS Internal, `MobSpawnSkipped`, Add-on Health Monitor, serta hotspot entity/chunk langsung dari browser — dengan **0% beban** saat dimatikan, token 256-bit, dan **TPS Drop Auto-Alert** (console + Discord Webhook opsional).
+- **Native Chat Hook Tanpa Beta APIs & Telemetry Scoreboard:**
+  Hook `TextPacket::_read` native untuk `onChat` & opsi console `log_player_chat` (default `false`), plus sinkronisasi ping RTT asli & TPS desimal ke scoreboard (`mantle_ping`, `mantle_tps`, `mantle_tps_dec`).
+- **Modular Plugin Framework (`MantleAPI v1` — 27 Domain, 1.323 API):**
+  Mendukung **C, C++17, Rust, Zig** (native `.mpl`) serta adapter opsional **TypeScript/JS** (`MantleJS.mpl`) & **Lua** (`MantleLua.mpl`), termasuk **Native WorldGen & Mega-Structure API** (`.schem`/`.litematic`/`.nbt`/`.mcstructure`), **Companion RP/BP Auto-Installer (`MantlePackApi`)**, `MantleCryptoApi`, `MantleNbtApi`, dan kontrak ABI `structSize` standar.
 
 ---
 
-## Preview Fitur (`v1.3.0`)
+## Preview Fitur
 
 ### Hide Seed (`fake_seed`)
 | Sebelum (`enabled: false`) | Sesudah (`mode: "fixed"`, `seed: 999`) |
@@ -58,7 +57,7 @@
 | :---: | :---: |
 | ![Nether OFF](assets/showcase/antixray-nether-off.jpg) | ![Nether Mode 2](assets/showcase/antixray-nether-mode2.jpg) |
 
-> Lihat panduan lengkap setiap opsi `mantle/config.json` di [**CONFIGURATION.md**](CONFIGURATION.md).
+> Lihat panduan lengkap setiap opsi konfigurasi di [**CONFIGURATION.md**](CONFIGURATION.md).
 
 ---
 
@@ -72,29 +71,50 @@
 
 ---
 
-## Instalasi Cepat (Linux x64 / Pterodactyl / Calagopus)
+## Instalasi Baru (Panel Hosting & VPS Linux)
 
-1. Unduh paket rilis terbaru (`MantleBDS-v1.2.0-linux-x64.zip`) dari halaman [**Releases**](https://github.com/arsya-code/MantleBds/releases/latest).
-2. Verifikasi keaslian file dengan `sha256sums.txt`:
-   ```bash
-   sha256sum -c sha256sums.txt --ignore-missing
+> **PERINGATAN:** **JANGAN langsung ekstrak** file zip sebelum me-rename `bedrock_server` asli Mojang (~260 MB) menjadi `bedrock_server.bin`, karena binary asli Mojang bisa tertimpa!
+
+### Cara A — Lewat Panel Hosting (Pterodactyl / Calagopus / Pelican)
+1. **Stop** server terlebih dahulu (disarankan backup folder `worlds/`).
+2. Buka menu **Files** di folder root server BDS.
+3. Cari file `bedrock_server` asli Mojang (~250–270 MB), lalu **Rename DULU** menjadi:
+   ```text
+   bedrock_server.bin
    ```
-3. Ubah nama binary asli BDS dari Mojang menjadi `bedrock_server.bin`:
-   ```bash
-   mv bedrock_server bedrock_server.bin
-   chmod +x bedrock_server.bin
-   ```
-4. Ekstrak `bedrock_server` (Mantle Launcher) dan `mantle.so` ke folder root server BDS, lalu jalankan seperti biasa (`./bedrock_server`).
-5. Baca [**CONFIGURATION.md**](CONFIGURATION.md) untuk penjelasan lengkap seluruh isi `mantle/config.json` serta cara setup **Web Viewer**, **Hide Seed**, **Anti-Xray**, **Anti-Dupe**, **BanList**, dan **ChunkGuard**.
+4. Unduh `MantleBDS-v1.4.0-linux-x64.zip` dari [**Releases**](https://github.com/arsya-code/MantleBds/releases/latest), lalu **Upload & Extract** ke folder root server.
+5. Pastikan permission `bedrock_server`, `bedrock_server.bin`, `mantle.so`, dan `libmimalloc.so` = `755`.
+6. Klik **Start** — pastikan muncul banner **MANTLE** dan `Allocator: mimalloc v2.1.7 aktif`.
+
+### Cara B — Lewat Terminal / SSH VPS
+```bash
+# 1. WAJIB rename binary asli Mojang DULU
+mv bedrock_server bedrock_server.bin
+chmod +x bedrock_server.bin
+
+# 2. Baru ekstrak paket rilis v1.4.0 (bedrock_server, mantle.so, libmimalloc.so)
+unzip -o MantleBDS-v1.4.0-linux-x64.zip
+chmod +x bedrock_server mantle.so libmimalloc.so
+
+# 3. (Opsional) Verifikasi keaslian file
+sha256sum -c sha256sums.txt --ignore-missing
+```
+
+### Cara Update dari `v1.3.0` → `v1.4.0` (Panel Hosting & VPS)
+Karena `v1.4.0` menyertakan launcher baru (`bedrock_server`) + **`libmimalloc.so`**:
+1. **Stop** server *(pastikan `bedrock_server.bin` sudah ada dari versi sebelumnya — **jangan rename lagi**)*.
+2. Upload & ekstrak **`MantleBDS-v1.4.0-linux-x64.zip`** langsung ke folder root server (`worlds/` & `mantle/config.json` aman tidak tertimpa).
+3. Pastikan permission `bedrock_server`, `mantle.so`, `libmimalloc.so` = `755`, lalu **Start** server.
 
 ---
 
 ## Plugin SDK (Untuk Developer)
 
-Developer komunitas dapat membuat plugin native C/C++ untuk MantleBDS menggunakan SDK publik di repositori ini:
-- C ABI Header: [`sdk/include/mantle/MantleAPI.h`](sdk/include/mantle/MantleAPI.h)
+Developer komunitas dapat membuat plugin `.mpl` untuk MantleBDS menggunakan SDK publik (`27` domain, `1.323` API) di repositori ini:
+- C ABI Headers: [`sdk/include/mantle/MantleAPI.h`](sdk/include/mantle/MantleAPI.h) (`sdk/include/mantle/c_api/*.h`)
 - C++17 RAII Wrapper: [`sdk/include/mantle/MantleAPI.hpp`](sdk/include/mantle/MantleAPI.hpp)
-- Contoh Plugin: [`examples/sample_plugin/SamplePlugin.cpp`](examples/sample_plugin/SamplePlugin.cpp)
+- Multi-Language SDK: [`sdk/rust/mantle-sdk/`](sdk/rust/mantle-sdk/), [`sdk/zig/mantle.zig`](sdk/zig/mantle.zig), [`sdk/typescript/`](sdk/typescript/), [`sdk/lua/`](sdk/lua/)
+- Referensi API Lengkap: [`api-docs/`](api-docs/)
 - Panduan Quick-Start: [`PLUGIN_DEV_GUIDE.md`](PLUGIN_DEV_GUIDE.md)
 
 ---

@@ -125,7 +125,7 @@ Parser & formatter MiniText (`<green>`, `<bold>`, `<gradient:#ff0000:#00ff00>`) 
 | `formatBedrockRawTranslation` | `size_t` | `const char* transKey, const char* const* args, size_t argCount, char* outBuf, size_t bufSize` | - |
 | `splitMiniTextLines` | `size_t` | `const char* miniText, size_t maxLineWidth, MantleStringVisitorCallback cb, void* userData` | - |
 | `centerChatLine` | `size_t` | `const char* text, int32_t lineWidthPx, char* outBuf, size_t bufSize` | - |
-| `stripLegacyAmpersand` | `size_t` | `const char* text, char* outBuf, size_t bufSize` | - |
+| `stripAmpersand` | `size_t` | `const char* text, char* outBuf, size_t bufSize` | - |
 
 ---
 
@@ -302,3 +302,5 @@ const MantleTextApi* raw() const;
 ---
 
 [← Kembali ke Indeks](../README.md)
+### Cleanup Per-Plugin
+- `clearPluginUi(pluginName)`: menutup seluruh virtual chest / UI milik plugin (`ctx->ui`).

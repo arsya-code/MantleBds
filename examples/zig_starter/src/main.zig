@@ -56,7 +56,7 @@ export fn Mantle_OnLoad(ctx: ?*const c.MantleServerContext) bool {
     return true;
 }
 
-export fn Mantle_OnUnload() void {
+export fn Mantle_OnUnload(_ctx: ?*const c.MantleServerContext) void {
     if (g_server) |srv| {
         _ = srv.unregisterListener(g_join_listener_id);
         g_join_listener_id = 0;

@@ -1,0 +1,15 @@
+{
+  "name": "WorldGenStarter",
+  "version": "1.4.0",
+  "author": "MantleBDS",
+  "description": "WWOO-style 6-parameter multi-noise Overworld, Volcanic Nether, Floating End & Mega-Structure WorldGen plugin",
+  "website": "https://github.com/arsya-code/MantleBds_SC",
+  "license": "MIT",
+  "minMantleVersion": "1.4.0",
+  "apiVersion": 1,
+  "depend": [],
+  "softDepend": [],
+  "requiredCapabilities": [
+    "worldgen_structures"
+  ]
+}

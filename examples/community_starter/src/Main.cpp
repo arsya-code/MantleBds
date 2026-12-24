@@ -21,7 +21,14 @@ const MantlePluginInfo* Mantle_GetInfo(void) {
         "CommunityDev",
         "Official MantleBDS C++17 community plugin starter template",
         nullptr, 0, // depend
-        nullptr, 0  // softDepend
+        nullptr, 0, // softDepend
+        MANTLE_API_VERSION,
+        nullptr,
+        nullptr, 0,
+        nullptr, 0,
+        nullptr,
+        nullptr,
+        false
     };
     return &info;
 }
@@ -74,7 +81,7 @@ void Mantle_OnPostLoad(const MantleServerContext* /*ctx*/) {
     // Safe place to bind optional cross-plugin services via g_server.services()
 }
 
-void Mantle_OnUnload(void) {
+void Mantle_OnUnload(const MantleServerContext* /*ctx*/) {
     g_helloCmd.reset();
     g_breakListener.reset();
     g_joinListener.reset();

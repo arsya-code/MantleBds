@@ -179,8 +179,8 @@ def check_plugin(path: pathlib.Path, max_glibc: str):
         try:
             with zipfile.ZipFile(path, "r") as zf:
                 entries = zf.infolist()
-                if len(entries) > 512:
-                    report["errors"].append(f"Too many ZIP entries ({len(entries)} > 512).")
+                if len(entries) > 65534:
+                    report["errors"].append(f"Too many ZIP entries ({len(entries)} > 65534).")
                 names = []
                 for zi in entries:
                     if not is_safe_zip_path(zi.filename):

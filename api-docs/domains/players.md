@@ -189,7 +189,7 @@ server.players().giveItem(
 | `getVehicleId` | `int64_t` | `const char* playerName` | - |
 | `ejectFromVehicle` | `bool` | `const char* playerName` | - |
 | `sendPlayerParticle` | `bool` | `const char* playerName, const char* particleId, double x, double y, double z, const char* molangVarsJson` | - |
-| `setRespawnPositionEx` | `bool` | `const char* playerName, const char* dimension, double x, double y, double z, bool forced, bool isRespawnAnchor` | - |
+| `setRespawnPosition` | `bool` | `const char* playerName, const char* dimension, double x, double y, double z, bool forced, bool isRespawnAnchor` | - |
 | `getAbsorption` | `float` | `const char* playerName` | P1 Final Batch (Hybrid U26 + Bridge U05, U08, U10, U112, U135, U194) |
 | `setAbsorption` | `bool` | `const char* playerName, float absorption` | - |
 | `getRemainingAir` | `int32_t` | `const char* playerName` | - |
@@ -368,3 +368,7 @@ MantleItemStack build() const;
 ---
 
 [← Kembali ke Indeks](../README.md)
+### Two-Pass Full Slot Metadata
+- `getSlotItemMetadataJson(playerName, container, slot, outBuf, bufSize)`: membaca metadata penuh item (lore, enchant, keepOnDeath, lockMode, customTagJson, nbtBase64).
+- `getSlotItemCustomTagJson(playerName, container, slot, outBuf, bufSize)`: membaca `customTagJson` penuh tanpa pemotongan.
+- `getSlotItemNbtBase64(playerName, container, slot, outBuf, bufSize)`: membaca `nbtBase64` penuh tanpa pemotongan.

@@ -25,8 +25,10 @@ void onTick(const MantleTickEvent* ev, void* /*userData*/) {
 void onChat(MantleChatEvent* ev, void* /*userData*/) {
     if (!ev || !ev->senderName || !ev->message) return;
     if (g_server.permissions().hasPermission(ev->senderName, "sample.chat.vip")) {
-        std::snprintf(ev->modifiedMessage, sizeof(ev->modifiedMessage), "§6[VIP] §f%s", ev->message);
-        ev->messageModified = true;
+        const std::string formatted = std::string("§6[VIP] §f") + ev->message;
+        if (ev->setMessage) {
+            ev->setMessage(ev, formatted.c_str());
+        }
     }
 }
 
@@ -58,7 +60,14 @@ const MantlePluginInfo* Mantle_GetInfo(void) {
         "MantleBDS Team",
         "Contoh plugin Modular MantleAPI v1 (khusus referensi bacaan)",
         nullptr, 0,
-        kSoftDeps, 1
+        kSoftDeps, 1,
+        MANTLE_API_VERSION,
+        nullptr,
+        nullptr, 0,
+        nullptr, 0,
+        nullptr,
+        nullptr,
+        false
     };
     return &info;
 }
@@ -86,7 +95,7 @@ bool Mantle_OnLoad(const MantleServerContext* ctx) {
     return true;
 }
 
-void Mantle_OnUnload(void) {
+void Mantle_OnUnload(const MantleServerContext* /*ctx*/) {
     g_tickListener.reset();
     g_chatListener.reset();
     if (g_server.valid()) {

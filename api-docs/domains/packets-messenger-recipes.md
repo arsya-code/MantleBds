@@ -169,3 +169,6 @@ explicit operator bool() const;
 ---
 
 [← Kembali ke Indeks](../README.md)
+### Cleanup Per-Plugin
+- `clearPluginChannels(pluginName)`: melepas seluruh channel incoming milik plugin (`ctx->messenger`).
+- `clearPluginRecipes(pluginName)`: menghapus resep kustom milik plugin (`ctx->recipes`).
