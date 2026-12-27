@@ -11,7 +11,7 @@ Selamat datang di pusat dokumentasi resmi **MantleBDS** (`MantleAPI v1`, **27 do
 | **[Konfigurasi](admin/configuration.md)** | Referensi `mantle/config.json`, Anti-Xray, HideSeed, preset 1-klik, dan rekomendasi `server.properties`. |
 | **[Perintah Console](admin/commands.md)** | Daftar lengkap perintah `mantle info`, `tps`, `health`, `hooks`, `profiler`, `preset`, `trim`, `reload`, dan `debug`. |
 | **[Troubleshooting & FAQ](admin/troubleshooting.md)** | Solusi cepat kendala umum (binary rename, GLIBC, Web Profiler, mode `OPEN`/`STRICT`, stale LevelDB LOCK). |
-| **[Benchmarks](benchmarks.md)** | Data pengujian performa nyata MantleBDS vs Vanilla BDS vs Endstone (50-bot RTP & Elytra 30 menit). |
+| **[Benchmarks](benchmarks.md)** | Data pengujian performa nyata MantleBDS vs Vanilla BDS (50-bot RTP & Elytra 30 menit). |
 
 ## Developer Plugin & API Reference
 
