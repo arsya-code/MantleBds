@@ -1,0 +1,26 @@
+{
+  "supportedBds": "1.26.70–71",
+  "targetBds": "1.26.71",
+  "apiDomains": 27,
+  "apiFunctions": 1323,
+  "activeHooks": 60,
+  "vanillaParityPct": 100,
+  "benchmark": {
+    "chunksPct": 11.8,
+    "chunksMantle": 27900,
+    "chunksVanilla": 24958,
+    "cpuPeakPct": 6.8,
+    "cpuPeakPts": 36.9,
+    "host": "6 vCPU AMD EPYC 7713 · 15.62 GiB RAM",
+    "seed": "123456789",
+    "timeline": [
+      { "t": "0s", "mChunks": 0, "vChunks": 0, "mCpu": 18, "vCpu": 22 },
+      { "t": "25s", "mChunks": 13414, "vChunks": 13370, "mCpu": 392, "vCpu": 418 },
+      { "t": "40s", "mChunks": 17021, "vChunks": 16907, "mCpu": 503.8, "vCpu": 540.7 },
+      { "t": "70s", "mChunks": 17237, "vChunks": 17045, "mCpu": 446, "vCpu": 482 },
+      { "t": "100s", "mChunks": 18494, "vChunks": 17744, "mCpu": 388, "vCpu": 412 },
+      { "t": "140s", "mChunks": 22866, "vChunks": 20467, "mCpu": 356, "vCpu": 379 },
+      { "t": "180s", "mChunks": 27900, "vChunks": 24958, "mCpu": 338.6, "vCpu": 357.2 }
+    ]
+  }
+}
