@@ -32,4 +32,4 @@ MantleBDS berjalan langsung di dalam proses binary BDS resmi Mojang tanpa mengga
 1. Lanjut ke **[Instalasi](installation.md)** untuk memasang MantleBDS di Panel Hosting atau VPS Linux.
 2. Pelajari **[Konfigurasi](configuration.md)** untuk mengatur `mantle/config.json`, Anti-Xray, HideSeed, dan `server.properties`.
 3. Cek **[Perintah Console](commands.md)** untuk memantau TPS, RAM, hook, dan preset 1-klik.
-4. Lihat **[Benchmarks](../benchmarks.md)** untuk data performa nyata MantleBDS dibandingkan Vanilla BDS & Endstone.
+4. Lihat **[Benchmarks](../benchmarks.md)** untuk data performa nyata MantleBDS dibandingkan Vanilla BDS.
