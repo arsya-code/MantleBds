@@ -21,12 +21,15 @@ All MantleBDS administrative commands are executed directly in the **server cons
 | `mantle profiler start` | Starts the Web Profiler and prints the URL with a 256-bit session token |
 | `mantle profiler stop` | Stops the Web Profiler (0% idle overhead when stopped) |
 | `mantle profiler rotate` | Generates a new Web Profiler access token (immediately invalidates the previous token) |
+| `mantle profiler port <port>` | Sets the Web Profiler TCP port (`1024–65535`) directly |
 
 ## Optimization & Configuration
 
 | Command | Description |
 | :--- | :--- |
-| `mantle preset <name>` | Applies a 1-click optimization preset (`smp`, `ramai`, `anarchy`, or `vanilla`) |
+| `mantle preset <name>` | Applies a 1-click optimization preset (`default`, `smp`, `anarchy`, or `vanilla`) |
+| `mantle setup [mode]` | 1-command auto-setup (`default`, `smp`, or `anarchy`): applies preset, patches `server.properties` (`snappy`, `view-distance`, `tick-distance`), & sets `web_viewer.bind_address = 0.0.0.0` |
+| `mantle viewdistance <arg>` | Controls live Adaptive Dynamic View-Distance (`status`, `auto`, `on`, `off`, or `5..32`, alias `mantle vd`) |
 | `mantle trim` | Forces manual heap RAM cleanup back to the OS (`mi_collect` / `malloc_trim`) |
 | `mantle reload` | Hot-reloads `mantle/config/*.json` and language files without restarting |
 | `mantle antixray [stats]` | Displays Native Anti-Xray status and packet obfuscation statistics |

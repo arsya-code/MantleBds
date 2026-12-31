@@ -8,10 +8,10 @@ Quickly tune your server based on player count using built-in console presets:
 
 | Console Command | Target Server | Characteristics |
 | :--- | :--- | :--- |
-| `mantle preset smp` | Casual SMP (1–15 players) | Balanced vanilla fidelity & RAM efficiency |
-| `mantle preset ramai` | Busy Server (15–30 players) | More aggressive tick & memory trimming |
+| `mantle preset default` | Balanced Default (1–15 players) | Balanced vanilla fidelity & high performance |
+| `mantle preset smp` | Busy SMP (15–30+ players) | More aggressive tick, mob-spawn, & Adaptive View-Distance tuning |
 | `mantle preset anarchy` | Anarchy / Heavy PvP | Prioritizes TPS stability under heavy load |
-| `mantle preset vanilla` | Vanilla Default | Restores all settings to baseline defaults |
+| `mantle preset vanilla` | Pure Vanilla | Disables throttles & restores baseline vanilla behavior |
 
 ---
 

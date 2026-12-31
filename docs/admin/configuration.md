@@ -8,10 +8,10 @@ Cara tercepat menyesuaikan konfigurasi dengan jumlah pemain adalah menggunakan p
 
 | Perintah Console | Target Server | Karakteristik |
 | :--- | :--- | :--- |
-| `mantle preset smp` | SMP Santai (1–15 player) | Seimbang antara kualitas vanilla dan hemat RAM |
-| `mantle preset ramai` | Server Ramai (15–30 player) | Optimasi tick & trimming lebih agresif |
+| `mantle preset default` | Default Seimbang (1–15 player) | Seimbang antara kualitas vanilla dan performa tinggi |
+| `mantle preset smp` | SMP Ramai (15–30+ player) | Optimasi tick, mob-spawn, & Adaptive View-Distance lebih agresif |
 | `mantle preset anarchy` | Anarchy / PvP Padat | Prioritas stabilitas TPS di bawah beban tinggi |
-| `mantle preset vanilla` | Default Vanilla | Mengembalikan seluruh pengaturan ke bawaan |
+| `mantle preset vanilla` | Vanilla Murni | Menonaktifkan throttle & mengembalikan pengaturan ke bawaan |
 
 ---
 

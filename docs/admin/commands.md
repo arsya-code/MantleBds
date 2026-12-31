@@ -21,12 +21,15 @@ Seluruh perintah MantleBDS dijalankan langsung dari **console server** (bukan da
 | `mantle profiler start` | Menyalakan Web Profiler dan mencetak URL beserta token sesi 256-bit |
 | `mantle profiler stop` | Mematikan Web Profiler (0% beban saat mati) |
 | `mantle profiler rotate` | Membuat token akses Web Profiler baru (token lama langsung hangus) |
+| `mantle profiler port <port>` | Mengatur port TCP Web Profiler (`1024–65535`) secara langsung |
 
 ## Optimasi & Konfigurasi
 
 | Perintah | Deskripsi |
 | :--- | :--- |
-| `mantle preset <nama>` | Menerapkan preset optimasi 1-klik (`smp`, `ramai`, `anarchy`, atau `vanilla`) |
+| `mantle preset <nama>` | Menerapkan preset optimasi 1-klik (`default`, `smp`, `anarchy`, atau `vanilla`) |
+| `mantle setup [mode]` | Auto-setup 1 perintah (`default`, `smp`, atau `anarchy`): terapkan preset, patch `server.properties` (`snappy`, `view-distance`, `tick-distance`), & set `web_viewer.bind_address = 0.0.0.0` |
+| `mantle viewdistance <arg>` | Kontrol Adaptive Dynamic View-Distance secara live (`status`, `auto`, `on`, `off`, atau `5..32`, alias `mantle vd`) |
 | `mantle trim` | Memaksa pembersihan RAM heap ke OS secara manual (`mi_collect` / `malloc_trim`) |
 | `mantle reload` | Memuat ulang `mantle/config/*.json` dan file bahasa tanpa perlu restart |
 | `mantle antixray [stats]` | Menampilkan status dan statistik paket Native Anti-Xray |
