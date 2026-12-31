@@ -4,6 +4,36 @@
 
 All public **MantleBDS** release updates are documented here.
 
+## [1.4.1] - 2026-12-31
+
+### Performance Optimization, Adaptive View-Distance & Server Management
+- **Adaptive Dynamic View-Distance (Live Without Restart):**
+  - Added `DynamicViewDistance` with native `ServerNetworkHandler::handleRequestChunkRadius` hook to automatically step down chunk render radius during sustained **YELLOW** (`default=7`, `smp=6`, `anarchy=5`) / **RED** (`5`) MSPT pressure (10s stabilization window) and smoothly restore on **GREEN** (20s window, mobile-friendly with zero reset spam).
+  - Added live console command `mantle viewdistance <status|auto|on|off|5..32>` (alias `mantle vd`) and full `dynamic_view_distance_*` config toggles in `mantle/config/optimizer.json`.
+- **Real `Spawner::tickMobSpawning` Hot-Path & Smart Mob-Spawn Throttle:**
+  - Fixed `Spawner::tickMobSpawning` signature to target the real per-chunk per-tick `LevelChunk::tick -> level->getSpawner()->tick(...)` path with automatic stale `sig_cache.dat` invalidation, `mob_spawn_green_divisor`, Emergency Pause (`MSPT >= 55 ms`), and Fast Far-Mob Despawn in `chunk_guard.js`.
+- **Hot-Path Lock-Free & 0-Plugin Fast-Path:**
+  - Added *0-plugin fast-path* across all **26 gameplay hooks**, **18 packet hooks** (including `PlayerAuthInputPacket`), and `Mob::_hurt` / `Player::_hurt`.
+  - Upgraded `PacketBridge::dispatchPacket` stats to a **lock-free atomic array** (512 slots) with zero-lock fast-path when no packet listeners are registered.
+  - Optimized `TpsMonitor` (`O(1)` lock-free), `EarDistanceOptimizer` (thread-local pool cache), `EntityOptimizer` (allocation-free ring array), and `mimalloc` / `MemoryTrimmer` stall avoidance.
+- **Presets, 1-Click Auto-Setup & Full Per-Feature Toggles:**
+  - Refined presets to `<default|smp|anarchy|vanilla>`, added `mantle setup [default|smp|anarchy]` (auto-patches `server.properties` to `snappy` + optimal view/tick distance + `web_viewer.bind_address = 0.0.0.0`), `mantle profiler port <port>`, and exposed every throttle toggle in default `mantle/config/optimizer.json`.
+- **Stability:**
+  - Fixed missing 7th stack parameter (`firePosPtr`) in `FireBlock::checkBurn` hook on BDS `1.26.71`.
+- **MantleAPI v1 & WorldGen Expansion (`1,512` APIs · `27` Domains · `88` Active Native Hooks):**
+  - Added +189 append-only APIs (`1,323` → `1,512`, `100%` C++17 SDK parity), expanded native 0-tick sync-cancel events to **42**, added native wire packet delivery (`BossEvent`, `UpdateAbilities`, `ChunkRadiusUpdated`, multi-viewer NPC/hologram, Virtual Chest/Anvil), plus WorldGen `onQueryBiome`, `CustomBiomeSource` proxy, and Native Vanilla Beardifier pass.
+
+## [1.4.0] - 2026-12-24
+
+### Vanilla-Safe Performance, Bundled `mimalloc v2.1.7` & MantleAPI v1 Final
+- **Bundled Microsoft `mimalloc v2.1.7` (MIT) & Dual-Allocator `MemoryTrimmer`:**
+  - Ships `libmimalloc.so` (*lock-free multi-thread heap*) preloaded automatically by the launcher (`memory_trim.allocator: "auto"`) with safe `glibc` fallback.
+  - Cuts RAM usage and eliminates `glibc` heap lock contention during parallel chunk generation.
+- **Idle-Server Sleep Mode, Native Chat Hook & QuickJS Profiler Split:**
+  - Automatically pauses periodic background tasks after 60s at 0 players; adds native `TextPacket::_read` chat hook (0 Beta APIs), `ScriptEngine::tick` QuickJS timing split, and optional Discord Webhook TPS Drop Auto-Alert.
+- **MantleAPI v1 Final — 27 Domains (`1,323/1,323` C++17 SDK Parity):**
+  - Added `MantleWorldGenApi` (#25, custom WorldGen + mega-structures), `MantleCryptoApi` (#26), `MantleNbtApi` (#27), and stable `structSize` ABI contracts across all 114 event structs.
+
 ## [1.3.0] - 2026-12-20
 
 ### Open Plugin Ecosystem (MantleAPI v1 — 24 Domains & Multi-Language)
