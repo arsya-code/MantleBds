@@ -6,7 +6,8 @@ MantleBDS didesain dengan arsitektur **Rolling 4-Version Window**: setiap rilis 
 
 | MantleBDS | Mantle Inspector | BDS Profiles (`signatures.json`, maks 4) | `min_supported_bds` | `@minecraft/server` | `@minecraft/server-ui` | `min_engine_version` |
 |-----------|------------------|------------------------------------------|---------------------|---------------------|------------------------|----------------------|
-| `1.4.0` (ongoing) | `1.4.0` | `1.26.71`, `1.26.70` | `1.26.70` | `1.17.0` | `1.3.0` | `[1, 21, 0]` |
+| `1.4.1` (current) | `1.4.1` | `1.26.71`, `1.26.70` | `1.26.70` | `1.17.0` | `1.3.0` | `[1, 21, 0]` |
+| `1.4.0` | `1.4.0` | `1.26.71`, `1.26.70` | `1.26.70` | `1.17.0` | `1.3.0` | `[1, 21, 0]` |
 | `1.3.0` | `1.3.0` | `1.26.71`, `1.26.70` | `1.26.70` | `1.17.0` | `1.3.0` | `[1, 21, 0]` |
 
 > **Single Source of Truth Versi:** Acuan tunggal versi MantleBDS berada di file [`VERSION`](../VERSION). Menjalankan `./build.sh` otomatis meng-generate `core/config/MantleVersion.generated.h` (dipakai `Config.cpp` & `InspectorInstaller.h`) dan menyinkronkan `version` pada `addons/mantle_inspector/manifest.json` (+ `manifests/*.json`). Untuk menaikkan versi cukup jalankan `./build.sh --bump <X.Y.Z>`.
