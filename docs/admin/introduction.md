@@ -11,7 +11,7 @@ MantleBDS berjalan langsung di dalam proses binary BDS resmi Mojang tanpa mengga
 - **Native Anti-Xray & HideSeed:** Proteksi ore *server-side* (mode *Hide Ores* & *Fake Ores*) dan penyamaran seed asli world langsung di layer paket jaringan tanpa add-on tambahan.
 - **Web Profiler & Diagnostik Live:** Profiler real-time berbasis web (TPS 10s/1m/5m, MSPT min/avg/p95/max, RAM, CPU, tick monitor) yang 0% beban saat dimatikan dan dilindungi token sesi acak 256-bit.
 - **Stale LevelDB Lock Auto-Cleaner:** Launcher otomatis membersihkan sisa file `db/LOCK` jika server sempat crash atau mati mendadak.
-- **MantleAPI v1 (27 Domain, 1.323 Fungsi):** Mendukung plugin native `.mpl` berkecepatan C++17 dengan sistem verifikasi SHA-256 (`OPEN` / `STRICT`).
+- **MantleAPI v1 (27 Domain, 1.512 Fungsi):** Mendukung plugin native `.mpl` berkecepatan C++17 dengan sistem verifikasi SHA-256 (`OPEN` / `STRICT`).
 - **Zero-Config Scoreboard Sync:** Sinkronisasi TPS & Ping player ke scoreboard secara otomatis untuk ditampilkan di HUD/actionbar add-on.
 
 ## Persyaratan Sistem

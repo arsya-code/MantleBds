@@ -10,7 +10,7 @@ Panduan memasang dan memperbarui **MantleBDS** pada Minecraft Bedrock Dedicated 
 Unduh paket rilis terbaru dari halaman GitHub Releases resmi:
 - **https://github.com/arsya-code/MantleBds/releases/latest**
 
-File rilis berbentuk arsip zip (misalnya `MantleBDS-v1.4.0-linux-x64.zip`) yang berisi:
+File rilis berbentuk arsip zip (misalnya `MantleBDS-v1.4.1-linux-x64.zip`) yang berisi:
 - `bedrock_server` — Mantle Launcher (~57 KB)
 - `mantle.so` — Mantle Core (~8 MB)
 - `libmimalloc.so` — Microsoft `mimalloc v2.1.7` (~180 KB)
@@ -34,7 +34,7 @@ sha256sum -c sha256sums.txt --ignore-missing
    ```text
    bedrock_server.bin
    ```
-4. Upload lalu ekstrak `MantleBDS-v1.4.0-linux-x64.zip` ke folder root server.
+4. Upload lalu ekstrak `MantleBDS-v1.4.1-linux-x64.zip` ke folder root server.
 5. Pastikan izin file (*Permissions*) untuk `bedrock_server`, `bedrock_server.bin`, `mantle.so`, dan `libmimalloc.so` adalah `755` (`rwxr-xr-x`).
 6. Klik **Start** seperti biasa.
 
@@ -50,7 +50,7 @@ mv bedrock_server bedrock_server.bin
 chmod 755 bedrock_server.bin
 
 # 2. Ekstrak paket MantleBDS ke folder root server
-unzip -o MantleBDS-v1.4.0-linux-x64.zip
+unzip -o MantleBDS-v1.4.1-linux-x64.zip
 chmod 755 bedrock_server mantle.so libmimalloc.so
 
 # 3. Jalankan server
@@ -111,9 +111,9 @@ Jika instalasi benar, console akan menampilkan banner **MANTLE** disertai log:
 
 ```text
 [Mantle Launcher] Allocator: mimalloc aktif (./libmimalloc.so).
-[Mantle/INFO] Mantle Core v1.4.0 (MantleAPI v1, by ArsyaDev) berhasil dimuat ke memori BDS.
+[Mantle/INFO] Mantle Core v1.4.1 (MantleAPI v1, by ArsyaDev) berhasil dimuat ke memori BDS.
 [Mantle/INFO] Allocator: mimalloc v2.1.7 aktif (multi-thread lock-free heap, auto-purge aktif).
-[Mantle/INFO] Mantle Core siap: 60 hook aktif (...).
+[Mantle/INFO] Mantle Core siap: 88 hook aktif (...).
 ```
 
 Jalankan `mantle info` dan `mantle verify` di console untuk memastikan semua hook dan profil versi BDS berstatus `VERIFIED`.
@@ -128,7 +128,7 @@ Folder `worlds/` dan `mantle/` **aman dan tidak akan tertimpa** saat update.
 2. Pastikan `bedrock_server.bin` (~260 MB) sudah ada di folder root (jangan di-rename ulang).
 3. Ekstrak paket rilis MantleBDS terbaru ke folder root server:
    ```bash
-   unzip -o MantleBDS-v1.4.0-linux-x64.zip
+   unzip -o MantleBDS-v1.4.1-linux-x64.zip
    chmod 755 bedrock_server mantle.so libmimalloc.so
    ```
 4. **Start** server kembali.

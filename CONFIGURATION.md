@@ -20,7 +20,7 @@ Semua pengaturan **MantleBDS** dibuat otomatis saat server pertama kali menyala 
 | Key | Default | Fungsi |
 | --- | --- | --- |
 | `config_version` | `2` | Versi skema konfigurasi internal MantleBDS (untuk auto-migrasi aman ke `*.json.old`) |
-| `mantle_version` | `"1.3.0"` | Versi MantleBDS pembuat file konfigurasi |
+| `mantle_version` | `"1.4.1"` | Versi MantleBDS pembuat file konfigurasi |
 | `language` | `"id"` | Kode bahasa file `.lang` di `mantle/lang/<kode>.lang` (`"id"`, `"en"`, atau custom). Bisa diubah langsung via `mantle lang <kode>` |
 | `optimizer_enabled` | `true` | Saklar utama seluruh mesin optimasi (RAM trimmer, EAR, collision cap, idle-stroll, hopper, physics) |
 | `console_commands_enabled` | `true` | Mengaktifkan perintah konsol `mantle ...` |
@@ -321,7 +321,7 @@ Data ban tersimpan di `mantle/bans.json` dan ditegakkan otomatis saat player men
 - `mantle lang <id|en>` — Ganti bahasa log & konsol (Indonesia / English, tersimpan otomatis ke `config.json`)
 - `mantle tps` / `mantle health` / `mantle stats` / `mantle profile` — Pantau performa real-time
 - `mantle profiler start|stop` / `mantle web [on|off]` — Kontrol Live Web Profiler
-- `mantle preset <smp|ramai|anarchy|vanilla>` — Terapkan preset optimasi 1-klik
+- `mantle preset <default|smp|anarchy|vanilla>` — Terapkan preset optimasi 1-klik
 - `mantle guard [on|off]` — Kontrol Per-Chunk Mob & Item Guard
 - `mantle fakeseed [status]` — Cek status Hide Seed (ubah di `mantle/config.json` lalu restart)
 - `mantle antixray [stats]` — Cek status & statistik Native Anti-Xray (ubah di `mantle/config.json` lalu restart)
@@ -340,7 +340,7 @@ Fitur **opt-in** untuk developer plugin Mantle dan developer core MantleBDS (*0%
 ```json
 {
   "config_version": 2,
-  "mantle_version": "1.3.0",
+  "mantle_version": "1.4.1",
   "api_debug": {
     "enabled": false,
     "sync_logger_debug": true,

@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/arsya-code/MantleBds/releases/latest"><strong>Download Latest Release (v1.4.0)</strong></a> •
+  <a href="https://github.com/arsya-code/MantleBds/releases/latest"><strong>Download Latest Release (v1.4.1)</strong></a> •
   <a href="CONFIGURATION.md">Configuration Guide</a> •
   <a href="PLUGIN_DEV_GUIDE.md">Plugin SDK Guide</a> •
   <a href="api-docs/">API Docs (27 Domains)</a> •
@@ -23,11 +23,11 @@
 
 **MantleBDS** adalah runtime optimizer native (`LD_PRELOAD`), web profiler real-time bawaan (**Mantle Web Profiler**), proteksi keamanan server (**Hide Seed**, **Pure Native Anti-Xray**, **CrashGuard**, **BanList**), dan framework plugin `.mpl` multi-bahasa untuk **Minecraft Bedrock Dedicated Server (Linux x64)** — berjalan tanpa memodifikasi binary asli Mojang (`bedrock_server.bin`) dan tanpa menyentuh data world LevelDB.
 
-### Fitur Utama (`v1.4.0`)
+### Fitur Utama (`v1.4.1`)
 - **Bundled Microsoft `mimalloc v2.1.7` (MIT) & Dual-Allocator `MemoryTrimmer`:**
   `libmimalloc.so` (~180 KB, *lock-free multi-thread heap*) dibundel otomatis dan di-preload oleh launcher (`memory_trim.allocator: "auto"`), memangkas pemakaian RAM ~20–27% lebih hemat serta menghilangkan *lock contention* `glibc` saat generasi chunk multi-thread (fallback aman ke `glibc`).
 - **52 Active Native Hooks, Adaptive TPS Guard & Idle-Server Sleep Mode:**
-  Menjaga TPS stabil di `20.00` dengan Zona Hijau/Kuning/Merah, **Proactive ECS Throttling**, **True Native Tiered Distance EAR**, **Per-Entity Collision Cap** (grid spasial 3D + Round-Robin Fairness), **Idle-Server Sleep Mode** (jeda pekerjaan background otomatis saat 0 player `> 60s`), **ChunkGuard Adaptive & Auto-Clean Projectile** (`arrow`/`snowball`/`egg`; `trident` terlindungi), serta **1-Click Presets** (`mantle preset <smp|ramai|anarchy|vanilla>`).
+  Menjaga TPS stabil di `20.00` dengan Zona Hijau/Kuning/Merah, **Proactive ECS Throttling**, **True Native Tiered Distance EAR**, **Per-Entity Collision Cap** (grid spasial 3D + Round-Robin Fairness), **Idle-Server Sleep Mode** (jeda pekerjaan background otomatis saat 0 player `> 60s`), **ChunkGuard Adaptive & Auto-Clean Projectile** (`arrow`/`snowball`/`egg`; `trident` terlindungi), serta **1-Click Presets** (`mantle preset <default|smp|anarchy|vanilla>`).
 - **Rolling Multi-Version Hook Profiles & `mantle verify` (BDS `1.26.70.x` – `1.26.71.x` Terverifikasi):**
   Profil AOB otomatis (`mantle/signatures.json` v2) + **Universal Auto-Calibrator** lintas versi + **Signature Offset Cache** untuk restart instan (`< 0.5 detik`).
 - **Hide Seed (`fake_seed`) & 100% Pure Native C++ Anti-Xray (`anti_xray`):**
@@ -36,7 +36,7 @@
   Pantau TPS, MSPT, CPU, RAM, Allocator (`[mimalloc v2.1.7]`), pemisahan murni **`% QuickJS Script Engine`** vs BDS Internal, `MobSpawnSkipped`, Add-on Health Monitor, serta hotspot entity/chunk langsung dari browser — dengan **0% beban** saat dimatikan, token 256-bit, dan **TPS Drop Auto-Alert** (console + Discord Webhook opsional).
 - **Native Chat Hook Tanpa Beta APIs & Telemetry Scoreboard:**
   Hook `TextPacket::_read` native untuk `onChat` & opsi console `log_player_chat` (default `false`), plus sinkronisasi ping RTT asli & TPS desimal ke scoreboard (`mantle_ping`, `mantle_tps`, `mantle_tps_dec`).
-- **Modular Plugin Framework (`MantleAPI v1` — 27 Domain, 1.323 API):**
+- **Modular Plugin Framework (`MantleAPI v1` — 27 Domain, 1.512 API):**
   Mendukung **C, C++17, Rust, Zig** (native `.mpl`) serta adapter opsional **TypeScript/JS** (`MantleJS.mpl`) & **Lua** (`MantleLua.mpl`), termasuk **Native WorldGen & Mega-Structure API** (`.schem`/`.litematic`/`.nbt`/`.mcstructure`), **Companion RP/BP Auto-Installer (`MantlePackApi`)**, `MantleCryptoApi`, `MantleNbtApi`, dan kontrak ABI `structSize` standar.
 
 ---
@@ -82,7 +82,7 @@
    ```text
    bedrock_server.bin
    ```
-4. Unduh `MantleBDS-v1.4.0-linux-x64.zip` dari [**Releases**](https://github.com/arsya-code/MantleBds/releases/latest), lalu **Upload & Extract** ke folder root server.
+4. Unduh `MantleBDS-v1.4.1-linux-x64.zip` dari [**Releases**](https://github.com/arsya-code/MantleBds/releases/latest), lalu **Upload & Extract** ke folder root server.
 5. Pastikan permission `bedrock_server`, `bedrock_server.bin`, `mantle.so`, dan `libmimalloc.so` = `755`.
 6. Klik **Start** — pastikan muncul banner **MANTLE** dan `Allocator: mimalloc v2.1.7 aktif`.
 
@@ -92,25 +92,25 @@
 mv bedrock_server bedrock_server.bin
 chmod +x bedrock_server.bin
 
-# 2. Baru ekstrak paket rilis v1.4.0 (bedrock_server, mantle.so, libmimalloc.so)
-unzip -o MantleBDS-v1.4.0-linux-x64.zip
+# 2. Baru ekstrak paket rilis v1.4.1 (bedrock_server, mantle.so, libmimalloc.so)
+unzip -o MantleBDS-v1.4.1-linux-x64.zip
 chmod +x bedrock_server mantle.so libmimalloc.so
 
 # 3. (Opsional) Verifikasi keaslian file
 sha256sum -c sha256sums.txt --ignore-missing
 ```
 
-### Cara Update dari `v1.3.0` → `v1.4.0` (Panel Hosting & VPS)
-Karena `v1.4.0` menyertakan launcher baru (`bedrock_server`) + **`libmimalloc.so`**:
+### Cara Update dari `v1.3.0` → `v1.4.1` (Panel Hosting & VPS)
+Karena `v1.4.1` menyertakan launcher baru (`bedrock_server`) + **`libmimalloc.so`**:
 1. **Stop** server *(pastikan `bedrock_server.bin` sudah ada dari versi sebelumnya — **jangan rename lagi**)*.
-2. Upload & ekstrak **`MantleBDS-v1.4.0-linux-x64.zip`** langsung ke folder root server (`worlds/` & `mantle/config.json` aman tidak tertimpa).
+2. Upload & ekstrak **`MantleBDS-v1.4.1-linux-x64.zip`** langsung ke folder root server (`worlds/` & `mantle/config.json` aman tidak tertimpa).
 3. Pastikan permission `bedrock_server`, `mantle.so`, `libmimalloc.so` = `755`, lalu **Start** server.
 
 ---
 
 ## Plugin SDK (Untuk Developer)
 
-Developer komunitas dapat membuat plugin `.mpl` untuk MantleBDS menggunakan SDK publik (`27` domain, `1.323` API) di repositori ini:
+Developer komunitas dapat membuat plugin `.mpl` untuk MantleBDS menggunakan SDK publik (`27` domain, `1.512` API) di repositori ini:
 - C ABI Headers: [`sdk/include/mantle/MantleAPI.h`](sdk/include/mantle/MantleAPI.h) (`sdk/include/mantle/c_api/*.h`)
 - C++17 RAII Wrapper: [`sdk/include/mantle/MantleAPI.hpp`](sdk/include/mantle/MantleAPI.hpp)
 - Multi-Language SDK: [`sdk/rust/mantle-sdk/`](sdk/rust/mantle-sdk/), [`sdk/zig/mantle.zig`](sdk/zig/mantle.zig), [`sdk/typescript/`](sdk/typescript/), [`sdk/lua/`](sdk/lua/)

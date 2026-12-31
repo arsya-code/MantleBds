@@ -1,6 +1,6 @@
-# Dokumentasi Lengkap MantleAPI v1 (MantleBDS v1.4.0)
+# Dokumentasi Lengkap MantleAPI v1 (MantleBDS v1.4.1)
 
-Selamat datang di referensi teknis lengkap untuk **MantleBDS v1.4.0 (`MantleAPI v1`)** — framework plugin native C/C++17 untuk **Minecraft Bedrock Dedicated Server (Linux x64)** yang dirancang mengikuti arsitektur modular ala **Paper / Bukkit**.
+Selamat datang di referensi teknis lengkap untuk **MantleBDS v1.4.1 (`MantleAPI v1`)** — framework plugin native C/C++17 untuk **Minecraft Bedrock Dedicated Server (Linux x64)** yang dirancang mengikuti arsitektur modular berbasis **C ABI native**.
 
 ---
 

@@ -102,10 +102,10 @@ void Mantle_OnUnload(void) {
 
 ### A. Membuat & Memakai API Antar-Plugin (Ala LuckPerms / PlaceholderAPI / WorldGuard)
 
-Karena setiap plugin `.so` di MantleBDS dimuat secara terisolasi (`RTLD_LOCAL`), pola standar untuk membuat plugin yang punya API sendiri (seperti **PlaceholderAPI**, **LuckPerms**, atau **WorldGuard** di Paper) adalah **Header-Only C ABI Contract + ServiceRegistry**:
+Karena setiap plugin `.so` di MantleBDS dimuat secara terisolasi (`RTLD_LOCAL`), pola standar untuk membuat plugin yang punya API sendiri (seperti plugin placeholder, permission, atau proteksi wilayah modular) adalah **Header-Only C ABI Contract + ServiceRegistry**:
 
 1. **Plugin Penyedia** membagikan 1 file header publik (mis. `DemoPlaceholderAPI.h`) berisi struct vtable C ABI (`structSize` + function pointers) & konstanta nama service.
-2. **Plugin Konsumen** cukup `#include "DemoPlaceholderAPI.h"` (sama seperti `compileOnly` di Gradle/Maven Paper, tanpa linking ke `.so` penyedia) lalu memakai `mantle::sdk::ServiceClient<T>`.
+2. **Plugin Konsumen** cukup `#include "DemoPlaceholderAPI.h"` (tanpa linking langsung ke `.so` penyedia) lalu memakai `mantle::sdk::ServiceClient<T>`.
 
 > *Contoh Lengkap 2-Plugin Siap Baca:* [`examples/plugin_api_demo/`](../examples/plugin_api_demo/) (`DemoPlaceholderAPI.h`, `DemoPlaceholderProvider.cpp`, `DemoChatConsumer.cpp`).
 

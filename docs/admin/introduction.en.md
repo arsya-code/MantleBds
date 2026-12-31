@@ -11,7 +11,7 @@ MantleBDS runs directly inside Mojang’s official BDS binary without replacing 
 - **Native Anti-Xray & HideSeed:** Server-side ore protection (*Hide Ores* & *Fake Ores* modes) and world seed masking directly at the network packet layer with zero add-on overhead.
 - **Live Web Profiler & Diagnostics:** Real-time web profiler (TPS 10s/1m/5m, MSPT min/avg/p95/max, RAM, CPU, tick monitor) with 0% idle overhead and 256-bit rotating session tokens.
 - **Stale LevelDB Lock Auto-Cleaner:** The launcher automatically cleans leftover `db/LOCK` files after unexpected crashes or power loss.
-- **MantleAPI v1 (27 Domains, 1,323 Functions):** Supports native C++17 `.mpl` plugins with SHA-256 verification policies (`OPEN` / `STRICT`).
+- **MantleAPI v1 (27 Domains, 1,512 Functions):** Supports native C++17 `.mpl` plugins with SHA-256 verification policies (`OPEN` / `STRICT`).
 - **Zero-Config Scoreboard Sync:** Automatically syncs player TPS & ping to scoreboard objectives for display in HUD/actionbar add-ons.
 
 ## System Requirements

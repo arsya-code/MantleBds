@@ -10,7 +10,7 @@ Complete guide to installing and updating **MantleBDS** on Minecraft Bedrock Ded
 Download the latest release archive from GitHub Releases:
 - **https://github.com/arsya-code/MantleBds/releases/latest**
 
-Each release zip (e.g. `MantleBDS-v1.4.0-linux-x64.zip`) contains:
+Each release zip (e.g. `MantleBDS-v1.4.1-linux-x64.zip`) contains:
 - `bedrock_server` — Mantle Launcher (~57 KB)
 - `mantle.so` — Mantle Core (~8 MB)
 - `libmimalloc.so` — Microsoft `mimalloc v2.1.7` (~180 KB)
@@ -34,7 +34,7 @@ sha256sum -c sha256sums.txt --ignore-missing
    ```text
    bedrock_server.bin
    ```
-4. Upload and extract `MantleBDS-v1.4.0-linux-x64.zip` into the server root directory.
+4. Upload and extract `MantleBDS-v1.4.1-linux-x64.zip` into the server root directory.
 5. Set file permissions to `755` (`rwxr-xr-x`) for `bedrock_server`, `bedrock_server.bin`, `mantle.so`, and `libmimalloc.so`.
 6. Click **Start** as usual.
 
@@ -50,7 +50,7 @@ mv bedrock_server bedrock_server.bin
 chmod 755 bedrock_server.bin
 
 # 2. Extract the MantleBDS release archive
-unzip -o MantleBDS-v1.4.0-linux-x64.zip
+unzip -o MantleBDS-v1.4.1-linux-x64.zip
 chmod 755 bedrock_server mantle.so libmimalloc.so
 
 # 3. Start the server
@@ -111,9 +111,9 @@ On a successful start, the console displays the **MANTLE** banner followed by:
 
 ```text
 [Mantle Launcher] Allocator: mimalloc aktif (./libmimalloc.so).
-[Mantle/INFO] Mantle Core v1.4.0 (MantleAPI v1, by ArsyaDev) berhasil dimuat ke memori BDS.
+[Mantle/INFO] Mantle Core v1.4.1 (MantleAPI v1, by ArsyaDev) berhasil dimuat ke memori BDS.
 [Mantle/INFO] Allocator: mimalloc v2.1.7 aktif (multi-thread lock-free heap, auto-purge aktif).
-[Mantle/INFO] Mantle Core siap: 60 hook aktif (...).
+[Mantle/INFO] Mantle Core siap: 88 hook aktif (...).
 ```
 
 Run `mantle info` and `mantle verify` in the console to confirm all hooks and your BDS version profile report `VERIFIED`.
@@ -128,7 +128,7 @@ Your `worlds/` and `mantle/` directories **will never be overwritten** during an
 2. Confirm `bedrock_server.bin` (~260 MB) already exists in the root directory (do not rename it again).
 3. Extract the new MantleBDS zip into the server root:
    ```bash
-   unzip -o MantleBDS-v1.4.0-linux-x64.zip
+   unzip -o MantleBDS-v1.4.1-linux-x64.zip
    chmod 755 bedrock_server mantle.so libmimalloc.so
    ```
 4. **Start** your server.

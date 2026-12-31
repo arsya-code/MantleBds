@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/arsya-code/MantleBds/releases/latest"><strong>Download Latest Release (v1.4.0)</strong></a> •
+  <a href="https://github.com/arsya-code/MantleBds/releases/latest"><strong>Download Latest Release (v1.4.1)</strong></a> •
   <a href="CONFIGURATION.en.md">Configuration Guide</a> •
   <a href="PLUGIN_DEV_GUIDE.md">Plugin SDK Guide</a> •
   <a href="api-docs/">API Docs (27 Domains)</a> •
@@ -23,11 +23,11 @@
 
 **MantleBDS** is a native C++17 `LD_PRELOAD` runtime optimizer, real-time web profiler (**Mantle Web Profiler**), server security layer (**Hide Seed**, **Pure Native Anti-Xray**, **CrashGuard**, **BanList**), and multi-language `.mpl` plugin framework for **Minecraft Bedrock Dedicated Server (Linux x64)** — running cleanly without modifying Mojang's original binary (`bedrock_server.bin`) or LevelDB world data.
 
-### Key Features (`v1.4.0`)
+### Key Features (`v1.4.1`)
 - **Bundled Microsoft `mimalloc v2.1.7` (MIT) & Dual-Allocator `MemoryTrimmer`:**
   `libmimalloc.so` (~180 KB, lock-free multi-thread heap) is bundled and automatically preloaded by the launcher (`memory_trim.allocator: "auto"`), cutting RAM usage by ~20–27% and eliminating `glibc` lock contention during multi-threaded chunk generation (with safe fallback to `glibc`).
 - **52 Active Native Hooks, Adaptive TPS Guard & Idle-Server Sleep Mode:**
-  Maintains stable `20.00` TPS via Green/Yellow/Red zone throttling, **Proactive ECS Throttling**, **True Native Tiered Distance EAR**, **Per-Entity Collision Cap** (3D spatial grid + Round-Robin fairness), **Idle-Server Sleep Mode** (pauses periodic background work after `> 60s` with 0 players), **Adaptive ChunkGuard & Projectile Cleanup**, and **1-Click Presets** (`mantle preset <smp|ramai|anarchy|vanilla>`).
+  Maintains stable `20.00` TPS via Green/Yellow/Red zone throttling, **Proactive ECS Throttling**, **True Native Tiered Distance EAR**, **Per-Entity Collision Cap** (3D spatial grid + Round-Robin fairness), **Idle-Server Sleep Mode** (pauses periodic background work after `> 60s` with 0 players), **Adaptive ChunkGuard & Projectile Cleanup**, and **1-Click Presets** (`mantle preset <default|smp|anarchy|vanilla>`).
 - **Rolling Multi-Version Hook Profiles & `mantle verify` (BDS `1.26.70.x` – `1.26.71.x` Verified):**
   Automatic AOB profile matching (`mantle/signatures.json` v2) + cross-version **Universal Auto-Calibrator** + **Signature Offset Cache** for instant restarts (`< 0.5s`).
 - **Hide Seed (`fake_seed`) & 100% Pure Native C++ Anti-Xray (`anti_xray`):**
@@ -36,7 +36,7 @@
   Monitor TPS, MSPT, CPU, RAM, active Allocator (`[mimalloc v2.1.7]`), pure **`% QuickJS Script Engine`** vs BDS Internal breakdown, `MobSpawnSkipped`, Add-on Health Monitor, and entity/chunk hotspots directly in your browser — with **0% overhead** when stopped, 256-bit token auth, and optional Discord Webhook **TPS Drop Auto-Alert**.
 - **Native Chat Hook (0 Beta APIs) & Scoreboard Telemetry:**
   Native `TextPacket::_read` hook for `onChat` & optional `log_player_chat` console logging (default `false`), plus live RTT ping & decimal TPS scoreboard sync (`mantle_ping`, `mantle_tps`, `mantle_tps_dec`).
-- **Modular Plugin Framework (`MantleAPI v1` — 27 Domains, 1,323 APIs):**
+- **Modular Plugin Framework (`MantleAPI v1` — 27 Domains, 1,512 APIs):**
   Supports **C, C++17, Rust, Zig** (native `.mpl`) plus optional **TypeScript/JS** (`MantleJS.mpl`) & **Lua** (`MantleLua.mpl`) adapters, including **Native WorldGen & Mega-Structure API** (`.schem`/`.litematic`/`.nbt`/`.mcstructure`), **Companion RP/BP Auto-Installer (`MantlePackApi`)**, `MantleCryptoApi`, `MantleNbtApi`, and standardized `structSize` ABI evolution.
 
 ---
@@ -62,7 +62,7 @@
    ```text
    bedrock_server.bin
    ```
-4. Download `MantleBDS-v1.4.0-linux-x64.zip` from [**Releases**](https://github.com/arsya-code/MantleBds/releases/latest), then **Upload & Extract** it into the server root.
+4. Download `MantleBDS-v1.4.1-linux-x64.zip` from [**Releases**](https://github.com/arsya-code/MantleBds/releases/latest), then **Upload & Extract** it into the server root.
 5. Ensure `bedrock_server`, `bedrock_server.bin`, `mantle.so`, and `libmimalloc.so` have `755` permissions.
 6. Click **Start** — verify the **MANTLE** banner and `Allocator: mimalloc v2.1.7 aktif` appear in console.
 
@@ -72,18 +72,18 @@
 mv bedrock_server bedrock_server.bin
 chmod +x bedrock_server.bin
 
-# 2. Extract v1.4.0 release (bedrock_server, mantle.so, libmimalloc.so)
-unzip -o MantleBDS-v1.4.0-linux-x64.zip
+# 2. Extract v1.4.1 release (bedrock_server, mantle.so, libmimalloc.so)
+unzip -o MantleBDS-v1.4.1-linux-x64.zip
 chmod +x bedrock_server mantle.so libmimalloc.so
 
 # 3. (Optional) Verify SHA-256 checksums
 sha256sum -c sha256sums.txt --ignore-missing
 ```
 
-### Upgrading from `v1.3.0` → `v1.4.0` (Hosting Panels & VPS)
-Because `v1.4.0` introduces a new launcher (`bedrock_server`) + **`libmimalloc.so`**:
+### Upgrading from `v1.3.0` → `v1.4.1` (Hosting Panels & VPS)
+Because `v1.4.1` introduces a new launcher (`bedrock_server`) + **`libmimalloc.so`**:
 1. **Stop** your server *(make sure `bedrock_server.bin` is already present — **do not rename again**)*.
-2. Upload & extract **`MantleBDS-v1.4.0-linux-x64.zip`** directly into the server root (`worlds/` and `mantle/config.json` are untouched).
+2. Upload & extract **`MantleBDS-v1.4.1-linux-x64.zip`** directly into the server root (`worlds/` and `mantle/config.json` are untouched).
 3. Ensure `bedrock_server`, `mantle.so`, and `libmimalloc.so` have `755` permissions, then **Start**.
 
 ---

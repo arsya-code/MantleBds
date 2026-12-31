@@ -1,6 +1,6 @@
 # Pusat Dokumentasi MantleBDS
 
-Selamat datang di pusat dokumentasi resmi **MantleBDS** (`MantleAPI v1`, **27 domain / 1.323 fungsi**).
+Selamat datang di pusat dokumentasi resmi **MantleBDS** (`MantleAPI v1`, **27 domain / 1.512 fungsi**).
 
 ## Administrasi Server
 

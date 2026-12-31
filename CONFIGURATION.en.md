@@ -20,7 +20,7 @@ All **MantleBDS** settings are automatically generated on first startup and spli
 | Key | Default | Description |
 | --- | --- | --- |
 | `config_version` | `2` | Internal MantleBDS configuration schema version (triggers safe `*.json.old` auto-migration) |
-| `mantle_version` | `"1.3.0"` | MantleBDS version that generated/migrated the config file |
+| `mantle_version` | `"1.4.1"` | MantleBDS version that generated/migrated the config file |
 | `language` | `"id"` | Language code matching `mantle/lang/<code>.lang` (`"id"`, `"en"`, or custom). Can be switched live with `mantle lang <code>` |
 | `optimizer_enabled` | `true` | Master switch for all runtime optimizations (RAM trimmer, EAR, collision cap, idle-stroll, hopper, physics) |
 | `console_commands_enabled` | `true` | Enables `mantle ...` console commands |
@@ -321,7 +321,7 @@ Ban entries are stored in `mantle/bans.json` and automatically enforced whenever
 - `mantle lang <id|en>` — Switch console & log language (Indonesian / English, auto-saved to `config.json`)
 - `mantle tps` / `mantle health` / `mantle stats` / `mantle profile` — Real-time performance diagnostics
 - `mantle profiler start|stop` / `mantle web [on|off]` — Control Live Web Profiler
-- `mantle preset <smp|ramai|anarchy|vanilla>` — Apply 1-click optimization preset (auto-saved)
+- `mantle preset <default|smp|anarchy|vanilla>` — Apply 1-click optimization preset (auto-saved)
 - `mantle guard [on|off]` — Control Per-Chunk Mob & Item Guard (auto-saved)
 - `mantle fakeseed [status]` — Check Hide Seed status (edit `mantle/config.json` & restart)
 - `mantle antixray [stats]` — Check Native Anti-Xray status & stats (edit `mantle/config.json` & restart)
@@ -340,7 +340,7 @@ Ban entries are stored in `mantle/bans.json` and automatically enforced whenever
 ```json
 {
   "config_version": 2,
-  "mantle_version": "1.3.0",
+  "mantle_version": "1.4.1",
   "api_debug": {
     "enabled": false,
     "sync_logger_debug": true,
