@@ -4,12 +4,12 @@ Quick solutions for common issues when installing or running MantleBDS.
 
 ## No Mantle Banner Appears on Server Start
 
-**Cause:** `bedrock_server` is still Mojang’s original binary (~260 MB) instead of the Mantle Launcher (~57 KB).
+**Cause:** `bedrock_server` is still Mojang’s original binary instead of the Mantle Launcher.
 
 **Solution:**
 1. Stop the server.
 2. Verify `bedrock_server.bin` is **~250–270 MB** (Mojang’s binary) and `bedrock_server` is **~50–60 KB** (Mantle Launcher).
-3. If `bedrock_server` is still ~260 MB, rename it to `bedrock_server.bin` first, then extract the MantleBDS zip.
+3. If `bedrock_server` is still Mojang’s original binary, rename it to `bedrock_server.bin` first, then extract the MantleBDS zip.
 4. Set `chmod 755 bedrock_server bedrock_server.bin mantle.so libmimalloc.so`.
 
 ---

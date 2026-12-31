@@ -11,12 +11,12 @@ Download the latest release archive from GitHub Releases:
 - **https://github.com/arsya-code/MantleBds/releases/latest**
 
 Each release zip (e.g. `MantleBDS-v1.4.1-linux-x64.zip`) contains:
-- `bedrock_server` — Mantle Launcher (~57 KB)
-- `mantle.so` — Mantle Core (~8 MB)
-- `libmimalloc.so` — Microsoft `mimalloc v2.1.7` (~180 KB)
+- `bedrock_server` — Mantle Launcher
+- `mantle.so` — Mantle Core
+- `libmimalloc.so` — Microsoft `mimalloc v2.1.7`
 
 > [!WARNING]
-> **DO NOT extract** the zip directly into your BDS root directory before renaming Mojang’s original `bedrock_server` (~260 MB) to `bedrock_server.bin`, or the original Mojang binary will be overwritten!
+> **DO NOT extract** the zip directly into your BDS root directory before renaming Mojang’s original `bedrock_server` to `bedrock_server.bin`, or the original Mojang binary will be overwritten!
 
 Optional SHA-256 verification on VPS:
 
@@ -61,10 +61,10 @@ chmod 755 bedrock_server mantle.so libmimalloc.so
 
 ```text
 server-bds/
-├── bedrock_server          # Mantle Launcher (~57 KB)
-├── bedrock_server.bin      # Official Mojang BDS binary (~260 MB)
-├── mantle.so               # Mantle Core (~8 MB)
-├── libmimalloc.so          # Microsoft mimalloc v2.1.7 (~180 KB)
+├── bedrock_server          # Mantle Launcher
+├── bedrock_server.bin      # Official Mojang BDS binary
+├── mantle.so               # Mantle Core
+├── libmimalloc.so          # Microsoft mimalloc v2.1.7
 ├── server.properties
 ├── worlds/
 ├── behavior_packs/
@@ -125,7 +125,7 @@ Run `mantle info` and `mantle verify` in the console to confirm all hooks and yo
 Your `worlds/` and `mantle/` directories **will never be overwritten** during an update.
 
 1. **Stop** your server.
-2. Confirm `bedrock_server.bin` (~260 MB) already exists in the root directory (do not rename it again).
+2. Confirm `bedrock_server.bin` already exists in the root directory (do not rename it again).
 3. Extract the new MantleBDS zip into the server root:
    ```bash
    unzip -o MantleBDS-v1.4.1-linux-x64.zip

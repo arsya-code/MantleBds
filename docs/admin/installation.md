@@ -11,12 +11,12 @@ Unduh paket rilis terbaru dari halaman GitHub Releases resmi:
 - **https://github.com/arsya-code/MantleBds/releases/latest**
 
 File rilis berbentuk arsip zip (misalnya `MantleBDS-v1.4.1-linux-x64.zip`) yang berisi:
-- `bedrock_server` — Mantle Launcher (~57 KB)
-- `mantle.so` — Mantle Core (~8 MB)
-- `libmimalloc.so` — Microsoft `mimalloc v2.1.7` (~180 KB)
+- `bedrock_server` — Mantle Launcher
+- `mantle.so` — Mantle Core
+- `libmimalloc.so` — Microsoft `mimalloc v2.1.7`
 
 > [!WARNING]
-> **JANGAN langsung mengekstrak** file zip ke folder root BDS sebelum mengganti nama `bedrock_server` asli Mojang menjadi `bedrock_server.bin`! Jika langsung diekstrak, binary BDS asli Mojang (~260 MB) akan tertimpa oleh launcher.
+> **JANGAN langsung mengekstrak** file zip ke folder root BDS sebelum mengganti nama `bedrock_server` asli Mojang menjadi `bedrock_server.bin`! Jika langsung diekstrak, binary BDS asli Mojang akan tertimpa oleh launcher.
 
 Verifikasi integritas unduhan (opsional di VPS):
 
@@ -61,10 +61,10 @@ chmod 755 bedrock_server mantle.so libmimalloc.so
 
 ```text
 server-bds/
-├── bedrock_server          # Mantle Launcher (~57 KB)
-├── bedrock_server.bin      # Binary BDS asli Mojang (~260 MB)
-├── mantle.so               # Mantle Core (~8 MB)
-├── libmimalloc.so          # Microsoft mimalloc v2.1.7 (~180 KB)
+├── bedrock_server          # Mantle Launcher
+├── bedrock_server.bin      # Binary BDS asli Mojang
+├── mantle.so               # Mantle Core
+├── libmimalloc.so          # Microsoft mimalloc v2.1.7
 ├── server.properties
 ├── worlds/
 ├── behavior_packs/
@@ -125,7 +125,7 @@ Jalankan `mantle info` dan `mantle verify` di console untuk memastikan semua hoo
 Folder `worlds/` dan `mantle/` **aman dan tidak akan tertimpa** saat update.
 
 1. **Stop** server terlebih dahulu.
-2. Pastikan `bedrock_server.bin` (~260 MB) sudah ada di folder root (jangan di-rename ulang).
+2. Pastikan `bedrock_server.bin` sudah ada di folder root (jangan di-rename ulang).
 3. Ekstrak paket rilis MantleBDS terbaru ke folder root server:
    ```bash
    unzip -o MantleBDS-v1.4.1-linux-x64.zip
