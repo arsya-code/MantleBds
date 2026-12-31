@@ -118,6 +118,10 @@ public:
         if (!detail::hasFn(api_, offsetof(MantleServiceApi, unregisterPluginServices), &MantleServiceApi::unregisterPluginServices)) return 0;
         return api_->unregisterPluginServices(pluginName.c_str());
     }
+    size_t getServiceLeaseCount(const std::string& serviceName = "") const {
+        if (!detail::hasFn(api_, offsetof(MantleServiceApi, getServiceLeaseCount), &MantleServiceApi::getServiceLeaseCount)) return 0;
+        return api_->getServiceLeaseCount(serviceName.empty() ? nullptr : serviceName.c_str());
+    }
     const MantleServiceApi* raw() const { return api_; }
 
 private:

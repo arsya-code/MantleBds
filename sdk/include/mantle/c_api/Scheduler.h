@@ -33,7 +33,7 @@ typedef struct MantleSchedulerApi {
                                    uint64_t delayTicks, MantleTaskCallback cb, void* userData,
                                    MantleDestroyUserDataFn destroyUserData);
 
-    // Async Timers, Plugin Cancel & Tick/Uptime Getters (API-U83, API-U84)
+    // Async Timers, Plugin Cancel & Tick/Uptime Getters
     uint64_t (*runTaskLaterAsync)(uint64_t delayTicks, MantleTaskCallback cb, void* userData,
                                   MantleDestroyUserDataFn destroyUserData);
     uint64_t (*runTaskTimerAsync)(uint64_t delayTicks, uint64_t intervalTicks,
@@ -47,7 +47,7 @@ typedef struct MantleSchedulerApi {
     uint64_t (*getCurrentTick)(void);
     uint64_t (*getServerUptimeMs)(void);
 
-    // Bounded Timer & Pos-Based Region Task (API-U276, API-U396)
+    // Bounded Timer & Pos-Based Region Task
     uint64_t (*runTaskTimerBounded)(uint64_t delayTicks, uint64_t intervalTicks, uint64_t maxRuns,
                                     MantleTaskCallback cb, void* userData,
                                     MantleDestroyUserDataFn destroyUserData);
@@ -55,7 +55,7 @@ typedef struct MantleSchedulerApi {
                                    uint64_t delayTicks, MantleTaskCallback cb, void* userData,
                                    MantleDestroyUserDataFn destroyUserData);
 
-    // Task Queue & Active Count Inspection (API-U125)
+    // Task Queue & Active Count Inspection
     bool (*isTaskQueued)(uint64_t taskId);
     size_t (*getActiveTaskCount)(const char* pluginName);
 

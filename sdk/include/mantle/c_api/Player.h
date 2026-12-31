@@ -88,7 +88,7 @@ typedef struct MantlePlayerApi {
     bool (*resetPlayerWeather)(const char* playerName);
     bool (*setInputPermissions)(const char* playerName, uint32_t permissionMask, bool enabled);
 
-    // Broadcast Permission, Combat Invulnerability & Collidable (API-U11, U20, U301, U344)
+    // Broadcast Permission, Combat Invulnerability & Collidable
     size_t (*broadcastPermission)(const char* message, const char* permission);
     bool (*setNoDamageTicks)(const char* playerName, int32_t ticks);
     int32_t (*getNoDamageTicks)(const char* playerName);
@@ -97,13 +97,13 @@ typedef struct MantlePlayerApi {
     bool (*setPlayerInvulnerable)(const char* playerName, bool invulnerable);
     bool (*isPlayerInvulnerable)(const char* playerName);
 
-    // Item Base64 Serialization & Safe Shop/Quest Inventory Helpers (API-U15, API-U401)
+    // Item Base64 Serialization & Safe Shop/Quest Inventory Helpers
     size_t (*serializeItemToBase64)(const MantleItemStack* item, char* outBuf, size_t bufSize);
     bool (*deserializeItemFromBase64)(const char* base64, MantleSlotItem* outItem);
     bool (*giveOrDropItem)(const char* playerName, const MantleItemStack* item);
     int32_t (*takeItem)(const char* playerName, const char* itemId, int32_t count, const char* optionalCustomTag);
 
-    // Bridge @minecraft/server P0 Player APIs (API-U01..U04, U06, U07, U09, U16, U136)
+    // Bridge @minecraft/server Player APIs
     bool (*getHunger)(const char* playerName, int32_t* outFood, float* outSaturation);
     bool (*getXp)(const char* playerName, int32_t* outLevel, float* outProgress, int32_t* outTotalXp);
     bool (*setXp)(const char* playerName, int32_t level, float progress);
@@ -124,7 +124,7 @@ typedef struct MantlePlayerApi {
     bool (*getEquippedItem)(const char* playerName, MantleEquipmentSlot slot, MantleSlotItem* outItem);
     bool (*setEquippedItem)(const char* playerName, MantleEquipmentSlot slot, const MantleItemStack* item);
 
-    // Atomic Inventory/Armor, CloseContainer, MultiBlockChange & Pickup Toggle (API-U19, U261, U301, U376, U377)
+    // Atomic Inventory/Armor, CloseContainer, MultiBlockChange & Pickup Toggle
     size_t (*getInventoryContents)(const char* playerName, MantleSlotItem* out36, size_t maxCount);
     bool (*setInventoryContents)(const char* playerName, const MantleItemStack* items, size_t count);
     size_t (*getArmorContents)(const char* playerName, MantleSlotItem* out4);
@@ -134,7 +134,7 @@ typedef struct MantlePlayerApi {
     bool (*setPlayerCanPickupItems)(const char* playerName, bool canPickup);
     bool (*isPlayerCanPickupItems)(const char* playerName);
 
-    // Broadcast Helpers & Ban/Whitelist/Operator Inspection (API-U12, API-U14)
+    // Broadcast Helpers & Ban/Whitelist/Operator Inspection
     bool (*broadcastActionBar)(const char* message);
     bool (*broadcastTitle)(const char* title, const char* subtitle,
                            int fadeInTicks, int stayTicks, int fadeOutTicks);
@@ -144,7 +144,6 @@ typedef struct MantlePlayerApi {
     size_t (*getOperators)(MantleStringVisitorCallback cb, void* userData);
 
     // DisplayName, PlayerTime, TitleTimings, KickAsync, Cooldowns, LastIp, Facing & CountItem
-    // (API-U17, API-U195, API-U283, API-U362, API-U402)
     bool (*setDisplayName)(const char* playerName, const char* displayName);
     size_t (*getDisplayName)(const char* playerName, char* outBuf, size_t bufSize);
     bool (*getPlayerTime)(const char* playerName, int32_t* outTimeTicks, bool* outRelative);
@@ -157,7 +156,6 @@ typedef struct MantlePlayerApi {
     size_t (*getPlayerFacing)(const char* playerName, char* outBuf, size_t bufSize);
 
     // Activity, Combat Stats, Inventory Space, Session, LastSeen & Hand Shortcuts
-    // (API-U123, API-U264, API-U424, API-U451)
     uint64_t (*getPlayerLastActivityTick)(const char* playerName);
     bool (*getPlayerCombatStats)(const char* nameOrXuid, int32_t* outKills, int32_t* outDeaths, int32_t* outMobKills);
     bool (*hasInventorySpaceFor)(const char* playerName, const MantleItemStack* item);
@@ -166,13 +164,12 @@ typedef struct MantlePlayerApi {
     bool (*getMainHandItem)(const char* playerName, MantleSlotItem* outItem);
     bool (*getOffhandItem)(const char* playerName, MantleSlotItem* outItem);
 
-    // Offline Player Info & Playtime (API-U13)
+    // Offline Player Info & Playtime
     bool (*getOfflinePlayerInfo)(const char* nameOrXuid, int64_t* outFirstPlayedEpoch,
                                  int64_t* outLastPlayedEpoch, uint64_t* outTotalPlaytimeTicks);
     uint64_t (*getPlaytimeTicks)(const char* nameOrXuid);
 
     // Player Network, Movement, Visibility, Abilities & Spoof Helpers
-    // (API-U18, U21, U22, U24, U25, U168, U181, U182, U236, U237, U239, U262, U281, U379)
     size_t (*getLocale)(const char* playerName, char* outBuf, size_t bufSize);
     bool (*setViewDistance)(const char* playerName, int32_t chunkRadius);
     bool (*setWalkSpeed)(const char* playerName, float speed);
@@ -195,8 +192,7 @@ typedef struct MantlePlayerApi {
     int32_t (*getCommandPermissionLevel)(const char* playerName);
     bool (*setCommandPermissionLevel)(const char* playerName, int32_t level);
 
-    // Remaining 13 MantlePlayerApi Native Controls (100% MantlePlayerApi P1 Done!)
-    // (API-U166, U189, U191, U192, U193, U214, U238, U304, U321, U323, U361, U425, U439)
+    // Additional Native Player Controls
     size_t (*getSkinData)(const char* playerName, char* outBuf, size_t bufSize);
     bool (*setSkinData)(const char* playerName, const char* skinJson);
     bool (*resetSkin)(const char* playerName);
@@ -230,7 +226,7 @@ typedef struct MantlePlayerApi {
     bool (*setRespawnPosition)(const char* playerName, const char* dimension,
                                double x, double y, double z, bool forced, bool isRespawnAnchor);
 
-    // P1 Final Batch (Hybrid U26 + Bridge U05, U08, U10, U112, U135, U194)
+    // Hybrid & Bridge Player APIs
     float (*getAbsorption)(const char* playerName);
     bool (*setAbsorption)(const char* playerName, float absorption);
     int32_t (*getRemainingAir)(const char* playerName);
@@ -302,6 +298,121 @@ typedef struct MantlePlayerApi {
                                        char* outBuf, size_t bufSize);
     size_t (*getSlotItemNbtBase64)(const char* playerName, MantleInventorySlotType container, int32_t slot,
                                    char* outBuf, size_t bufSize);
+    // Symmetric player permission, immunity, air & camera target getters
+    bool (*getInputPermissions)(const char* playerName, uint32_t* outEnabledMask);
+    bool (*isPlayerFireImmune)(const char* playerName);
+    bool (*isPlayerFreezeImmune)(const char* playerName);
+    float (*getPlayerRegenMultiplier)(const char* playerName);
+    int32_t (*getPlayerMaxAir)(const char* playerName);
+    int64_t (*getCameraTargetEntity)(const char* playerName);
+
+    // Async chunk-preloaded teleport, visibility symmetry & offline/ban inspection
+    bool (*teleportAsync)(const char* playerName, const char* dimension,
+                          double x, double y, double z, float yaw, float pitch,
+                          MantleTeleportAsyncCallback cb, void* userData,
+                          MantleDestroyUserDataFn destroyUserData);
+    bool (*canSeePlayer)(const char* viewerPlayer, const char* targetPlayer);
+    bool (*canSeeEntity)(const char* viewerPlayer, int64_t entityUniqueId);
+    bool (*isPlayerListed)(const char* targetPlayer, const char* viewerPlayer);
+    bool (*getOfflinePlayerLocation)(const char* nameOrXuid, char* outDim, size_t dimSize,
+                                     double* outX, double* outY, double* outZ);
+    bool (*getBanInfo)(const char* nameOrXuidOrIp, MantleBanInfo* outInfo);
+    size_t (*getKnownPlayers)(MantleStringVisitorCallback cb, void* userData);
+
+    // Per-viewer nametags, pre-login inventory mask & EnderChest slot APIs
+    bool (*setNameTagFor)(const char* targetPlayer, const char* viewerPlayer, const char* nameTag);
+    bool (*clearNameTagFor)(const char* targetPlayer, const char* viewerPlayer);
+    size_t (*getNameTagFor)(const char* targetPlayer, const char* viewerPlayer, char* outBuf, size_t bufSize);
+    bool (*setInventoryHidden)(const char* playerName, bool hidden);
+    bool (*isInventoryHidden)(const char* playerName);
+    bool (*getEnderChestSlot)(const char* playerName, int32_t slot, MantleSlotItem* outItem);
+    bool (*setEnderChestSlot)(const char* playerName, int32_t slot, const MantleItemStack* item);
+    size_t (*getEnderChestContents)(const char* playerName, MantleSlotItem* out27, size_t maxCount);
+    bool (*setEnderChestContents)(const char* playerName, const MantleItemStack* items, size_t count);
+    bool (*clearEnderChest)(const char* playerName);
+
+    // Safe offline inventory & EnderChest snapshot/pending-sync queue
+    size_t (*getOfflinePlayerInventory)(const char* nameOrXuid, MantleSlotItem* out36, size_t maxCount);
+    bool (*setOfflinePlayerInventory)(const char* nameOrXuid, const MantleItemStack* items, size_t count);
+    size_t (*getOfflinePlayerEnderChest)(const char* nameOrXuid, MantleSlotItem* out27, size_t maxCount);
+    bool (*setOfflinePlayerEnderChest)(const char* nameOrXuid, const MantleItemStack* items, size_t count);
+    bool (*hasPendingOfflineInventory)(const char* nameOrXuid);
+
+    // UUID identity lookup, IP bans, offline state, item metadata/books/shulkers & filtered broadcast
+    size_t (*getUuidByName)(const char* playerName, char* outBuf, size_t bufSize);
+    size_t (*getNameByUuid)(const char* uuid, char* outBuf, size_t bufSize);
+    size_t (*getXuidByUuid)(const char* uuid, char* outBuf, size_t bufSize);
+    size_t (*getIpBanList)(MantleStringVisitorCallback cb, void* userData);
+    bool (*unbanIp)(const char* ipAddress);
+    bool (*getOfflinePlayerState)(const char* nameOrXuid, MantleOfflinePlayerState* outState);
+    size_t (*getSlotItemLore)(const char* playerName, MantleInventorySlotType container,
+                              int32_t slot, char* outBuf, size_t bufSize);
+    bool (*setSlotItemLore)(const char* playerName, MantleInventorySlotType container,
+                            int32_t slot, const char* const* loreLines, size_t lineCount);
+    size_t (*getSlotItemEnchants)(const char* playerName, MantleInventorySlotType container,
+                                  int32_t slot, char* outBuf, size_t bufSize);
+    bool (*setSlotItemEnchants)(const char* playerName, MantleInventorySlotType container,
+                                int32_t slot, const MantleItemEnchantment* enchants, size_t enchantCount);
+    bool (*setSlotItemDurability)(const char* playerName, MantleInventorySlotType container,
+                                  int32_t slot, int32_t damage);
+    int32_t (*getItemMaxDurability)(const char* itemId);
+    size_t (*getBookContents)(const char* playerName, int32_t slot,
+                              char* outTitle, size_t titleSize,
+                              char* outAuthor, size_t authorSize,
+                              char* outPagesJson, size_t pagesSize);
+    bool (*setBookContents)(const char* playerName, int32_t slot,
+                            const char* title, const char* author, const char* pagesJson);
+    size_t (*getShulkerBoxItems)(const char* playerName, int32_t slot,
+                                 MantleSlotItem* out27, size_t maxCount);
+    bool (*setShulkerBoxItems)(const char* playerName, int32_t slot,
+                               const MantleItemStack* items, size_t count);
+    bool (*broadcastMessageExcept)(const char* message,
+                                   const char* const* excludedPlayers, size_t excludedCount);
+
+    // Visibility list symmetry, filtered toast & offline armor/offhand
+    size_t (*getHiddenPlayersFor)(const char* viewerPlayer, MantleStringVisitorCallback cb, void* userData);
+    size_t (*getViewersHidingPlayer)(const char* targetPlayer, MantleStringVisitorCallback cb, void* userData);
+    bool (*broadcastToastExcept)(const char* title, const char* body,
+                                 const char* const* excludedPlayers, size_t excludedCount);
+    size_t (*getOfflinePlayerArmor)(const char* nameOrXuid, MantleSlotItem* out4, size_t maxCount);
+    bool (*setOfflinePlayerArmor)(const char* nameOrXuid, const MantleItemStack* items, size_t count);
+    bool (*getOfflinePlayerOffhand)(const char* nameOrXuid, MantleSlotItem* outItem);
+    bool (*setOfflinePlayerOffhand)(const char* nameOrXuid, const MantleItemStack* item);
+
+    // Effect enumeration, online queries, state symmetry, tags, motion, combat, spatial & bulk ops
+    size_t (*getEffects)(const char* playerName, MantleEffectInfo* outArray, size_t maxCount);
+    bool (*isOnline)(const char* nameOrXuid);
+    size_t (*getOnlinePlayerCount)(void);
+    int32_t (*getViewDistance)(const char* playerName);
+    float (*getScale)(const char* playerName);
+    bool (*isImmobile)(const char* playerName);
+    bool (*isInvisible)(const char* playerName);
+    bool (*getCompassTarget)(const char* playerName, int32_t* outX, int32_t* outY, int32_t* outZ);
+    bool (*isSleepingIgnored)(const char* playerName);
+    bool (*isPlayerVisualFire)(const char* playerName);
+    bool (*addTag)(const char* playerName, const char* tag);
+    bool (*removeTag)(const char* playerName, const char* tag);
+    bool (*hasTag)(const char* playerName, const char* tag);
+    size_t (*getTags)(const char* playerName, MantleStringVisitorCallback cb, void* userData);
+    bool (*setVelocity)(const char* playerName, float vx, float vy, float vz);
+    bool (*setRotation)(const char* playerName, float yaw, float pitch);
+    bool (*damage)(const char* playerName, float amount, const char* cause, const char* attackerName);
+    bool (*kill)(const char* playerName);
+    bool (*setOnFire)(const char* playerName, int32_t seconds, bool useEffects);
+    bool (*extinguishFire)(const char* playerName);
+    size_t (*getPlayersInRadius)(const char* dimension, double x, double y, double z,
+                                 double radius, MantlePlayerState* outArray, size_t maxCount);
+    bool (*getNearestPlayer)(const char* dimension, double x, double y, double z,
+                             double maxRadius, MantlePlayerState* outState);
+    bool (*broadcastActionBarExcept)(const char* message,
+                                     const char* const* excludedPlayers, size_t excludedCount);
+    bool (*broadcastTitleExcept)(const char* title, const char* subtitle,
+                                 int fadeInTicks, int stayTicks, int fadeOutTicks,
+                                 const char* const* excludedPlayers, size_t excludedCount);
+    bool (*broadcastSoundExcept)(const char* soundId, float volume, float pitch,
+                                 const char* const* excludedPlayers, size_t excludedCount);
+    size_t (*kickAll)(const char* reason);
+    size_t (*transferAll)(const char* host, uint16_t port);
 } MantlePlayerApi;
 
 #ifdef __cplusplus

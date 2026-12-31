@@ -195,6 +195,27 @@ public:
         return api_->hasWildcardPermission(nameOrXuid.c_str(), node.c_str());
     }
 
+    bool hasPermissionInContext(const std::string& nameOrXuid, const std::string& permission,
+                                const std::string& dimension = "", int32_t gamemode = -1,
+                                const std::string& contextJson = "") const {
+        if (!detail::hasFn(api_, offsetof(MantlePermissionApi, hasPermissionInContext), &MantlePermissionApi::hasPermissionInContext)) {
+            return hasPermission(nameOrXuid, permission);
+        }
+        MantlePermissionContext ctx{};
+        ctx.structSize = sizeof(MantlePermissionContext);
+        ctx.dimension = dimension.empty() ? nullptr : dimension.c_str();
+        ctx.gamemode = gamemode;
+        ctx.contextJson = contextJson.empty() ? nullptr : contextJson.c_str();
+        return api_->hasPermissionInContext(nameOrXuid.c_str(), permission.c_str(), &ctx);
+    }
+
+    bool registerContextualProvider(const MantleContextualPermissionProvider& provider) const {
+        if (!detail::hasFn(api_, offsetof(MantlePermissionApi, registerContextualProvider), &MantlePermissionApi::registerContextualProvider)) return false;
+        MantleContextualPermissionProvider copy = provider;
+        if (copy.structSize == 0) copy.structSize = sizeof(MantleContextualPermissionProvider);
+        return api_->registerContextualProvider(&copy);
+    }
+
     const MantlePermissionApi* raw() const { return api_; }
 
 private:

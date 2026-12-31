@@ -13,12 +13,12 @@ typedef struct MantleTextApi {
     size_t (*formatMiniText)(const char* miniText, char* outBuf, size_t bufSize);
     size_t (*stripFormatting)(const char* text, char* outBuf, size_t bufSize);
 
-    // RawText JSON & Escape Helpers (API-U94)
+    // RawText JSON & Escape Helpers
     size_t (*toRawTextJson)(const char* miniText, char* outBuf, size_t bufSize);
     size_t (*escapeMiniText)(const char* plainText, char* outBuf, size_t bufSize);
     bool (*sendRawTextJson)(const char* playerName, const char* rawJson);
 
-    // Ampersand Codes & Batch Placeholders (API-U395, API-U449)
+    // Ampersand Codes & Batch Placeholders
     size_t (*ampersandToSection)(const char* text, char* outBuf, size_t bufSize);
     size_t (*replacePlaceholders)(const char* text, const char* const* keys,
                                   const char* const* vals, size_t count,

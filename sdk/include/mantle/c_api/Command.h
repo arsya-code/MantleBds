@@ -24,21 +24,21 @@ typedef struct MantleCommandApi {
     bool (*setChatCommandPermission)(const char* cmdName, const char* permission, const char* denyMessage);
     bool (*dispatchCommand)(const char* command, bool silent);
 
-    // Command Lifecycle & Output Capture (API-U79, API-U318)
+    // Command Lifecycle & Output Capture
     bool (*unregisterNative)(const char* cmdName);
     bool (*unregisterChatCommand)(const char* cmdName);
     bool (*syncCommandsToPlayer)(const char* playerName);
     size_t (*executeCommandWithOutput)(const char* command, char* outBuf, size_t bufSize);
 
-    // Execute Command As Player (API-U80)
+    // Execute Command As Player
     bool (*dispatchCommandAsPlayer)(const char* playerName, const char* command);
 
-    // Command Registry Inspection & Cooldown (API-U81, API-U258)
+    // Command Registry Inspection & Cooldown
     size_t (*getRegisteredCommands)(MantleStringVisitorCallback cb, void* userData);
     size_t (*getCommandInfo)(const char* cmdName, char* outBuf, size_t bufSize);
     bool (*setCommandCooldown)(const char* cmdName, int32_t cooldownSec, const char* bypassPerm);
 
-    // Command Aliases, Description, Plugin Cleanup & Dynamic Tab Complete (API-U210, API-U432)
+    // Command Aliases, Description, Plugin Cleanup & Dynamic Tab Complete
     bool (*setCommandAliases)(const char* cmdName, const char* const* aliases, size_t count);
     bool (*setCommandDescription)(const char* cmdName, const char* description);
     size_t (*unregisterPluginCommands)(const char* pluginName);
@@ -48,6 +48,15 @@ typedef struct MantleCommandApi {
     bool (*setCommandPermissionMessage)(const char* cmdName, const char* denyMessage);
     bool (*setChatCommandPrefix)(char prefixChar);
     char (*getChatCommandPrefix)(void);
+    // Symmetric lifecycle & cooldown inspection
+    bool (*unregisterConsole)(const char* cmdName);
+    bool (*unregisterDynamicTabComplete)(const char* cmdName);
+    bool (*getCommandCooldown)(const char* cmdName, int32_t* outCooldownSec,
+                               char* outBypassPerm, size_t permBufSize);
+
+    // Vanilla command permission override & unregister
+    bool (*setVanillaCommandPermission)(const char* cmdName, const char* permission, const char* denyMessage);
+    bool (*unregisterVanillaCommand)(const char* cmdName);
 } MantleCommandApi;
 
 #ifdef __cplusplus

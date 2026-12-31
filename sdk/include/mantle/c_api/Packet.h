@@ -17,11 +17,11 @@ typedef struct MantlePacketApi {
                              MantleEventPriority priority, bool ignoreCancelled, void* userData);
     bool (*unregister)(uint64_t listenerId);
 
-    // Packet Listener Inspection (API-U418)
+    // Packet Listener Inspection
     size_t (*getRegisteredPacketListenerCount)(int32_t packetId);
     size_t (*clearPluginPacketListeners)(const char* pluginName);
 
-    // Raw Packet Send/Broadcast (API-U104 — 100% Packet P1 Done!)
+    // Raw Packet Send/Broadcast
     bool (*sendRawPacket)(const char* playerName, int32_t packetId, const uint8_t* payload, size_t size);
     bool (*broadcastRawPacket)(int32_t packetId, const uint8_t* payload, size_t size);
 

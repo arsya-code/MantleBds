@@ -276,7 +276,9 @@ const MantleLoggerApi* raw() const;
 - `onPlayerSkinChange(cb, priority, ignoreCancelled, userData)`: event terstruktur perubahan skin (`MantlePlayerSkinChangeEvent`).
 - `onPlayerAbilitiesChange(cb, priority, ignoreCancelled, userData)`: event terstruktur perubahan abilities (`MantlePlayerAbilitiesChangeEvent`).
 - `onBlockActorData(cb, priority, ignoreCancelled, userData)`: event terstruktur update data block actor (`MantleBlockActorDataEvent`).
+- `isEventSyncCancellable(eventName)`: mengembalikan `true` hanya bila hook native synchronous cancel (Paper-style `ev->cancelled = true` sebelum aksi dieksekusi BDS) benar-benar aktif di runtime untuk event tersebut (`"block_break"`, `"block_place"`, `"player_interact_with_block"`, `"entity_interact"`, `"player_item_use"`, `"player_attack_entity"`, `"player_chat"`, `"entity_damage"`, `"player_command_preprocess"`).
 - `acquireService(serviceName, minVersion, minStructSize, outLeaseId, outInfo)`: memperoleh pointer service dengan lease refcount aman hot-reload (`ctx->services`).
 - `releaseService(leaseId)`: melepas lease service (`ctx->services`).
 - `unregisterPluginServices(pluginName)`: melepas seluruh service milik plugin (`ctx->services`).
+- `getServiceLeaseCount(serviceName)`: mengembalikan jumlah lease aktif saat ini untuk service tertentu (atau total semua lease jika `serviceName` null/kosong, `ctx->services`).
 - `enablePlugin(pluginName)`: mengaktifkan kembali plugin (`ctx->plugins`, pasangan `disablePlugin`).

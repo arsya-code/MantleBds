@@ -22,7 +22,7 @@ typedef struct MantlePermissionApi {
     bool (*registerProvider)(const MantlePermissionProvider* provider);
     bool (*unregisterProvider)(const char* providerName);
 
-    // Batch Checks, Effective/Registered Inspection & Attachment Lifecycle (API-U82, U124, U373)
+    // Batch Checks, Effective/Registered Inspection & Attachment Lifecycle
     bool (*hasAnyPermission)(const char* nameOrXuid, const char* const* perms, size_t count);
     bool (*hasAllPermissions)(const char* nameOrXuid, const char* const* perms, size_t count);
     size_t (*getEffectivePermissions)(const char* nameOrXuid, MantleStringVisitorCallback cb, void* userData);
@@ -36,6 +36,9 @@ typedef struct MantlePermissionApi {
     size_t (*registerPermissionsBatch)(const MantlePermissionDef* defs, size_t count);
     size_t (*getPlayerGroupsOrProviders)(const char* nameOrXuid, MantleStringVisitorCallback cb, void* userData);
     bool (*hasWildcardPermission)(const char* nameOrXuid, const char* node);
+    bool (*hasPermissionInContext)(const char* nameOrXuid, const char* permission,
+                                   const MantlePermissionContext* ctx);
+    bool (*registerContextualProvider)(const MantleContextualPermissionProvider* provider);
 } MantlePermissionApi;
 
 #ifdef __cplusplus

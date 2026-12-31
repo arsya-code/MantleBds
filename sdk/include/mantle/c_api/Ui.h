@@ -40,23 +40,23 @@ typedef struct MantleUiApi {
     bool (*updateVirtualChestSlot)(uint64_t chestId, int32_t slot, const MantleItemStack* item);
     bool (*closeVirtualChest)(uint64_t chestId);
 
-    // Structured ModalForm Builder (API-U128)
+    // Structured ModalForm Builder
     uint64_t (*showModalFormFields)(const char* playerName, const char* title,
                                     const MantleModalFormField* fields, size_t fieldCount,
                                     MantleFormResponseCallback cb, void* userData,
                                     MantleDestroyUserDataFn destroyUserData);
 
-    // Bridge @minecraft/server P0 UI/Camera/HUD APIs (API-U88, API-U89)
+    // Bridge @minecraft/server UI/Camera/HUD APIs
     bool (*clearCamera)(const char* playerName);
     bool (*clearTitle)(const char* playerName);
     bool (*setHudVisibility)(const char* playerName, uint32_t hudElementMask, bool visible);
 
-    // Global BossBar & DarkenSky (API-U90)
+    // Global BossBar & DarkenSky
     bool (*setBossBarGlobal)(const char* barId, const char* title, float percent, MantleBossBarColor color);
     bool (*removeBossBarGlobal)(const char* barId);
     bool (*setBossBarDarkenSky)(const char* barId, bool darkenSky);
 
-    // Virtual Containers, Villager Merchant & Editors (API-U92, U153, U167 — 100% UI P1 Done!)
+    // Virtual Containers, Villager Merchant & Editors
     uint64_t (*openVirtualContainer)(const char* playerName, const char* containerType,
                                      const char* title, int32_t size,
                                      const MantleItemStack* initialItems, size_t itemCount,
@@ -70,7 +70,7 @@ typedef struct MantleUiApi {
     bool (*openVirtualAnvil)(const char* playerName);
     bool (*openSignEditor)(const char* playerName, int32_t x, int32_t y, int32_t z, bool backSide);
 
-    // P1 Final Batch (Hybrid U91 + Bridge U133, U299)
+    // Hybrid & Bridge UI APIs
     bool (*openNpcDialogue)(const char* playerName, int64_t entityId, const char* scene,
                             const char* title, const char* body, const char* buttonsJson);
     bool (*setCameraEase)(const char* playerName, const char* easeType, float durationSec,
@@ -90,6 +90,31 @@ typedef struct MantleUiApi {
     bool (*updateBossBarTitle)(const char* barId, const char* title);
     // Hot-Reload Per-Plugin Cleanup
     size_t (*clearPluginUi)(const char* pluginName);
+
+    // Virtual chest batch/title/slot helpers, silent container & live cross-player views
+    bool (*updateVirtualChestSlots)(uint64_t chestId, const int32_t* slots,
+                                    const MantleItemStack* items, size_t count);
+    bool (*updateVirtualChestTitle)(uint64_t chestId, const char* newTitle);
+    bool (*getVirtualChestSlot)(uint64_t chestId, int32_t slot, MantleSlotItem* outItem);
+    uint64_t (*openContainerSilently)(const char* playerName, const char* dimension,
+                                      int32_t x, int32_t y, int32_t z, bool readOnly);
+    uint64_t (*openPlayerInventory)(const char* viewerPlayer, const char* targetPlayer, bool readOnly);
+    uint64_t (*openPlayerEnderChest)(const char* viewerPlayer, const char* targetPlayer, bool readOnly);
+
+    // Virtual chest & BossBar inspection/overlay symmetry
+    uint64_t (*getOpenVirtualChestId)(const char* playerName);
+    bool (*isVirtualChestOpen)(const char* playerName);
+    bool (*hasBossBar)(const char* playerName, const char* barId);
+    size_t (*getPlayerBossBars)(const char* playerName, MantleStringVisitorCallback cb, void* userData);
+    bool (*setBossBarOverlay)(const char* playerName, const char* barId, int32_t overlay);
+
+    // Virtual Anvil text-input GUI
+    uint64_t (*openAnvilInput)(const char* playerName, const char* title, const char* defaultText,
+                               MantleAnvilInputCallback onSubmit, void* userData,
+                               MantleDestroyUserDataFn destroyUserData);
+
+    // Live cross-player armor & offhand inspection GUI
+    uint64_t (*openPlayerArmorView)(const char* viewerPlayer, const char* targetPlayer, bool readOnly);
 } MantleUiApi;
 
 #ifdef __cplusplus

@@ -1,5 +1,220 @@
 # Changelog MantleBDS
 
+## [1.4.1] - 2026-12-31
+### Optimasi Performa & Manajemen Server
+- **Adaptive Dynamic View-Distance (Live Tanpa Restart):**
+  - Menambahkan `core/optimizer/DynamicViewDistance.{h,cpp}` dengan hook native `ServerNetworkHandler::handleRequestChunkRadius` (terverifikasi 100% unik pada BDS `1.26.70–1.26.71`).
+  - Otomatis menurunkan radius render chunk saat MSPT berada di zona **YELLOW** (`default=7`, `smp=6`, `anarchy=5`) / **RED** (`5`) setelah jeda stabilisasi 10 detik, lalu memulihkannya bertahap saat kembali ke **GREEN** (jeda 20 detik, ramah client HP tanpa spam reset).
+  - Menambahkan command konsol live `mantle viewdistance <status|auto|on|off|5..32>` (alias `mantle vd`) serta toggle lengkap `dynamic_view_distance_*` di `mantle/config/optimizer.json`.
+- **Preset Baru & Auto-Setup 1 Perintah:**
+  - Merapikan preset ke `<default|smp|anarchy|vanilla>` dan menambahkan `mantle setup [default|smp|anarchy]` (otomatis backup & patch `server.properties` ke `snappy` + `view-distance`/`tick-distance` optimal + `web_viewer.bind_address = 0.0.0.0`) serta `mantle profiler port <port>`.
+- **Hot-Path & Lock-Free Optimizations:**
+  - Menambahkan *0-plugin fast-path* pada seluruh 26 hook gameplay, 18 hook packet (`RuntimeHooksPacketsRead.cpp`, termasuk `PlayerAuthInputPacket`), dan `Mob::_hurt`/`Player::_hurt`.
+  - Mengubah statistik `PacketBridge::dispatchPacket` ke **lock-free atomic array** (512 slot) + zero-lock fast-path saat tidak ada packet listener aktif.
+  - Optimasi `TpsMonitor` lock-free `O(1)`, `EarDistanceOptimizer` thread-local pool cache, `EntityOptimizer` ring array bebas alokasi, serta tuning `mimalloc` & `MemoryTrimmer` agar tidak memicu *stall* saat MSPT tinggi.
+- **Perbaikan Jalur Asli `Spawner::tickMobSpawning` & Smart Mob-Spawn Throttle:**
+  - Memperbaiki signature `Spawner::tickMobSpawning` ke jalur asli per-chunk per-tick `LevelChunk::tick -> level->getSpawner()->tick(...)` + auto-invalidasi `sig_cache.dat` lama, dilengkapi `mob_spawn_green_divisor` + Emergency Pause saat MSPT >= 55 ms dan Fast Far-Mob Despawn di `chunk_guard.js`.
+- **Perbaikan Stabilitas:**
+  - Memperbaiki parameter ke-7 (`firePosPtr`) pada hook `FireBlock::checkBurn` di BDS `1.26.71` (0 crash pada uji 50 bot).
+- **Plugin API & WorldGen (Termasuk Wave 2–3):**
+  - Total **1.512 fungsi API** lintas **27 domain** (`100.0%` C++17 SDK parity), **88 native hook aktif** (`Installed=88, Skipped=0, Failed=0`), **42 native sync-cancel events**, native wire packets (`BossEvent`, `UpdateAbilities`, `ChunkRadiusUpdated`, NPC/hologram multi-viewer), serta WorldGen `onQueryBiome`, `CustomBiomeSource`, dan Native Vanilla Beardifier pass.
+- **Hasil Benchmark Live 50 Bot RTP (World Fresh, BDS 1.26.71):**
+  - **MantleBDS v1.4.1** vs **Vanilla BDS 1.26.71**: **31.919 vs 24.958 chunks (+27,9%)**, **CPU Peak 436,0% vs 540,7% (-19,4%)**, **CPU Avg 302,6% vs 357,2% (-15,3%)**, **MSPT Avg 27,22 ms**, **TPS 20,00 solid (min 20,00)**, 50/50 bot bertahan tanpa crash.
+
+## [Unreleased] - WorldGen Native Vanilla Beardifier & PostProcess Ordering Fix
+### Diperbaiki & Ditambahkan
+- **Native Vanilla Beardifier Pass di `loadChunk` (`core/worldgen/NativeBeardifier.h`, `NativeBeardifier.cpp`, `BdsAbiOffsets.h/.cpp`):**
+  - Menambahkan resolver runtime fail-safe (tanpa AOB baru di `default_signatures.json`) terhadap `OverworldGeneratorMultinoise::prepareHeights` untuk `WorldGenerator::waitForStructureBlueprints`, **Jigsaw Beardifier** (`gatherJigsawBeard` + `jigsawBeardCompute`), dan **Legacy BeardAndShaver** (`Dimension::mBeardAndShaverStorage`).
+  - Pada mode `MANTLE_WORLDGEN_REPLACE_VANILLA`, perencanaan struktur (`prepareStructureBlueprints` + `prepareStructureFeatureBlueprints`), sinkronisasi `waitForStructureBlueprints`, dan **Vanilla Beardifier pass** kini dijalankan sebelum `LevelChunk::setBlockVolume` & `changeState(Generating -> Generated)`:
+    - Memahat rongga gua **Ancient City**, **Trial Chambers**, dan **Trail Ruins** secara native agar tidak terkubur di terrain custom.
+    - Meratakan bukit dan membangun fondasi (*skirt* berumput) secara native di bawah **Village**, **Woodland Mansion**, **Pillager Outpost**, dan **Temple**.
+    - Menghilangkan *race condition* blueprint async yang sebelumnya bisa membuat lokasi `/locate structure village` kosong tanpa bangunan.
+    - *Fast-path skip* (0% overhead) pada chunk yang tidak beririsan dengan struktur (~95%+ chunk).
+- **Urutan `postProcess` Vanilla Sebelum Dekorasi Plugin (`core/worldgen/WorldGenManager.h/.cpp`, `NativeWorldGenBridgeHooks.cpp`):**
+  - `WorldGenerator::postProcessStructures` + `WorldGenerator::postProcessJigsaw` (+ `recomputeHeightMap`) kini dijalankan **sebelum** callback `onPlaceStructures` & `onPostProcess` milik plugin (pohon/flora), sehingga rumah Village tidak lagi membaca puncak kanopi pohon di heightmap dan tidak melayang.
+- **Verifikasi:**
+  - `NativeBeardifier` resolver terverifikasi 11/11 simbol tepat pada ELF64 `bedrock_server` `1.26.71`.
+  - `./build.sh` (WSL): sukses (`0` error), `audit_api_domains.py --strict-ci`: PASS (`27/27` domain, `0` stub/silentTrue/orphan), `smoke_test_bds.sh --worldgen`: PASS (`Booted: 1`, `Failure Count: 0`).
+
+## [Unreleased] - WorldGen CustomBiomeSource Proxy & `onQueryBiome` (Vanilla Structure ↔ Custom Biome Alignment)
+### Ditambahkan
+- **WorldGen Stateless Biome Query (`MantleBiomeQueryEvent` & `MantleWorldGenDescriptor::onQueryBiome`):**
+  - Menambahkan struct append-only `MantleBiomeQueryEvent` dan callback `onQueryBiome` pada `MantleWorldGenDescriptor` ([WorldGen.h](sdk/include/mantle/c_api/WorldGen.h)), serta dispatch `WorldGenManager::dispatchBiomeQuery` & `hasBiomeQueryCallback`.
+- **Native `CustomBiomeSource` Proxy & `WorldGenerator` Vtable Hooks (`core/worldgen/NativeWorldGenBridgeDetail.h` & `NativeWorldGenBridgeHooks.cpp`):**
+  - Mengimplementasikan proxy 14-slot vtable `BiomeSource` BDS (`getBiome`, `containsOnly`, `getBiomeArea`, `hasById`, `hasByHashId`, + delegasi aman ke vanilla `BiomeSource`) yang thread-safe dan persisten per-dimensi.
+  - Memasang runtime vtable hook pada `WorldGenerator::getBiomeSource()` (`slot[50]`), `WorldGenerator::getPreliminarySurfaceLevel()` (`slot[53]`), dan secondary vtable `IPreliminarySurfaceProvider` (`+0x70`, `slot[2]`) menggunakan offset di `BdsAbiOffsets.h` (tanpa AOB tambahan, otomatis fallback ke vanilla jika `onQueryBiome` tidak terdaftar).
+  - Seluruh jalur — perencanaan struktur (`prepareStructureBlueprints` / `prepareStructureFeatureBlueprints`), loot `exploration_map` (Buried Treasure / Monument / Mansion), dan `/locate` — kini 100% sinkron dengan bioma & elevasi custom plugin.
+- **Integrasi & Verifikasi Live Mojang BDS `1.26.71`:**
+  - `WorldGenStarter` (`examples/worldgen_starter/WorldGenStarter.cpp`) diperbarui untuk memasang `onQueryBiome`.
+  - Unit & integration test (`./build.sh --test`): PASS (`1512/1512` SDK parity & API-Docs coverage, `0` stub/silentTrue/orphan).
+  - Live Mojang BDS `1.26.71` (uji A/B vanilla vs custom + verifikasi fisik chest): `getBiomeSource=OK, prelimSurface=OK`, `buried_treasure` & `monument` berpindah mengikuti bioma custom WWOO, `fill ... gold_block replace chest` di koordinat hasil `/locate structure buried_treasure` mengonfirmasi **`1 blocks filled`** (chest fisik benar-benar ada di tanda X), `0` crash (`Quit correctly`, exit `0`).
+
+## [Unreleased] - Player Domain API Expansion (+28 Append-Only APIs/Events, Native Wire Abilities/ViewDistance & Internal Cache Hygiene)
+### Ditambahkan
+- **28 simbol append-only baru di 2 domain (`1484` → `1512` fungsi total, 27 domain, `100.0%` C++17, Multi-SDK & API-Docs parity):**
+  - **`MantlePlayerApi` (+27):** `getEffects`, `isOnline`, `getOnlinePlayerCount`, `getViewDistance`, `getScale`, `isImmobile`, `isInvisible`, `getCompassTarget`, `isSleepingIgnored`, `isPlayerVisualFire`, `addTag`, `removeTag`, `hasTag`, `getTags`, `setVelocity`, `setRotation`, `damage`, `kill`, `setOnFire`, `extinguishFire`, `getPlayersInRadius`, `getNearestPlayer`, `broadcastActionBarExcept`, `broadcastTitleExcept`, `broadcastSoundExcept`, `kickAll`, `transferAll`.
+  - **`MantleEventApi` (+1):** `onPlayerInputPermissionChange` (terhubung ke `world.afterEvents.playerInputPermissionCategoryChange` via `MANTLE_INSPECTOR_EVT_INPUT_PERM_CHANGE = 1 << 29`).
+- **Native Wire Packet Delivery (`BedrockWirePackets`):**
+  - `setViewDistance` kini mengirim `ChunkRadiusUpdatedPacket` (ID `70`) secara native ke klien online.
+  - `setWalkSpeed` & `setFlySpeed` kini mengirim `UpdateAbilitiesPacket` (ID `187`, `AbilityData` + `AbilityLayer` Protocol `944`) secara native ke klien online.
+  - `setVelocity` mengirim `SetActorMotionPacket` (ID `40`) dengan fallback JS Bridge `applyImpulse`.
+- **Kebersihan Kode & Komentar Internal (`core/api/`):**
+  - Seluruh cache/helper internal berlabel fase/batch (`batch2Cache`, `batch3Cache`, `p1NativePlayerCache`, `p1Batch3..5Cache`, `p1FinalCache`, dll.) diganti ke nama berbasis domain (`bridgeVitalsCache`, `entityExtrasCache`, `playerSessionCache`, `playerControlCache`, dll.) dan 7 komentar proses tersisa dibersihkan (`audit_comment_hygiene.py`: `0` flagged lines).
+- **Verifikasi Live Mojang BDS `1.26.71` + Tier C Go Bot:**
+  - `check_sdk_parity.py --check-docs`: `1512/1512 (100.0%)` C++17 SDK parity & `1512/1512 (100.0%)` API-Docs coverage.
+  - `audit_api_contracts.py --strict-ci` & `audit_api_domains.py --strict-ci`: `0` stub, `0` silentTrue, `0` orphan event, `0` missing JS ops (`40/40`), `112/112` wired EventBus dispatches.
+  - Strict Header Check (`gcc -std=c11 -Wall -Wextra -Werror` & `g++ -std=c++17 -Wall -Wextra -Werror`): `0` warning.
+  - Headless Conformance (`dist/ApiConformance.mpl`): `PASS=126 FAIL=0 SKIP=0 TIMEOUT=0`.
+  - Tier C Go Bot Conformance: `PASS=29 FAIL=0 SKIP=1 TIMEOUT=0`, **0 protocol disconnect** pada `ChunkRadiusUpdated`/`UpdateAbilities`/`SetActorMotion`, `Failure Count: 0 | Result: PASS`.
+
+## [Unreleased] - Plugin Ecosystem API Gap Wave 3 (Selected Primitives: +21 Append-Only APIs, Multi-Viewer NPC/Hologram Wire Packets & Native Sync-Cancel 26 -> 42)
+### Ditambahkan
+- **21 fungsi append-only baru di 5 domain + 1 struct baru `MantleFakeEntityInfo` (`1463` → `1484` fungsi total, 27 domain, `100.0%` C++17, Multi-SDK & API-Docs parity):**
+  - **`MantlePlayerApi` (+7):** `getHiddenPlayersFor`, `getViewersHidingPlayer`, `broadcastToastExcept`, `getOfflinePlayerArmor`, `setOfflinePlayerArmor`, `getOfflinePlayerOffhand`, `setOfflinePlayerOffhand`.
+  - **`MantleWorldApi` (+10):** `setContainerItems` (atomic batch write + `world_op:set_container_batch`), `spawnParticleExcept`, `getFakeEntityInfo` (`MantleFakeEntityInfo`), `setFakeEntityNameTag`, `setFakePlayerCape`, `setFakeEntityVelocity` (`SetActorMotionPacket` ID 40), `playFakeEntityHurt` (`ActorEventPacket` ID 27), `showFakeEntityTo`, `hideFakeEntityFrom`, `updateFakeItemEntity` (anti-flicker `AddItemActor` / metadata update).
+  - **`MantleEntityApi` (+2):** `setFloatingTextScale`, `setFloatingTextClickable` (`SetActorDataPacket` keys `38`, `53`, `54` terhubung ke `onFakeEntityInteract`).
+  - **`MantleUiApi` (+1):** `openPlayerArmorView` (virtual mirror 27-slot untuk armor 0..3 + offhand slot 4).
+  - **`MantleServiceApi` (+1):** `getServiceLeaseCount` (delegasi ke `ServiceRegistry::activeLeaseCount`).
+- **Ekspansi Native 0-Tick Sync-Cancel Tier 1 + Tier 2 (`26` → `42` event aktif, `EXACT=61, RECOVERED_REL32=1, FAIL=0` pada BDS `1.26.71`):**
+  - **Tier 1 (+5 pada hook `GameMode::*`):** `onHangingBreak`, `onPlayerArmorStandManipulate`, `onVehicleDamage`, `onVehicleDestroy`, `onPlayerTeleport`.
+  - **Tier 2 (+11 AOB ELF64 terkalibrasi `unique=1` di `signatures/default_signatures.json`):** `DispenserBlock::dispenseFrom` (`onBlockDispense`), `Player::changeDimension` (`onPlayerPortal`), `GrassBlock::randomTick` (`onBlockSpread`), `BasePressurePlateBlock::entityInside` (`onPressurePlatePush`), `TripWireBlock::entityInside` (`onTripWireTrip`), `VibrationListenerSystem::tick` (`onBlockReceiveGameEvent`), `FarmBlock::transformOnFall` (`onFarmlandTrample`), `LeafBlock::randomTick` (`onLeavesDecay`), `CropBlock::grow` (`onBlockGrow`), `LiquidBlock::onPlace` (`onBlockForm`), dan `IceBlock::randomTick` (`onBlockFade`).
+  - Seluruh 42 event dilaporkan secara jujur oleh `isEventSyncCancellable` & `getSyncCancellableEvents` berdasarkan flag hook native aktif; hanya `onEntityGrief`/`onEntityChangeBlock` (Enderman/mob grief goals) yang tetap jujur `false`.
+- **Verifikasi Live Mojang BDS `1.26.71` + Tier C Go Bot:**
+  - `check_sdk_parity.py --check-docs`: `1484/1484 (100.0%)` C++17 SDK parity & `1484/1484 (100.0%)` API-Docs coverage.
+  - `audit_api_contracts.py --strict-ci` & `audit_api_domains.py --strict-ci`: `0` stub, `0` silentTrue, `0` orphan event, `0` missing JS ops (`44/44`), `100.0%` combined test coverage (`1484/1484`).
+  - Headless Conformance: `PASS=124 FAIL=0 SKIP=0 TIMEOUT=0`.
+  - Tier C Go Bot Conformance (`gophertunnel v1.64.1`): `PASS=28 FAIL=0 SKIP=1 TIMEOUT=0`, **0 protocol disconnect**, `Failure Count: 0 | Result: PASS`.
+
+## [Unreleased] - Plugin Ecosystem API Gap Wave 2 (Fase W2-4: +5 Advanced Server Primitives — Virtual Anvil Input, Vanilla Command Override & Async Pre-Login Deferral)
+### Ditambahkan
+- **5 fungsi append-only baru di 3 domain (`1458` → `1463` fungsi total, 27 domain, `100.0%` C++17, Multi-SDK & API-Docs parity):**
+  - **`MantleUiApi` (+1):** `openAnvilInput` (`MantleAnvilInputCallback` — membuka Virtual Anvil `ContainerOpenPacket` tipe `ANVIL = 5` dengan callback submit teks).
+  - **`MantleCommandApi` (+2):** `setVanillaCommandPermission`, `unregisterVanillaCommand` (override izin & blokir command vanilla BDS tanpa mutasi memori `CommandRegistry`).
+  - **`MantleEventApi` (+2):** `deferPreLogin`, `completePreLogin` (bounded async pre-login deferral token `100..30000 ms` dengan auto-kick bila ditolak).
+- **Verifikasi Live Mojang BDS `1.26.71` + Tier C Go Bot:**
+  - `MockBDS LULUS`, `1463/1463 (100.0%)` C++17 SDK parity & API-docs coverage, `cargo check` Rust SDK lulus, `0` stub, `0` silentTrue, `0` orphan event.
+  - Headless Conformance: `PASS=118 FAIL=0 SKIP=0 TIMEOUT=0`.
+  - Tier C Go Bot Conformance: `PASS=27 FAIL=0 SKIP=1 TIMEOUT=0`, `Failure Count: 0 | Result: PASS`.
+
+## [Unreleased] - Plugin Ecosystem API Gap Wave 2 (Fase W2-3: +7 Native 0-Tick Sync-Cancel Events -> 26 Total)
+### Ditambahkan
+- **Ekspansi Native 0-Tick Sync-Cancel (`19` → `26` event aktif)** berbasis hook ELF64 terverifikasi (`EXACT=50, RECOVERED_REL32=1, FAIL=0` pada BDS `1.26.71`) tanpa menambah risiko offset ABI baru:
+  - `onHopperTransfer` (pre-call 0-tick cancel pada `HopperSystem::tick` di `core/hooks/RuntimeHooksEcsOpt.cpp`).
+  - `onEntitySpawn` (pre-call 0-tick cancel natural mob spawning pada `Spawner::tickMobSpawning` di `core/hooks/RuntimeHooksEcsOpt.cpp`).
+  - `onProjectileLaunch` (0-tick cancel lempar/tembak proyektil pada `GameMode::useItem` di `core/hooks/RuntimeHooksGameplay.cpp`).
+  - `onPlayerBucketFill`, `onPlayerBucketEmpty`, `onPlayerItemFrameChange`, dan `onHangingPlace` (0-tick cancel pada `GameMode::useItemOn` di `core/hooks/RuntimeHooksGameplay.cpp`).
+- **Introspeksi Jujur (`BridgeEventsCore.cpp`):** `isEventSyncCancellable` & `getSyncCancellableEvents` diperbarui dan hanya melaporkan event aktif bila hook nativenya benar-benar terpasang.
+- **Verifikasi Live Mojang BDS `1.26.71` + Tier C Go Bot:** `Headless PASS=115 FAIL=0 TIMEOUT=0` (`syncCnt >= 26`), `Tier C PASS=27 FAIL=0 TIMEOUT=0`, `Failure Count: 0 | Result: PASS`.
+
+## [Unreleased] - Plugin Ecosystem API Gap Wave 2 (Fase W2-2: Native Wire-Packet Delivery Upgrade — Bedrock `1.26.71` / Protocol `944`)
+### Ditambahkan & Di-upgrade
+- **Modul Encoder Wire-Packet Native Baru (`core/packets/BedrockWirePackets.{h,cpp}`)** berbasis `NativePacketSender::sendRawPacketToPlayer` / `broadcastRawPacket` dengan tata letak bit-exact Bedrock `1.26.71` (Protocol `944`, terverifikasi terhadap `gophertunnel v1.64.1`):
+  - **W2-2.1 Native BossBar (`BossEventPacket` ID 74):** `apiSetBossBar`, `apiRemoveBossBar`, `apiSetBossBarOverlay` kini mengirim paket `BossEvent` asli (`SHOW`, `HIDE`, `TEXTURE` dengan `color` & `overlay` native, fallback ke `titleraw` hanya bila tidak ada sesi native).
+  - **W2-2.2 Fake Blocks (`UpdateBlockPacket` ID 21):** `apiSendFakeBlocksScoped`, `apiClearFakeBlockAt`, `apiClearFakeBlocksScoped` kini mengirim `UpdateBlockPacket` ke viewer.
+  - **W2-2.3 Per-Viewer NameTag (`SetActorDataPacket` ID 39):** `apiSetNameTagFor` dan `apiClearNameTagFor` kini mengirim metadata `EntityDataKeyName` (4) + `EntityDataKeyAlwaysShowNameTag` (81) per-viewer.
+  - **W2-2.4 Fake Entity / Fake Player / Fake Item / Hologram (`PacketBridge`):** mengirim `AddActorPacket` (13), `AddItemActorPacket` (15), `SetActorDataPacket` (39), `MoveActorAbsolutePacket` (18), `AnimatePacket` (44), dan `RemoveActorPacket` (14).
+  - **W2-2.5 Virtual Chest & Inventory Mask (`PacketBridge` + `BridgePlayerPart4`):** mengirim `BlockActorDataPacket` (56, NetworkLittleEndian NBT judul chest) + `ContainerOpenPacket` (46) + `InventoryContentPacket` (49) + `InventorySlotPacket` (50) + `ContainerClosePacket` (47), serta `InventoryContentPacket` kosong (`WindowIDInventory = 0`, 36 slot) untuk `setInventoryHidden(true)`.
+- **Verifikasi Live Mojang BDS `1.26.71` + Tier C Go Bot (`gophertunnel v1.64.1`):**
+  - Headless Conformance: `PASS=115 FAIL=0 SKIP=0 TIMEOUT=0`.
+  - Tier C Player Conformance (termasuk `wave2W22WirePacketDeliveryLive`): `PASS=27 FAIL=0 SKIP=1 TIMEOUT=0`, **0 protocol disconnect**.
+
+## [Unreleased] - Plugin Ecosystem API Gap Wave 2 (Fase W2-1: +41 Append-Only Core, Item/Book/Shulker, UUID, Block-State Batch & Symmetry APIs)
+### Ditambahkan
+- **41 fungsi append-only baru di 6 domain (`1417` → `1458` fungsi total, 27 domain, `100.0%` C++17 & Multi-SDK parity):**
+  - **`MantlePlayerApi` (+17):** `getUuidByName`, `getNameByUuid`, `getXuidByUuid`, `getIpBanList`, `unbanIp`, `getOfflinePlayerState` (`MantleOfflinePlayerState`), `getSlotItemLore`, `setSlotItemLore`, `getSlotItemEnchants`, `setSlotItemEnchants`, `setSlotItemDurability`, `getItemMaxDurability`, `getBookContents`, `setBookContents`, `getShulkerBoxItems`, `setShulkerBoxItems`, `broadcastMessageExcept`.
+  - **`MantleWorldApi` (+10):** `getBlockStatesInBoxSync` (`MantleBlockStateSample`), `getBiomesInChunkSync`, `exportSchematicBytes`, `setFakePlayerSkin`, `setFakeEntityFlags` (`MantleFakeEntityFlags`), `setFakeEntityPassenger`, `getFakeEntityIds`, `clearFakeEntities`, `clearPluginFakeEntities`, `playSoundAtExcept`.
+  - **`MantleEntityApi` (+3):** `getFloatingTextInfo` (`MantleFloatingTextInfo`), `listFloatingTexts`, `clearPluginFloatingTexts`.
+  - **`MantlePermissionApi` (+1):** `registerContextualProvider` (`MantleContextualPermissionProvider` — evaluasi konteks native sebelum fallback string).
+  - **`MantleScoreboardApi` (+5):** `updateSidebarTitle`, `setBelowNameFor`, `clearBelowNameFor`, `setListScoreFor`, `clearListScoreFor`.
+  - **`MantleUiApi` (+5 + Append-Only Event):** `getOpenVirtualChestId`, `isVirtualChestOpen`, `hasBossBar`, `getPlayerBossBars`, `setBossBarOverlay` (`MantleBossBarOverlay`), serta append-only `clickType` (`MantleClickType`) & `cursorItem` pada `MantleVirtualChestClickEvent`.
+- **Verifikasi Lengkap:**
+  - C11 (`gcc -std=c11 -Wall -Wextra -Werror`) & C++17 (`g++ -std=c++17 -Wall -Wextra -Werror`) 0 warning, `cargo check` Rust SDK lulus.
+  - Audit 27 domain (`1458/1458 = 100.0%`, `0` stub, `0` silent no-op, `0` orphan event, `100.0%` combined test coverage).
+  - **Live Mojang BDS (`1.26.71`) Conformance + Tier C Go Bot:** `Headless PASS=109 FAIL=0 TIMEOUT=0`, `Tier C PASS=25 FAIL=0 TIMEOUT=0`, `Failure Count: 0 | Result: PASS`.
+
+## [Unreleased] - Plugin Ecosystem API Gap Closure (Fase 3B: +8 Native 0-Tick Sync-Cancel Hooks & `teleportCause`)
+### Ditambahkan
+- **8 Native 0-Tick Sync-Cancel Detour Hooks baru pada BDS `1.26.71`** (seluruh AOB terverifikasi `unique=1` via `scripts/bds_audit_signatures.py` — `EXACT=50, RECOVERED_REL32=1, FAIL=0`, dan seluruh offset terpusat di `core/hooks/BdsAbiOffsets.h`):
+  - `Mob::setTarget` (`onEntityTarget` — 0-tick cancel mob targeting).
+  - `Player::drop` (`onPlayerItemDrop` — 0-tick cancel item drop dengan `itemStackCountOffset`).
+  - `Level::explode` (`onExplosion` & `onBlockExplode` — 0-tick cancel seluruh ledakan TNT/Creeper/End Crystal/Bed/Wither/Script API).
+  - `PistonBlockActor::tick` (`onPistonMove` — 0-tick cancel piston extend/retract dengan `blockActorPosOffset`, `pistonIsStickyOffset`, `pistonNewStateOffset`).
+  - `ItemActor::playerTouch` (`onItemPickup` — 0-tick cancel item pickup dengan `itemActorItemOffset`, `itemActorThrowTimeOffset`, `itemActorPickupDelayOffset`).
+  - `FireBlock::checkBurn` (`onBlockBurn` — 0-tick cancel blok terbakar api pada koordinat `(x, y, z)` persis).
+  - `FireBlock::tick` (`onFireSpread` — 0-tick cancel penyebaran api dengan `queuedTickEventPosOffset`).
+  - `LiquidBlockDynamic::_spread` (`onLiquidFlow` — 0-tick cancel aliran air/lava).
+- **Propagasi `MantleTeleportCause` Lengkap:** `onPlayerTeleport` kini otomatis membedakan `MANTLE_TP_PLUGIN`, `MANTLE_TP_NETHER_PORTAL`, `MANTLE_TP_END_PORTAL` (di `ConsoleBridgeParserEvents.cpp`), serta `MANTLE_TP_ENDER_PEARL` dan `MANTLE_TP_CHORUS_FRUIT` dengan native 0-tick cancel di `hookGameModeUseItem` (`RuntimeHooksGameplay.cpp`).
+- **Cakupan Native 0-Tick Sync-Cancel (`getSyncCancellableEvents`):** meningkat dari 9 → **19 event aktif** (`Active Hooks: 76` pada Live Mojang BDS `1.26.71`).
+- **Verifikasi Live Mojang BDS (`1.26.71`):** `Headless PASS=109 FAIL=0 TIMEOUT=0`, `Tier C Go Bot PASS=25 FAIL=0 TIMEOUT=0`, `Failure Count: 0 | Result: PASS`.
+
+## [Unreleased] - Plugin Ecosystem API Gap Closure (Fase 3: WorldEdit Fast-Batch, Offline Inventory & Native Sync-Cancel)
+### Ditambahkan
+- **`MantleWorldApi` (+3):** `setBlocksBatchWithFlags` (`MantleBlockUpdateFlags` termasuk `MANTLE_BLOCK_UPDATE_NONE` / NO_PHYSICS), `regenerateChunk`, `flushChunkToViewers`.
+- **`MantlePlayerApi` (+5 Safe Offline Inventory/EnderChest Queue):** `getOfflinePlayerInventory`, `setOfflinePlayerInventory`, `getOfflinePlayerEnderChest`, `setOfflinePlayerEnderChest`, `hasPendingOfflineInventory` (menggunakan persistent snapshot + pending-sync queue di `CoreDataStore`, 0 risiko korupsi LevelDB BDS).
+- **`MantleEventApi` (+2 + Native 0-Tick Sync-Cancel):**
+  - `onBlockExplode` (`MantleBlockExplodeEvent` untuk bed/respawn anchor) dan `getSyncCancellableEvents` (introspeksi jujur daftar event sync-cancellable aktif).
+  - Native 0-tick synchronous cancel untuk `onPlayerContainerOpen` dan `onBlockExplode` langsung di `GameMode::useItemOn` (`RuntimeHooksGameplay.cpp`), memperluas cakupan native sync-cancel menjadi **11 event aktif**.
+- **Multi-SDK Parity & Verifikasi Live Mojang BDS (`1.26.71`):**
+  - Disinkronkan ke C ABI, C++17 RAII (`1417/1417 = 100.0%`), Rust (`rustc --edition 2021 --crate-type lib`), Zig (`mantle.zig`), TypeScript/JS (`mantle_js`), dan Lua (`mantle_lua`).
+  - Lulus audit 27 domain (`0` stub, `0` silent no-op, `0` orphan event `111/111` wired, `100.0%` combined coverage) dan **Live Mojang BDS Conformance + Tier C Go Bot** (`Headless PASS=109 FAIL=0 TIMEOUT=0`, `Tier C PASS=25 FAIL=0 TIMEOUT=0`).
+
+## [Unreleased] - Plugin Ecosystem API Gap Closure (Fase 2: 18 Append-Only APIs + EnderChest Fix)
+### Ditambahkan & Diperbaiki
+- **`MantleWorldApi` (+7 Fake NPC & Hologram Item):** `spawnFakePlayer` (`MantleFakePlayerConfig`), `setFakeEntityEquipment`, `setFakeEntityPose`, `setFakeEntityScale`, `setFakeEntityHeadYaw`, `animateFakeEntity`, `spawnFakeItemEntity`.
+- **`MantleEventApi` (+1):** `onFakeEntityInteract` (`MantleFakeEntityInteractEvent`, `MantleFakeEntityAction`) untuk interaksi klik/serang pada Fake NPC & clickable hologram.
+- **`MantlePlayerApi` (+10 + Fix No-Op):**
+  - Per-viewer nametag: `setNameTagFor`, `clearNameTagFor`, `getNameTagFor`.
+  - AuthMe pre-login inventory mask: `setInventoryHidden`, `isInventoryHidden`.
+  - **Fix `apiOpenEnderChest` no-op** (kini membuka virtual EnderChest mirror + sinkronisasi `MANTLE_INV_ENDERCHEST`) + `getEnderChestSlot`, `setEnderChestSlot`, `getEnderChestContents`, `setEnderChestContents`, `clearEnderChest`.
+- **Multi-SDK Parity & Verifikasi Live Mojang BDS (`1.26.71`):**
+  - Disinkronkan ke C ABI, C++17 RAII (`1407/1407 = 100.0%`), Rust (`rustc --edition 2021 --crate-type lib` lulus), Zig (`mantle.zig`), TypeScript/JS (`mantle_js`), dan Lua (`mantle_lua`).
+  - Lulus audit 27 domain (`0` stub, `0` silent no-op, `0` orphan event `110/110` wired, `100.0%` combined coverage) dan **Live Mojang BDS Conformance + Tier C Go Bot** (`Headless PASS=106 FAIL=0 TIMEOUT=0`, `Tier C PASS=25 FAIL=0 TIMEOUT=0`).
+
+## [Unreleased] - Plugin Ecosystem API Gap Closure (Fase 1: 35 Append-Only APIs)
+### Ditambahkan
+- **`MantleWorldApi` (+7):** `getBlocksInBoxSync`, `getBlocksBatchSync`, `exportStructureNbt`, `importStructureNbt` (binary `.mcstructure` berbasis `NbtEngine`), `clearFakeBlockAt`, `sendFakeBlocksScoped`, `clearFakeBlocksScoped`.
+- **`MantlePlayerApi` (+7):** `teleportAsync` (preload chunk + callback), `canSeePlayer`, `canSeeEntity`, `isPlayerListed`, `getOfflinePlayerLocation`, `getBanInfo` (`MantleBanInfo`), `getKnownPlayers`.
+- **`MantlePermissionApi` (+1) & `MantleEventApi` (+4):** `hasPermissionInContext` (`MantlePermissionContext`), `onPermissionChange`, `onPlayerOpChange`, `onPlayerMoveBlock`, `onContainerTransaction`.
+- **`MantleScoreboardApi` (+6):** `setTeamPrefix`, `setTeamSuffix`, `setTeamFriendlyFire`, `setTeamOptions`, `getTeamOptions` (`MantleTeamOptions`), `setSidebarWithScores` (`MantleSidebarEntry`).
+- **`MantleEntityApi` (+4):** `moveFloatingText`, `showFloatingTextTo`, `hideFloatingTextFrom`, `updateFloatingTextFor`.
+- **`MantleUiApi` (+6):** `updateVirtualChestSlots`, `updateVirtualChestTitle`, `getVirtualChestSlot`, `openContainerSilently`, `openPlayerInventory`, `openPlayerEnderChest`, serta enum `MantleClickType`.
+- **Multi-SDK Parity & Verifikasi Live Mojang BDS (`1.26.71`):**
+  - Disinkronkan ke C ABI, C++17 RAII (`1389/1389 = 100%`), Rust (`ffi.rs`), Zig (`mantle.zig`), TypeScript/JS (`mantle_js`), dan Lua (`mantle_lua`).
+  - Lulus kompilasi C11 & C++17 (`-Wall -Wextra -Werror`), audit 27 domain (`0` stub, `0` silent no-op, `0` orphan event, `100.0%` combined coverage), serta **Live Mojang BDS Conformance + Tier C Go Bot** (`Headless PASS=104 FAIL=0 TIMEOUT=0`, `Tier C PASS=25 FAIL=0 TIMEOUT=0`).
+
+## [Unreleased] - MantleAPI v1 Gap Closure (30 Append-Only APIs)
+### Ditambahkan
+- **`MantleNbtApi` (+8 Pure C++):** `listKeys`, `getTagType`, `setBool`, `getBool`, `setByteArray`, `getByteArray`, `setCompound`, dan `getCompound` (pada C ABI, `NbtManager`/`ScopedNbt`, Rust, Zig, JS/TS, dan Lua).
+- **`MantleCryptoApi` (+5 Pure C++):** `base64UrlEncode`, `base64UrlDecode`, `hexEncode`, `hexDecode`, dan `pbkdf2Sha256` (RFC 4648 / RFC 2898, pada C ABI, `CryptoManager`, Rust, Zig, JS/TS, dan Lua).
+- **Simetri & Inspeksi 6 Domain (+17):**
+  - `Command`: `unregisterConsole`, `unregisterDynamicTabComplete`, `getCommandCooldown`.
+  - `Scoreboard`: `clearListScore`, `getTeamList`, `getPlayerTeam`.
+  - `World`: `getAntiXrayConfig`, `isAutoSaveEnabled`.
+  - `HttpServer`: `getBindAddress`, `isAuthEnabled`.
+  - `Entity`: `getScoreboardTags`.
+  - `Player`: `getInputPermissions`, `isPlayerFireImmune`, `isPlayerFreezeImmune`, `getPlayerRegenMultiplier`, `getPlayerMaxAir`, `getCameraTargetEntity`.
+- **Verifikasi Live Mojang BDS (`1.26.71.1`):** Seluruh 30 API baru diuji roundtrip 1-per-1 pada `ApiConformance.mpl` + Tier C Go Bot (`0` failure, `0` timeout), dan `check_sdk_parity.py` lulus `1354/1354 (100.0%)`.
+
+## [Unreleased] - Paper-Style Native Synchronous Event Cancellation
+### Ditambahkan
+- **7 Native Synchronous Cancel Hooks (`core/hooks/RuntimeHooksGameplay.cpp`, teraudit pada BDS `1.26.71.1` ELF64):**
+  - `GameMode::destroyBlock` (`onBlockBreak`), `GameMode::buildBlock` (`onBlockPlace`), `GameMode::useItem` (`onPlayerItemUse`), `GameMode::useItemOn` (`onPlayerInteractWithBlock`), `GameMode::interact` (`onEntityInteract`), `GameMode::_attack` (`onPlayerAttackEntity`), dan `ServerNetworkHandler::handleTextPacket` (`onPlayerChat`).
+  - Menetapkan `ev->cancelled = true` di dalam callback plugin kini langsung membatalkan eksekusi asli BDS secara sinkron (0-tick), dan otomatis menonaktifkan bit duplikat pada `addons/mantle_inspector` untuk mencegah double-fire.
+- **API Introspeksi Cancel (`MantleEventApi::isEventSyncCancellable`):** Menambahkan fungsi append-only `isEventSyncCancellable(const char* eventName)` pada C ABI & C++17 RAII `EventManager` agar plugin dapat memverifikasi secara runtime apakah suatu event memiliki native synchronous cancel aktif.
+- **ABI Offsets (`BdsAbiOffsets.h`):** Menambahkan `gameModePlayerOffset`, `actorDimensionOffset`, `textPacketPayloadOffset`, dan `textPacketPayloadDiscOffset` (teraudit dari disassembly ELF64 BDS `1.26.71.1`).
+
+## [Unreleased] - API Reliability 100% (`Fase R3c + R2b + R5`)
+### Ditambahkan & Diperkuat
+- **100% Wired EventBus (`105/105`, `0` Orphan Events — Fase R2b):**
+  - Men-wire seluruh 20 `orphan_events` tersisa secara nyata dengan predicate zero-overhead (`has*Listeners()`):
+    - `ConsoleInterceptor.cpp`: `PlayerArmorStandManipulate`, `PlayerItemFrameChange`, `LootGenerate`, `EntityTarget`, `EntityGrief`, `SpawnerSpawn` (via native `BlockSource::getBlock`).
+    - `RuntimeHooks.cpp`: `PlayerCraft`, `AnvilUse`, `PlayerTrade` (via `ItemStackRequestPacket::_read` + konteks kontainer), `HopperTransfer` (`HopperSystem::tick`), `VillagerReplenishTrade` (`DwellerSystem::tick`), serta 9 event transisi blok (`LiquidFlow`, `FireSpread`, `BlockBurn`, `FarmlandTrample`, `LeavesDecay`, `BlockFade`, `BlockForm`, `BlockGrow`, `StructureGrow`) via read-only `UpdateBlockPacket::write` (ID 21) + bounded 4096-entry cache.
+  - Mengaktifkan bitmask JS Bridge yang sesuai di `EventBus::getInspectorEventMask()` + `syncInspectorEventMask()` di `PluginApiBridge.cpp`.
+- **100% Combined API Conformance Coverage (`1.323/1.323` — Fase R5):**
+  - Menambahkan `TierA.CoreUnsafeAndEventsR5` & `Players.extendedR5` di `tests/api_conformance_plugin.cpp` sehingga cakupan gabungan mencapai `1.323/1.323 (100.0%)` lintas 27 domain (`1.121/1.323 = 84.7%` live-BDS).
+  - Mengencangkan CI ratchet pada `scripts/audit_api_contracts.py` & `scripts/audit_api_domains.py` (`MAX_ORPHAN_EVENTS=0`, `MIN_COMBINED_COVERED=1323`).
+- **Interactive Teleport Polling (Fase R3c):** Mengubah `TierC.Player.VerifyAndCleanup` menjadi `addPollingStep` untuk menghilangkan flakey teleport lintas chunk via NetherNet pada client Bedrock 1.26.7x asli.
+
 ## [1.4.0] - 2026-12-24
 
 ### Ditambahkan (Performa & Diagnostik v1.4.0)
@@ -272,336 +487,7 @@
   - `EventBus`, `PluginLoader`, `PluginApiBridge`, & `AsyncWorkerPool`: memperbaiki mutex `pendingAsyncQueryCount()` (`taskMutex_`), memindahkan `chunkChecker` keluar dari `taskMutex_`, menghapus dangling stack pointer di `outCancelledMove`, membungkus `PluginLoader` entrypoints & `ApiTraceThunk::call` dengan `try/catch`, menambahkan guard `isPrimaryServerThread()` di `apiIsChunkLoaded`/`apiAreChunksLoaded`, dan mengamankan siklus hidup `AsyncWorkerPool`.
   - `Optimizer` & `Diagnostics`: memperbaiki cek overflow `idx << 5` di `EarDistanceOptimizer`, snapshot lokal `prevTotal` di `CollisionOptimizer`, sinkronisasi `cachedModel` di `TpsMonitor`, proteksi lifecycle thread di `MemoryTrimmer`/`HangWatchdog`/`WebProfiler`, `graphMutex_` & urutan aman `shutdown`→`join`→`close` di `WebProfiler`, serta melepas `ApiDebugger::mutex_` sebelum `Logger` dan `try/catch` di destruktor `ScopedApiTrace`/`ScopedEventTrace`.
 
-## [1.0.2] - Native Fake Seed & Anti-Xray (Ore Obfuscation Engine)
-### Diperbaiki
-- **[BUG-013] Perbaikan Reveal Permukaan Kawah TNT Masif pada Anti-Xray Mode 2 (`mantle_inspector` v1.10.4):**
-  - Memecah logika neighbor reveal ke modul ES `addons/mantle_inspector/scripts/antixray/` (`blocks.js`, `reveal_queue.js`, `index.js`) dengan *boundary extraction* 6-sisi pada seluruh `getImpactedBlocks()` ledakan (menghapus batas keras 16 blok) dan antrean reveal lintas-tick berbasis budget (`64` write / `256` read per tick, 0% overhead saat idle/nonaktif).
-  - Menjaga prioritas reveal langsung untuk mining manual (`playerBreakBlock`), mengantrekan tetangga blok gravitasi (`sand`/`red_sand`/`gravel`), menyinkronkan 7 blok replaceable yang sebelumnya terlewat (`polished_deepslate`, `deepslate_bricks`, `cracked_deepslate_bricks`, `deepslate_tiles`, `cracked_deepslate_tiles`, `stonebrick`, `sculk_catalyst`), serta meneruskan `max_y_nether` dari `CoreRuntime.cpp`.
-- **[BUG-012] Native CrashGuard `MountPathingGoal::tick()` (`SIGSEGV FaultAddr=0x238`) & Hardening Shutdown `ConsoleInterceptor`:**
-  - Menambahkan Auto-Calibrator vtable lintas versi `SignatureScanner::autoResolveGoalTickAndCanContinue("MountPathing")` (`vtable[7]` `tick` & `vtable[3]` `canContinueToUse`) tanpa hardcode offset struct internal BDS.
-  - Memasang hook `MountPathingGoal::tick[CrashGuard]` (selalu aktif) yang memvalidasi `canContinueToUse()` sebelum menjalankan `tick()`, mencegah null-pointer dereference (`FaultAddr=0x238`) saat target mob tunggangan/jockey mati/despawn/terhapus, lengkap dengan counter `CrashGuards` di `mantle stats` & verifikasi di `tests/mock_bds.cpp`.
-  - Menambahkan guard `!isEnabled()` pada `ConsoleInterceptor::injectBdsCommand()` dan `injectBdsCommandSilent()` agar panggilan command dari `Mantle_OnUnload()` plugin saat shutdown menjadi no-op aman.
-- **[BUG-011] Auto-Guard `FakeSeed` (`client-side-chunk-generation-enabled`) & Trailing-Bytes `AntiXrayEngine`:**
-  - Membaca `server.properties` secara *read-only*; bila `client-side-chunk-generation-enabled=true` (atau belum diset/default BDS), aktivasi `FakeSeed` otomatis ditolak di semua jalur (`config`, `API`, `mantle fakeseed`, & `hookStartGamePacketWrite`) dengan `[WARN]` eksplisit dan status `BLOCKED` hingga admin menyetel `client-side-chunk-generation-enabled=false` lalu restart server.
-  - Menambahkan `[WARN]` rekomendasi pada `AntiXray` bila `client-side-chunk-generation-enabled=true`.
-  - Menyalin ulang *trailing bytes* (Block Entity NBT) setelah layer blok pada `tryProcessSubChunkPacketCerealLayout` & `tryProcessSubChunkPacketLayout` di `AntiXrayEngine`, diverifikasi di `tests/mock_bds.cpp`.
-### Ditambahkan
-- **Fake World Seed (`fake_seed` di `mantle/config.json` & `mantle fakeseed`):**
-  - Konfigurasi bawaan `fake_seed` (`enabled`, `mode`: `"random"` / `"fixed"`, `seed` 64-bit number/string, `per_player_random`) yang langsung dimuat saat startup & `mantle reload`.
-  - Perintah console `mantle fakeseed [status|on|off|set <seed>|random]` serta counter statistik `patched` pada `mantle info`.
-  - Tetap 100% sinkron dengan `MantleAPI v1` (`ctx->worlds->setFakeSeed` / `getFakeSeed` / `isFakeSeedAvailable`).
-- **Native Anti-Xray / Ore Obfuscation (`core/anti_xray/BlockRuntimeHasher.{h,cpp}` & `AntiXrayEngine.{h,cpp}`):**
-  - Mengganti stub `hookSubChunkPacketWrite` menjadi engine obfuscation C++17 penuh dan menambahkan hook `LevelChunkPacket::write` untuk chunk non-SubChunkRequest.
-  - Implementasi resmi **Bedrock FNV-1a 32-bit Block State Runtime ID** (`block_network_ids_are_hashes = true`) untuk BDS 1.19.80–1.26+.
-  - **Engine Mode 1 (Hide Ores):** menyembunyikan ore berharga yang tertutup 6 sisi oleh blok occluder padat menjadi `stone` (Overworld `Y >= 0`), `deepslate` (`Y < 0`), `netherrack` (Nether), atau `end_stone` (End).
-  - **Engine Mode 2 (Obfuscate / Fake Ores):** menyembunyikan ore asli yang tertutup sekaligus menyuntikkan fake ore deterministik pada 51 jenis blok gua & bawah tanah yang tertutup penuh (`tuff`, `calcite`, `dripstone_block`, `smooth_basalt`, `amethyst_block`, `sculk`, `terracotta`, dll., default `fake_ore_density: 1.0`).
-  - **Kompatibilitas Penuh Live BDS 1.26:** mendukung layout Cereal `SubChunkPacket` BDS 1.26 (termasuk `HeightMapData` 272-byte) serta hook `ClientCacheStatusPacket::_read` (menonaktifkan Client Blob Cache saat Anti-Xray aktif agar 0% disconnect `"Block"`).
-  - **Occluder Whitelist (100% Add-on Safe) & Strict Boundary Check:** ore yang menyentuh udara/air/lava/kaca/blok custom add-on tidak pernah disembunyikan; paket `cache_enabled = true` atau format tak dikenal dilewati utuh tanpa korupsi.
-  - **Neighbor Block Reveal (`mantle_inspector` v1.10.2):** otomatis me-refresh blok tetangga non-container saat `playerBreakBlock`, `explosion`, atau `pistonActivate` ketika Anti-Xray aktif (0% beban saat mati) via `scriptevent mantle:antixray`.
-  - Konfigurasi `anti_xray` di `mantle/config.json`, perintah console `mantle antixray [status|on|off|mode <1|2>|stats]`, sinkronisasi `ctx->worlds->setAntiXrayConfig`, serta verifikasi end-to-end di `tests/mock_bds.cpp` (Mode 1 + Cache-Safety).
 
-## [1.0.1] - Ekspansi Unified `MantleAPI v1` (19 Modular Domain Sub-Interfaces, Tetap `MANTLE_API_VERSION = 1`)
-### Ditambahkan
-- **5 Sub-Interface Domain Baru (`MantleServerContext` kini memiliki 19 Modular Domains):**
-  - `storage` (`MantleStorageApi`): Persistent Dynamic Properties untuk `WORLD`, `PLAYER`, dan `ENTITY` (`setProperty`, `getProperty`, `removeProperty`).
-  - `packets` (`MantlePacketApi`): Safe Filtered Network Packet Hooks (`onPacketReceive`, `onPacketSend`, `unregister`).
-  - `plugins` (`MantlePluginApi`): Inspeksi metadata plugin runtime (`getPluginInfo`, `isPluginEnabled`, `getLoadedPlugins`) + built-in JSON/YAML Config Helper (`loadPluginConfig`, `saveDefaultConfig`, `get/setConfig*`).
-  - `recipes` (`MantleRecipeApi`): Custom Recipe Registry (`addShapedRecipe`, `addShapelessRecipe`, `addFurnaceRecipe`, `removeRecipe`, `syncRecipesToPlayer`).
-  - `text` (`MantleTextApi`): Rich Text MiniMessage-style Formatter (`formatMiniText` `<red><bold>...</bold></red>` → `§`, `stripFormatting`).
-- **Perluasan 14 Sub-Interface Existing (34 API & 24 Job Roadmap):**
-  - **Entity Identity & Control (`MantleEntityApi`):** `spawn()` kini mengembalikan `int64_t` ActorUniqueID; tambah `uniqueId`/`runtimeId` pada `MantlePlayerState` & struct event; `queryInRadiusSync`, `get/setAttribute`, `setAI`/`hasAI`, `setGravity`, `setSilent`, `get/setVelocity`, `setFireTicks`, `lookAt`, `addPassenger`/`ejectPassengers`, `add/remove/hasScoreboardTag`, `setEntityEquipment`.
-  - **Async & Lifecycle-Bound Scheduler (`MantleSchedulerApi`):** `runTaskAsync` (worker thread pool C++), `isPrimaryThread`, `runEntityTaskLater`/`Timer` (auto-cancel saat entity despawn/mati), `runRegionTaskLater` (validasi chunk aktif).
-  - **Per-Slot Inventory, Item NBT, Player Control & Paper Primitives (`MantlePlayerApi`):** `getHeldItem`, `get/setSlotItem`, `clearInventory`, `syncInventory`, `queryInventorySync`, `customTagJson`/`nbtBase64` pada `MantleItemStack`, `setImmobile`, `setScale`, `setInvisible`, `hidePlayerFrom`, `setMaxHealth`, `setRespawnPos`, `broadcastMessage`, offline cache `getXuidByName`/`getNameByXuid`, serta Paper-style server primitives (`banPlayer`, `banIp`, `unbanPlayer`, `isBanned`, `setWhitelistEnabled`/`setWhitelisted`/`isWhitelisted`, `set/getItemCooldown`, `set/resetPlayerTime`, `set/resetPlayerWeather`, `setInputPermissions`).
-  - **World, BlockState, Structures, Raycast, ChunkSnapshot, Fake Visuals & WorldBorder (`MantleWorldApi`):** `get/setContainerItem`, `get/setSignText`, `get/setBlockStateSync`, `getHighestBlockY`, `get/setGamerule`, `dropItem`, `createExplosion`, `playSoundAt`, `add/removeTickingArea`, `save/loadStructure`, `sendFakeBlock`/`clearFakeBlocks`, `spawn/update/removeFakeEntity`, `raycastBlock`/`raycastEntity`, thread-safe `getChunkSnapshot`/`freeChunkSnapshot`, `get/setBiomeAt`, `getLightLevel`, Paper-style `get/setWorldBorder`, `get/setSpawnLocation`, `saveAll`.
-  - **UI Camera, Fog & Virtual Chest GUI (`MantleUiApi`) & Scoreboard (`MantleScoreboardApi`):** `setCameraFade`, `setCameraPreset`, `cameraShake`, `pushFog`/`popFog`, `openVirtualChest`/`updateVirtualChestSlot`/`closeVirtualChest`, serta `setBelowName`/`clearBelowName`/`setListScore`.
-  - **EventBus & Custom Event Bus (`MantleEventApi`):** `registerCustomEvent`/`fireCustomEvent`/`onCustomEvent`, `MantleSpawnReason`, `recipients` di `MantleChatEvent`, editable `damage` di `hookActorHurt`, serta 40+ event baru (Protection/Anti-Grief, Combat, Lifecycle, Player Granular, World/Redstone, Gameplay & ResourcePack).
-  - **Logger & C++17 SDK (`MantleAPI.hpp`):** `logger->debug()`, RAII `ScopedTask` & `ScopedAttachment`, lambda overloads `std::function<void()>`, serta wrapper `StorageManager`, `PluginManager`, dan `TextFormatter`.
+---
 
-## [1.0.0] - Fresh Public Debut (`MantleBDS v1.0.0`, Clean Rewrite Paper-Style `MantleAPI v1`)
-### Ditambahkan
-- **Paper-Style Modular `MantleAPI v1` (`sdk/include/mantle/MantleAPI.h` + `MantleAPI.hpp`):**
-  - Merombak `MantleServerContext` dari flat struct menjadi **14 modular domain sub-interfaces** (`logger`, `events`, `commands`, `permissions`, `services`, `scheduler`, `players`, `worlds`, `entities`, `ui`, `scoreboard`, `messenger`, `diagnostics`, `unsafe`), masing-masing diawali `uint32_t structSize`.
-  - **C++17 Header-Only Wrapper (`sdk/include/mantle/MantleAPI.hpp`):** `mantle::sdk::Server`, `ScopedListener` (RAII), `ItemStackBuilder`, `PermissionManager`, `CommandManager`, `EventManager`, `Scheduler`, `ServiceManager`, dan `PlayerManager`.
-  - **Built-in Paper-Style Permission Engine (`core/permissions/PermissionManager.{h,cpp}`):** `registerPermission` (`TRUE`/`FALSE`/`OP`/`NOT_OP` + recursive `children`), `hasPermission`, `getPermissionValue`, `isOp`/`setOp`, runtime `PermissionAttachment` (dengan *wildcard* bertingkat `a.b.*`/`*` & explicit negation), pembacaan *read-only* `permissions.json` BDS dengan auto-refresh `mtime`, serta **External Provider Hook** (`registerProvider`/`unregisterProvider`, model LuckPerms/MantlePerms).
-  - **Integrasi Command Permission:** `commands->setNativePermission` & `commands->setChatCommandPermission` otomatis mengecek izin sebelum mengeksekusi command (console selalu bypass).
-  - **EventBus Seragam ala Paper:** 6-level `MantleEventPriority` (`LOWEST`..`MONITOR`), `bool ignoreCancelled`, struct event seragam (`MantleTickEvent`, `MantlePlayerJoinEvent`, `MantlePlayerQuitEvent`, `MantlePlayerRespawnEvent`), serta `events->unregister(listenerId)`.
-  - **Plugin Dependency Ordering (`PluginLoader`):** dukungan `depend` & `softDepend` pada `MantlePluginInfo` dengan *topological sort* deterministik.
-  - **Service Priority:** `services->registerService(..., MantleServicePriority)` + `unregisterService`.
-  - **Governance Rules (`AI_RULES.md`):** menambahkan aturan arsitektur Paper-style untuk menjaga kebersihan SDK ke depan.
-### Diubah / Dihapus
-- **Pembersihan Fitur Domain Plugin dari Core & Behavior Pack (`mantle_inspector` v1.9.0):**
-  - Menghapus `MantleProtectionRegion`, `MANTLE_REGION_FLAG_DENY_*`, `upsert/remove/clearProtectionRegion`, dan `setPlayerChatMuted` dari `MantleAPI.h`, `EventBus`, `core/main.cpp`, dan `addons/mantle_inspector/scripts/main.js` agar core murni *event-based* seperti Paper.
-- **Penyatuan Duplikasi API:**
-  - `giveItem` + `giveCustomItem` + `giveCustomItemEx` digabung menjadi `players->giveItem(playerName, const MantleItemStack*)`.
-  - `showActionForm` + `showActionFormWithIcons` digabung menjadi `ui->showActionForm(...)` (`iconPath` opsional `NULL`).
-  - `executeBdsCommand` + `executeBdsCommandSilent` digabung menjadi `commands->dispatchCommand(cmd, bool silent)`.
-### Fitur Inti Lainnya pada Baseline `MantleAPI v1`
-- **Perluasan `MantleAPI v1` (10 Kelompok Fitur Append-Only, Tetap `MANTLE_API_VERSION = 1`):**
-  - **Plugin Lifecycle Events:** `registerConfigReloadCallback` (terpicu saat `mantle reload`) & `registerServerStoppingCallback` (terpicu tepat sebelum `stop` / `Mantle_Exit()` dengan guard *at-most-once*).
-  - **ActionForm dengan Icon & UI Modern:** `showActionFormWithIcons` (`MantleActionFormButton` dengan `iconPath` via `mantle_inspector` v1.8.0), `isNativeUiPacketsAvailable`, `setBossBar`, `removeBossBar`, `sendToast`.
-  - **Native Synchronous Block Read/Write:** `isNativeBlockAccessAvailable`, `getBlockAtSync`, `setBlockAtSync`, `fillBlocksSync` (batas aman `32.768` blok/panggilan) + kalibrasi AOB `BlockSource::getBlock` (`unique=1`) pada BDS `1.26-35c6d72d`.
-  - **Pre-Login, Network Info & Movement Flags:** `isNativePreLoginAvailable`, `registerPlayerPreLoginCallback` (cancelable + `kickReason`), `getPlayerNetworkInfo` (IP, `MantleDeviceOS`, ping), dan `getPlayerMovementFlags` (`onGround`, `sprinting`, `sneaking`, `gliding`, `swimming`, `flying`, `inWater`).
-  - **Fake World Seed & Anti-Xray:** `isFakeSeedAvailable`, `setFakeWorldSeed`, `getFakeWorldSeed` (hook `StartGamePacket::write` terkalibrasi `unique=1` pada BDS `1.26-35c6d72d`, patching 8-byte seed in-place di `BinaryStream` tanpa menyentuh seed server asli), serta `isAntiXrayAvailable`, `setAntiXrayConfig` (hook `SubChunkPacket::write` terkalibrasi `unique=1`).
-  - **Anti-Dupe & Proteksi Lanjutan:** `isNativeAntiDupeAvailable`, `registerItemStackRequestCallback`, `registerItemDropCallback`, `registerItemPickupCallback`, `registerContainerOpenCallback`, `registerPlayerDimensionChangeCallback`, `registerPistonMoveCallback`, `registerMobSpawnCallback` (lazy-enabled di `mantle_inspector` v1.8.0).
-  - **Essentials, Transfer & MOTD:** `setPlayerFlight`, `setPlayerHunger`, `transferPlayer`, `setServerMotd`, `setMaxPlayers`.
-  - **Entity Control, Enhanced Item & Scoreboard:** `queryEntitiesInRadius`, `removeEntity`, `setEntityNameTag`, `teleportEntity`, `giveCustomItemEx` (enchantments, durability, keepOnDeath, lockMode), `queryScore`, `setScore`.
-  - **Diagnostics & Integration Tests:** Status `BlockAccess`, `PreLoginHook`, `FakeSeedHook`, `AntiDupeHook`, dan `AntiXrayHook` pada `mantle info`, plus uji *end-to-end* penuh di `tests/mock_bds.cpp`, `tests/test_plugin.cpp`, dan `build.sh`.
-- **Chunk Generation & Load State Query (`sdk/include/mantle/MantleAPI.h`, `core/main.cpp`, `core/scanner/SignatureScanner.{h,cpp}`, `core/config/Config.cpp`):**
-  - Menambahkan 3 fungsi query status chunk native langsung ke fresh **`MantleAPI v1`** (`MANTLE_API_VERSION = 1`): `isNativeChunkQueryAvailable()`, `isChunkLoaded(dimension, chunkX, chunkZ)`, dan `areChunksLoaded(dimension, minChunkX, minChunkZ, maxChunkX, maxChunkZ)`.
-  - **Kalibrasi AOB/ABI Live BDS `1.26-35c6d72d` (`unique=1`):** Menggunakan `Dimension::tick` (`vtable+0x20` → `mDimensionId`, `dim+0xd0` → `BlockSource*`) + AOB `BlockSource::getChunk(const ChunkPos&)` (`41 57 41 56 41 54 53 48 83 EC 18 48 89 F2 48 89 FB 48 8B 87 C8 00 00 00`) yang non-blocking dan otomatis memverifikasi `mLoadState >= 0xb` (`ChunkState::Loaded`) tanpa alokasi/load baru, serta fallback simbol ELF untuk `mock_bds` dan *zero-crash fallback* (`isNativeChunkQueryAvailable() == false`) bila AOB belum cocok pada versi BDS lain.
-  - Guard shutdown aman (`g_shuttingDown`, pembersihan `g_levelPtr` & `g_dimensions[]`) di `Mantle_Exit()` serta status `ChunkQuery    : ACTIVE/FALLBACK` pada output console `mantle info`.
-- **Aturan Wajib Sinkronisasi Dokumentasi `.md` (`AI_RULES.md`):**
-  - Menambahkan aturan wajib agar setiap update fitur/API/hook/konfigurasi turut memperbarui seluruh file dokumentasi `.md` terkait.
-### Diubah
-- **Pemisahan `SamplePlugin` Khusus Referensi Bacaan (`examples/sample_plugin/SamplePlugin.cpp`, `tests/test_plugin.cpp`, `CMakeLists.txt`, `build.sh`, `.github/workflows/build.yml`):**
-  - `examples/sample_plugin/SamplePlugin.cpp` kini murni contoh referensi bacaan developer (tidak di-build ke `dist/`, tidak dipaketkan ke rilis `.zip`/CI artifact, dan tidak dipasang di server produksi).
-  - Seluruh harness uji integrasi `--test` (termasuk pengujian Chunk State Query & `static_assert(MANTLE_API_VERSION == 1)`) dipindahkan ke `tests/test_plugin.cpp` (di-compile sementara di `$TEST_DIR`).
-- **Pembersihan Placeholder Username (`tests/mock_bds.cpp`, `examples/sample_plugin/SamplePlugin.cpp`, `sdk/include/mantle/MantleAPI.h`, `core/commands/NativeCommandBridge.cpp`, `BUGS.md`, `CHANGELOG.md`):**
-  - Mengganti seluruh contoh username & XUID pribadi dengan placeholder generik (`Steve` / `2535000000000001`).
-- **Sinkronisasi Dokumentasi Fresh `MantleBDS v1.0.0` / `MantleAPI v1`:**
-  - Seluruh dokumen (`README.md`, `ROADMAP.md`, `PLUGIN_DEV_GUIDE.md`, `docs/README.md`, `docs/API_REFERENCE.md`, `docs/PLUGIN_DEVELOPMENT.md`, `docs/WORLD_BRIDGE_AND_HTTP_API.md`, `MANTLE_API_V8_CHUNK_STATE_SPEC.md`) disatukan dan disinkronkan ke baseline fresh `MantleAPI v1` (`MANTLE_API_VERSION = 1`).
-
-## [Unreleased] - Historical Pre-Debut Notes (CommandPreprocess, Native Pre-Damage Hook & Lazy Inspector Events)
-### Ditambahkan
-- `sdk/include/mantle/MantleAPI.h` (`MANTLE_API_VERSION = 7`, 100% kompatibel mundur dengan plugin v1–v6):
-  - Struct & callback baru `MantleCommandPreprocessEvent` dan `MantleCommandPreprocessCallback(MantleCommandPreprocessEvent* ev, void* userData)`.
-  - Dua fungsi baru di akhir `MantleServerContext`: `registerCommandPreprocessCallback(cb, priority, userData)` dan `isNativePreDamageHookAvailable(void)`.
-- `core/events/EventBus.{h,cpp}` & `core/main.cpp`:
-  - **CommandPreprocess (`P0`):** Intersepsi slash command player pada `hookMinecraftCommandsExecute` (Live BDS) dan `hookRequestCommandExecution` (`mock_bds`/fallback) berprioritas `LOW -> NORMAL -> HIGH -> MONITOR`. Jika `ev.cancelled == true`, command langsung dibatalkan sebelum diteruskan ke `NativeCommandBridge` maupun BDS. Perintah console (`isConsole == true`) tidak diblokir.
-  - **Native Pre-Damage Cancelable Hook (`P1`):** Hook opsional (`required = false`) pada `Actor::hurt` dengan fallback auto-resolver `SignatureScanner::autoResolveActorHurt()`. Membatalkan damage secara sinkron (`return false`) sebelum HP, durability armor, dan knockback diproses engine BDS; jika signature belum tersedia pada versi BDS saat ini, otomatis fallback ke jalur Companion BP tanpa crash.
-  - Menampilkan status `PreDamageHook : ACTIVE/FALLBACK` pada output console `mantle info`.
-- `addons/mantle_inspector/scripts/main.js`, `core/diagnostics/InspectorAssets.h`, `core/events/EventBus.{h,cpp}`, `core/main.cpp`:
-  - **Lazy-Enable Inspector Events (`P1`):** Menambahkan protokol `scriptevent mantle:events <bitmask>` (default `0`) sehingga `mantle_inspector` hanya melakukan serialisasi JSON console `[MANTLE_*]` untuk event yang benar-benar memiliki listener C++ terdaftar (mengeliminasi overhead ganda saat plugin seperti `MantleWorldGuard` memakai Companion BP sendiri).
-- `examples/sample_plugin/SamplePlugin.cpp`, `tests/mock_bds.cpp`, `build.sh`:
-  - Uji integrasi end-to-end `MantleAPI v7` (`CommandPreprocess` prioritas `LOW -> HIGH`, pembatalan player vs bypass console, `Actor::hurt` 0-knockback cancel vs allowed damage, `static_assert` ABI append-only v6→v7), terverifikasi 0 error & 0 warning di `gcc:12-bookworm` serta deploy live pada BDS `1.26.70.3`.
-### Diperbaiki
-- **BUG-010 (`core/commands/NativeCommandBridge.{h,cpp}`, `core/main.cpp`):**
-  - Resolusi otomatis `nameTag` ber-prefix/warna (`PlayerCommandOrigin::getName()` membaca `ActorDataIDs::NAME`, mis. `"§c[Admin] Steve"`) kembali ke username & XUID asli player online (`"Steve"`), sehingga seluruh native slash command player (`/wand`, `/chunky`, `/rg`, `/mp`) tetap bekerja normal saat plugin rank/nametag aktif.
-  - Mendukung perintah *double-slash* (mis. `//wand`, `//set`, `//pos1`) di `NativeCommandBridge::tryExecuteRawCommand()` dengan menghapus seluruh `/` awal (`while`).
-  - Menambahkan uji integrasi `[SampleV7] NameTagResolve=OK` pada `tests/mock_bds.cpp`, `SamplePlugin.cpp`, dan `build.sh`.
-
-## [2.2.0-v6] - MantleAPI v6 (Generic Addon-to-Plugin Inbound Message Channel)
-### Ditambahkan
-- `sdk/include/mantle/MantleAPI.h` (`MANTLE_API_VERSION = 6`, 100% kompatibel mundur dengan plugin v1–v5):
-  - Callback baru `MantlePluginMessageCallback(const char* channel, const char* payload, void* userData)` dan fungsi `registerPluginMessageCallback(const char* channel, MantlePluginMessageCallback cb, void* userData)` di akhir `MantleServerContext`.
-- `core/console/ConsoleInterceptor.cpp`, `core/events/EventBus.{h,cpp}`, `core/main.cpp`:
-  - Intersepsi marker `[MANTLE_PLUGIN_MSG]{"ch":"<channel>","d":"<payload>"}` (juga mendukung alias key `"channel"` & `"data"`), otomatis ditelan dari console server agar tetap bersih, dan di-dispatch secara *case-insensitive* (termasuk wildcard `"*"`) ke listener plugin C++.
-- Dokumentasi (`README.md`, `ROADMAP.md`, `PLUGIN_DEV_GUIDE.md`, `docs/README.md`, `docs/API_REFERENCE.md`, `docs/PLUGIN_DEVELOPMENT.md`, `docs/WORLD_BRIDGE_AND_HTTP_API.md`):
-  - Diperbarui menyeluruh untuk `MantleBDS v2.2.0` & `MantleAPI v6`.
-
-## [2.2.0] - MantleAPI v5 (Service Registry, Main-Thread Scheduler, Live Player API & Gameplay Events)
-### Ditambahkan
-- `sdk/include/mantle/MantleAPI.h` (`MANTLE_API_VERSION = 5`, 100% kompatibel mundur dengan plugin v1–v4):
-  - Enum & struct baru: `MantleEventPriority`, `MantleGamemode`, `MantlePlayerState`, `MantleChatEvent`, `MantlePlayerDeathEvent`, `MantlePlayerMoveEvent`.
-  - Inter-Plugin Service Registry: `registerService`, `getService` + lifecycle opsional `Mantle_OnPostLoad(const MantleServerContext* ctx)` di `PluginLoader`.
-  - Main-Thread Task Scheduler: `scheduleMainThreadTask` (di-drain aman di `hookLevelTick`, maks 64 task/tick).
-  - Live Player State & Actions: `getPlayerState`, `getOnlinePlayers`, `teleportPlayer`, `kickPlayer`, `sendActionBar`, `sendTitle`.
-  - Gameplay Events v5: `registerChatCallback`, `registerPlayerDeathCallback`, `registerPlayerRespawnCallback`, `registerPlayerMoveCallback` dengan prioritas `LOW -> NORMAL -> HIGH -> MONITOR` dan dukungan pembatalan (`cancelled`).
-  - Protection Engine v5 (GriefPrevention & WorldGuard ready): `upsertProtectionRegion`, `removeProtectionRegion`, `clearProtectionRegions`, `setPlayerChatMuted`, `registerBlockBreakCallback`, `registerBlockPlaceCallback`, `registerBlockInteractCallback`, `registerEntityInteractCallback`, `registerEntityDamageCallback`, `registerExplosionCallback`.
-  - Timer Scheduler (`scheduleDelayedTask`, `scheduleRepeatingTask`, `cancelTask`), Bedrock Native UI Forms (`showActionForm`, `showMessageForm`, `showModalForm` via `@minecraft/server-ui` 1.3.0), Helpers (`spawnParticle`, `playSound`, `giveItem`, `clearItem`, `setPlayerGamemode`, `setPlayerNameTag`, `setSidebar`, `clearSidebar`), `registerItemUseCallback`, `registerProjectileHitCallback`, `queryBlockAt`, serta Inventory/Custom Item/Vitals/World/Knockback (`queryPlayerInventory`, `giveCustomItem`, `setPlayerHealth`, `addEffect`, `clearEffects`, `addPlayerXp`, `setWorldTime`, `setWorldWeather`, `spawnEntity`, `applyKnockback`).
-- `core/main.cpp`, `core/events/EventBus.{h,cpp}`, `core/console/ConsoleInterceptor.cpp`, `addons/mantle_inspector` (v1.5.0):
-  - Memisahkan hook API (`Level::tick`, `NativeCommandBridge`) dari flag `optimizerEnabled`, menyimpan `g_levelPtr`, dan mengubah `apiSendPlayerMsg()` menjadi silent (`injectBdsCommandSilent`).
-  - Menambahkan channel internal zero-spam `[MANTLE_PLAYERS_JSON]`, `[MANTLE_CHAT]`, `[MANTLE_PLAYER_DEATH]`, `[MANTLE_PLAYER_RESPAWN]` + auto-rubberband saat `Move` dibatalkan.
-- `examples/sample_plugin/SamplePlugin.cpp`, `tests/mock_bds.cpp`, `build.sh`, & `docs/`:
-  - Suite uji integrasi end-to-end MantleAPI v5 (Service Registry, `Mantle_OnPostLoad`, MainThreadTask, PlayerState, Chat Priority, Death/Respawn, Move cancel rubberband, dan Player Actions).
-
-## [2.1.1] - MantleAPI v4 (Silent BDS Command Execution)
-### Ditambahkan
-- `sdk/include/mantle/MantleAPI.h` (`MANTLE_API_VERSION = 4`, 100% kompatibel mundur dengan plugin v1–v3):
-  - Fungsi baru di akhir `MantleServerContext`: `executeBdsCommandSilent(const char* command)` untuk mengeksekusi perintah internal BDS tanpa membanjiri console server dengan `CommandOutput`.
-- `core/console/ConsoleInterceptor.{h,cpp}` & `core/main.cpp`:
-  - Dual-layer suppression: antrean FIFO `pendingSilentCmds` (TTL 10 detik, cap 512, normalisasi leading `/`) + `suppressOutput = true` pada hook `MinecraftCommands::executeCommand` & `requestCommandExecution` + RAII guard `ScopedStdoutSuppressor` (`thread_local`) pada interposisi `write`/`fwrite`/`fputs`/`puts`/`vfprintf`.
-  - Graceful fallback ke mode normal jika hook command tidak aktif pada versi BDS tertentu.
-- `examples/sample_plugin/SamplePlugin.cpp`, `tests/mock_bds.cpp`, `build.sh`, & `docs/API_REFERENCE.md`:
-  - Uji end-to-end command normal, silent, interleaved identical commands, dan supresi stdout, serta dokumentasi `MantleAPI v4`.
-
-## [2.1.0] - MantleAPI v3 (Native BDS Command Overloads & Dynamic Soft-Enums)
-### Ditambahkan
-- `sdk/include/mantle/MantleAPI.h` (`MANTLE_API_VERSION = 3`, 100% kompatibel mundur dengan plugin v1 & v2):
-  - Enum & struct baru: `MantleCmdParamType`, `MantleCmdPermLevel`, `MantleCmdParam`, `MantleNativeCmdContext`, dan `MantleNativeCommandHandler`.
-  - 5 fungsi baru di akhir `MantleServerContext`: `isNativeCommandBridgeAvailable`, `registerNativeCommand`, `registerNativeCommandEnum`, `updateNativeSoftEnum`, dan `registerNativeCommandOverload`.
-- `core/commands/NativeCommandBridge.{h,cpp}`:
-  - Registry thread-safe (`std::mutex`) untuk root command, alias, enum statis, soft-enum dinamis, dan multi-overload.
-  - Parser & serializer `AvailableCommandsPacket` berbasis bounds-checked BinaryStream dengan auto-kalibrasi `CommandSymbol` dari command vanilla + zero-crash fallback bila format tidak cocok.
-  - Builder payload `UpdateSoftEnumPacket` (`0x72`) dan live broadcaster hook.
-  - Tokenizer argumen (mendukung tanda kutip `"..."`), overload matcher berbasis skor, resolusi `@s` untuk `PlayerSelector`, tracking XUID player online, dan eksekusi console terpadu (`isConsole = true`).
-- `core/main.cpp`, `core/config/Config.cpp`, `core/console/ConsoleInterceptor.cpp`:
-  - Hook opsional (`required=false`) pada `AvailableCommandsPacket::write` & `MinecraftCommands::requestCommandExecution`, status `NativeCmds` pada `mantle info`, dan pembersihan `NativeCommandBridge::clear()` sebelum `unloadAll()`.
-- `examples/sample_plugin/SamplePlugin.cpp` & `tests/mock_bds.cpp`:
-  - Demo `/sample` (alias `/smp`) dengan 3 overload (`user <PlayerSelector>`, `group <SoftEnum>`, `editor [start|stop]`) serta verifikasi end-to-end injeksi paket, intersepsi eksekusi, live soft-enum broadcast, dan kompatibilitas mundur v1/v2.
-
-## [2.0.0] - MantleAPI v2 (In-Game Command Registry, Player Join/Leave Events & Safe World Bridge)
-### Ditambahkan
-- `sdk/include/mantle/MantleAPI.h` (`MANTLE_API_VERSION = 2`, 100% kompatibel mundur dengan plugin v1):
-  - **`registerPlayerCommand(cmd, desc, handler, ud)`**: In-Game Command Registry (player mengetik `!<cmd>` di chat in-game, pesan otomatis dibatalkan agar tidak spam chat publik, dan diteruskan ke handler plugin C++).
-  - **`sendPlayerMessage(player, msg)`**: mengirim pesan `tellraw` terformat langsung ke player tertentu atau `@a`.
-  - **`executeBdsCommand(cmd)`** & **`sendScriptEvent(id, msg)`**: jembatan aman untuk membangun plugin seperti **Chunky (pre-generator)**, **Mob/Item Stacker**, **Home/Warp**, dan **Economy** tanpa menyentuh alamat memori raw.
-  - **`registerPlayerJoinCallback`** & **`registerPlayerLeaveCallback`**: event otomatis saat player masuk/keluar (nama & XUID).
-  - **`getLatestWorldJson`** & **`getPluginDataDir`**: akses snapshot entitas/hotspot & folder data khusus per plugin (`mantle/plugins/<Plugin>/`).
-- `core/main.cpp` & `examples/sample_plugin/SamplePlugin.cpp`:
-  - Perintah in-game bawaan **`!tps`** dan **`!help`**, serta contoh `!hello` + `OnPlayerJoin` di `SamplePlugin v2.0.0`.
-
-## [1.9.0] - Auto-Calibrator Lintas Versi BDS & Plugin Security Hardening (Hosting-Safe)
-### Ditambahkan & Ditingkatkan
-- `core/scanner/SignatureScanner.{h,cpp}` & `core/main.cpp`:
-  - **Runtime Vtable Auto-Resolver (`autoResolveEcsSystemTick`):** saat BDS Mojang update versi dan AOB lama tidak cocok, Mantle otomatis melacak string nama ECS System → instruksi `LEA` → Vtable di memori → alamat fungsi `::tick` baru secara otomatis untuk 7 sistem ECS (`LookControlSystem`, `LookAtSystem`, `EntitySensorSystem`, `EnvironmentSensorSystem`, `CollidableMobNotifierSystem`, `HopperSystem`, `LiquidSplashSystem`).
-- `core/loader/PluginLoader.{h,cpp}` & `core/config/Config.{h,cpp}`:
-  - **Safe API by Default:** `scanSignature()` dan `installHook()` pada `MantleAPI` diblokir secara default (`plugin_security.allow_privileged_hooks: false`), sehingga plugin hanya memakai hook/event resmi Mantle.
-  - **Pure C++17 SHA-256 Hasher + Allowlist (`mantle/trusted_plugins.txt`):** mencetak hash SHA-256 setiap `.so` di log & `mantle plugins`, serta mendukung mode `strict` (hanya hash terdaftar) & `off` via env lock `MANTLE_PLUGIN_MODE=open|strict|off` (tidak bisa diakali customer lewat `config.json`).
-  - **Anti-Symlink, Path-Traversal Guard, Tolak `chmod 777` (`o+w`), & Dangerous-Import Audit:** memindai simbol ELF `.so` sebelum `dlopen()` dan memberi peringatan jika mengimpor `system`, `popen`, `execve`, `execl`, `fork`, atau `mprotect`.
-
-## [1.8.0] - Per-Chunk Mob Cap & Item-Drop Guard + Rilis Stabil Core Optimizer
-### Ditambahkan & Ditingkatkan
-- `addons/mantle_inspector/scripts/main.js`, `core/config/Config.{h,cpp}`, `core/main.cpp`:
-  - **Per-Chunk Mob Cap & Item-Drop Guard (`chunk_guard` di `mantle/config.json`):** membatasi mob biasa (`max_mobs_per_chunk`, default `100`) dan tumpukan item jatuh (`max_items_per_chunk`, default `100`) per chunk setiap `10` detik agar 1 mob farm/ledakan item tidak menjatuhkan TPS seluruh server.
-  - **100% Aman untuk Gameplay & Add-on:** otomatis melindungi Player, mob ber-**NameTag**, semua entitas **Add-on non-vanilla**, Villager, Iron Golem, Boss (Wither/Dragon/Warden/Elder Guardian), Pet/Mount (Wolf/Cat/Horse/Allay/Axolotl/Bee), Armor Stand, Minecart/Boat, dan mob uji benchmark (`mantle_bench`).
-  - Perintah console baru: `mantle guard [on|off]` + sinkronisasi otomatis saat `mantle reload`.
-- `README.md` & `ROADMAP.md`: diperbarui penuh dengan tabel **15 Native Hooks**, hasil **Benchmark A/B Resmi (Vanilla vs MantleBDS)**, dan panduan konfigurasi server survival ramai.
-
-## [1.7.0] - Server-Scale Hardening (15 Native Hooks, Smart RAM Auto-Reclaim & Hotspot Lag Alert)
-### Ditambahkan & Ditingkatkan
-- `core/main.cpp` & `core/config/Config.cpp`:
-  - Hook ke-15 terkalibrasi (`unique=1`): **`LiquidSplashSystem::tick`** (Phase `+3`, Kuning `1/2`, Merah `1/4`) — memangkas beban efek cipratan air/lava pada mob farm aliran air tanpa menyentuh fisika/gameplay.
-  - **Smart RAM Auto-Reclaim:** memantau lonjakan RAM privat setiap 30 detik di Zona Hijau; jika naik `≥ 200 MiB` (misal setelah eksplorasi chunk atau mob farm), otomatis menjadwalkan `malloc_trim(0)` asinkron tanpa menunggu interval 5 menit.
-- `core/diagnostics/WebProfiler.cpp`:
-  - **Hotspot Lag-Machine Console Alert:** otomatis menampilkan peringatan `[Mantle/WARN]` lengkap dengan dimensi, koordinat `(X, Y, Z)`, jumlah entitas, dan tipe mob dominan jika 1 chunk terdeteksi memiliki `≥ 150` entitas (cooldown 60 detik).
-
-## [1.6.0] - Tick Staggering (Anti Yo-Yo Spike), HopperSystem & CollidableMobNotifierSystem (14 Native Hooks)
-### Ditambahkan & Ditingkatkan
-- `core/main.cpp` & `core/config/Config.cpp`:
-  - **Tick Staggering (Phase Offset `+0 / +1 / +2 / +3`):** menyebar giliran eksekusi sistem ECS berat ke tick berbeda sehingga menghilangkan efek yo-yo (`min 27ms ↔ max 96ms`) dan menjaga `p95`/`max` MSPT tetap rata dan mulus saat server ramai.
-  - Menambahkan **2 Hook Baru** terkalibrasi (`unique=1`) untuk BDS `1.26.70.3` (total **14 Native Hooks aktif**):
-    - **`CollidableMobNotifierSystem::tick`** (pasangan `PushActorsSystem` untuk kandang mob padat: Kuning 1/2, Merah 1/4, Merah Ekstrem 1/6).
-    - **`HopperSystem::tick`** (melindungi server survival ramai penuh auto-sorter & farm storage: Hijau 100% normal, Kuning 1/2, Merah 1/3).
-
-## [1.5.0] - Performance Pass (12 Native Hooks, Allocator 4MB Anti-Thrash, Extreme Red-Zone Guard)
-### Ditingkatkan & Ditambahkan
-- `core/optimizer/MemoryTrimmer.cpp`:
-  - Mengubah `M_TRIM_THRESHOLD` dan `M_MMAP_THRESHOLD` dari `128 KB` ke **`4 MB`** berdasarkan hasil profiling `perf` Linux (`glibc malloc_consolidate` & `unlink_chunk` sebelumnya memakan ~8–10% CPU pada beban 1200 mob), sementara `M_ARENA_MAX=4` dan `malloc_trim(0)` berkala tetap menjaga RAM tetap hemat.
-- `core/main.cpp` & `core/config/Config.cpp`:
-  - Menambahkan **4 Hook ECS Baru** terkalibrasi (`unique=1`) untuk BDS `1.26.70.3` (total **12 Native Hooks aktif**):
-    - `LookControlSystem::tick` (Kuning 1/2, Merah 1/4 — aman untuk combat/gameplay).
-    - `LookAtSystem::tick` (Kuning 1/2, Merah 1/4).
-    - `EntitySensorSystem::tick` (Kuning 1/2, Merah 1/3).
-    - `EnvironmentSensorSystem::tick` (Kuning 1/2, Merah 1/3).
-  - Meningkatkan adaptivitas Zona Merah Ekstrem (`MSPT ≥ 60 ms`): `PushActorsSystem` → `1/6`, `GoalSelectorSystem` → `1/4`.
-  - Semua hook optimizer kini menghormati `optimizer_enabled` secara real-time saat `mantle reload`.
-  - Memperbaiki `mantle reload` agar tidak mematikan Web Viewer yang sedang aktif karena `mantle profiler start`.
-
-## [1.4.0] - Tab `Entities & Mobs` (Daftar Mob + Koordinat Hotspot `X, Y, Z`) & Hybrid Spark UI
-### Ditambahkan
-- `core/diagnostics/WebProfiler.{h,cpp}` & `core/console/ConsoleInterceptor.cpp`:
-  - Channel internal `[MANTLE_WORLD_JSON]` (dicegat & disembunyikan otomatis dari console oleh `ConsoleInterceptor`) serta endpoint `POST /api/ingest` untuk menerima snapshot entitas real-time dari **Mantle World Inspector**.
-  - **Hybrid Spark UI (4 Tab):** menggabungkan header bersih & **Grafik Multi-Metrik 5-toggle** (`CPU`, `TPS`, `MSPT`, `RAM`) dengan susunan 4 tab rapi (`Profiler`, `Entities & Mobs`, `System & Health`, `Add-ons & Plugins`).
-  - Tab **`Entities & Mobs`**: menampilkan **Koordinat Hotspot (`X, Y, Z`)** area/chunk paling padat mob atau item, daftar **Online Players**, serta tabel **Entities by Type**.
-- `addons/mantle_inspector/`: Behavior Pack pendamping resmi menggunakan murni **`@minecraft/server` stabil (`1.14.0`)** — **tanpa `@minecraft/server-net` dan tanpa perlu mengaktifkan Beta APIs** di world!
-
-## [1.3.3] - 1:1 Layout `spark.lucko.me` (Header Bersih, Metadata Sub-Tabs, Multi-Metric Toggle Graph)
-### Ditingkatkan
-- `core/diagnostics/WebProfiler.{h,cpp}`:
-  - Merapikan header topbar (hapus teks CPU/BDS panjang di bawah `mantle spark`).
-  - Menambahkan panel **Metadata ala Spark** dengan 4 sub-tab (`Platform`, `Memory & Disk`, `Optimizer & Hooks`, `Add-ons / Plugins`).
-  - Menambahkan **Multi-Metric Graph** dengan 5 tombol toggle (`CPU (process)`, `CPU (system)`, `TPS`, `MSPT`, `RAM (MiB)`), sumbu ganda kiri/kanan, dan riwayat 60 titik data.
-
-## [1.3.2] - On-Demand Spark Web Viewer Lifecycle (`profiler start` → hidup, `profiler stop` → simpan & mati)
-### Diubah
-- `core/main.cpp`: `mantle profiler start` otomatis menyalakan Web Viewer dan mencetak URL live, sedangkan `mantle profiler stop` menyimpan laporan HTML mandiri ke `mantle/reports/` lalu otomatis mematikan Web Viewer (port tidak terbuka terus saat idle).
-
-## [1.3.1] - Redesign UI 1:1 Spark Asli (Flat Monospace 3 Tab, Call Tree, Hardware Specs) & `mantle web on|off`
-### Diperbaiki & Ditingkatkan
-- `core/diagnostics/WebProfiler.{h,cpp}`: Rombak total Web Viewer menjadi desain datar minimalis *monospace* 1:1 gaya **Spark (`spark.lucko.me`)** dengan 3 tab (`Profiler` dengan *Expandable Call Tree*, `System & Health` dengan model CPU, Physical RAM host, Disk & OS/Kernel, serta `Add-ons & Plugins` yang menyaring pack internal Mojang seperti `@minecraft/*` / `Server Editor` / `offhand_parity`).
-- `core/optimizer/TpsMonitor.{h,cpp}`: Membaca model CPU (`/proc/cpuinfo`), RAM fisik host terpakai/total (`/proc/meminfo`), dan info OS/Kernel (`uname`).
-- `core/main.cpp`: Menambahkan perintah `mantle web on` dan `mantle web off` untuk menyalakan/mematikan Web Viewer langsung dari console.
-
-## [1.3.0] - Mantle Spark Profiler & Live Web Dashboard (with Hexagonal SVG Logo)
-### Ditambahkan
-- `core/optimizer/TpsMonitor.{h,cpp}`: Ring buffer 5 menit (`6000` tick) untuk TPS multi-rentang (`10s / 1m / 5m`), riwayat MSPT 120 tick untuk grafik live, pembacaan CPU% proses & sistem (`/proc/self/stat`, `/proc/stat`, `/proc/loadavg`), serta pemakaian Disk (`statvfs`).
-- `core/diagnostics/WebProfiler.{h,cpp}`:
-  - Pemindai **Add-on (Behavior Packs & Resource Packs)** aktif di world (`manifest.json` + `world_*_packs.json`).
-  - Built-in HTTP server ringan non-blocking (`web_viewer.port`, default `19136`) menyajikan **Mantle Spark Live Web Dashboard** (dark mode, **logo SVG heksagon Mantle + favicon**, grafik MSPT interaktif, Health Cards CPU/RAM/Disk, Breakdown ECS/Dim/Net/Other, tabel Add-on, Plugin Mantle, dan 8 Active Hooks).
-  - Generator laporan HTML mandiri (`mantle/reports/spark-YYYYMMDD-HHMMSS.html`).
-- `core/main.cpp`: Perintah ala Spark: `mantle tps`, `mantle health`, `mantle tickmonitor [ms]`, `mantle profiler start|stop`, dan `mantle web`.
-
-## [1.2.0] - Adaptive Mob Collision (`PushActorsSystem`) & AI Decision (`GoalSelectorSystem`) + Redstone Spike Alert
-### Ditambahkan
-- `core/main.cpp` & `core/config/Config.cpp`:
-  - Hook ke-7: **`PushActorsSystem::tick`** — merem tabrakan fisik *mob farm* padat secara adaptif (Zona Hijau 100%, Zona Kuning 1/2 tick, Zona Merah 1/4 tick).
-  - Hook ke-8: **`GoalSelectorSystem::tick`** — merem evaluasi keputusan AI mob saat server sibuk (Zona Hijau 100%, Zona Kuning 1/2 tick, Zona Merah 1/3 tick).
-  - **Redstone/Chunk Lag Machine Alert**: Smart Spike Alert kini memberi peringatan khusus bila `Dim/Redstone >= 15 ms`.
-  - `mantle stats`: Menampilkan metrik `Push/Goal Skipped` bersama `IdleStroll Skipped` dan `ChunkSaveDeferred` (total **8 Active Hooks** di BDS 1.26).
-
-## [1.1.0] - Smart Idle-Stroll Throttler (`RandomStrollGoal::canUse`) — Hemat Pathfinding Tanpa Bikin Mob Bodoh
-### Ditambahkan
-- `core/main.cpp` & `core/config/Config.{h,cpp}`: Hook ke-6 untuk BDS 1.26 (`RandomStrollGoal::canUse`) yang secara universal mengurangi frekuensi mob jalan-jalan acak (*idle pathfinding*) menjadi 1/3 di Zona Hijau (otomatis 1/6 di Zona Kuning, 1/12 di Zona Merah; dapat diatur lewat `entity_optimizer.idle_stroll_throttle` & `idle_stroll_divisor`), **tanpa menyentuh** `PanicGoal` (kabur saat kena hit), `MeleeAttackGoal`, Iron Golem mengejar zombie, atau AI tempur lainnya.
-- `mantle stats`: Menampilkan metrik real-time `IdleStroll Skipped: X/Y (Z%)` pada mode ECS.
-
-## [1.0.3] - Glibc Allocator Anti-Fragmentation Tuning (`mallopt`) & Hook ke-5 `NetworkSystem::runEvents`
-### Ditambahkan
-- `core/optimizer/MemoryTrimmer.{h,cpp}` & `core/config/Config.{h,cpp}`: Tuning alokator RAM glibc (`M_ARENA_MAX=4`, `M_TRIM_THRESHOLD=128KB`, `M_MMAP_THRESHOLD=128KB`) saat startup untuk menekan fragmentasi heap multi-thread BDS sejak awal (`memory_trim.tune_allocator`).
-- `core/main.cpp`: Hook ke-5 untuk BDS 1.26 (`NetworkSystem::runEvents`) guna memisahkan profil beban **ECS vs Dimension vs Network vs Other** secara real-time di `mantle stats` dan `mantle profile`.
-
-## [1.0.2] - Adaptive ECS Stats & Smart Spike Alert
-### Ditambahkan
-- `core/main.cpp`: Tampilan `mantle stats` adaptif — pada mode ECS BDS 1.26 menampilkan `ECS(avg)`, `Dim(avg)`, dan `ChunkSaveDeferred` alih-alih counter legacy `0/0`; serta **Smart Spike Alert** (maks 1 peringatan per 30 detik saat tick menembus Zona Merah dengan rincian ECS/Dim/RAM + pemicu *async RAM trim*).
-
-## [1.0.1] - Sinkronisasi Metrik RAM (`RssAnon`) dengan Panel Docker/Calagopus & Release Packager
-### Diperbaiki
-- `core/optimizer/TpsMonitor.{h,cpp}`, `core/optimizer/MemoryTrimmer.cpp`, `core/main.cpp`: Metrik RAM utama kini membaca `RssAnon` (RAM privat/heap, cocok langsung dengan indikator **Memory Load** di panel Calagopus/Pterodactyl/Docker) sambil tetap menampilkan `Total RSS` (`VmRSS`) dan `Peak` (`VmHWM`).
-
-### Ditambahkan
-- `build.sh`: Opsi `--release` untuk menghasilkan paket distribusi siap pakai `dist/MantleBDS-v1.0.1-linux-x64.zip` (kompatibel Debian Bookworm `GLIBC 2.34`).
-
-## [1.0.0] - Rilis Stabil: ChunkSaveGuard, Async RAM Trim, Built-in BDS 1.26 Signatures & `mantle info`
-### Ditambahkan
-- `core/hook/HookManager.cpp`: Dukungan relokasi instruksi `CALL rel32` (`E8`) pada trampoline dekat target (`±2GB`).
-- `core/main.cpp`: Hook ke-4 untuk BDS 1.26 (`LevelChunkSaveManager::trySaveChunks`) sebagai **ChunkSaveGuard** (menunda autosave sementara saat Zona Merah maksimal 10 detik demi mencegah *lag spike* tanpa mengorbankan keamanan world) serta perintah baru `mantle info`.
-- `core/optimizer/MemoryTrimmer.{h,cpp}`: Metode `requestTrimAsync()` untuk memicu *background RAM trim* (terbatasi maks 1x/30 detik) saat terjadi transisi ke Zona Merah.
-- `core/config/Config.cpp`: Signature AOB bawaan BDS 1.26 (`1.26-35c6d72d`) otomatis diisikan pada instalasi baru.
-- `build.sh`: Pembaruan label versi ke `v1.0.0` dan opsi `--bookworm` (build Docker `gcc:12-bookworm` siap pakai untuk panel Calagopus/Pterodactyl).
-
-## [1.0.0-rc3] - Diagnostik MSPT P95/Peak RSS, Smart MemoryTrimmer & Log Rotation
-### Ditambahkan
-- `core/optimizer/TpsMonitor.{h,cpp}`: Metrik MSPT `min/avg/p95/max`, pembacaan puncak RAM (`VmHWM`), dan pelacak *uptime* server.
-- `core/optimizer/MemoryTrimmer.{h,cpp}` & `core/config/Config.{h,cpp}`: Laporan delta RAM (`before -> after`, `dihemat X.XX MB`) pada trim manual/otomatis serta opsi `memory_trim.high_watermark_mb` untuk trim adaptif saat RAM tinggi.
-- `core/utils/Logger.cpp`: Rotasi log otomatis di batas 5 MB (`mantle.log` → `mantle.log.1`) agar disk server produksi aman.
-- `core/main.cpp`: Pembaruan tampilan `mantle stats`, `mantle trim`, dan perintah baru `mantle profile` (breakdown avg/max & % beban ECS vs Dimension vs Other + penghitung *lag spike* Kuning/Merah + diagnosis otomatis), banner proporsional (logo heksagon 37-kolom + teks besar `MANTLE`), serta dukungan 3 hook inti BDS 1.26 (`Level::tick`, `EntitySystemsManager::tickEntitySystems`, `Dimension::tick`).
-
-## [1.0.0-rc2] - Hardening Thread-Safety, Crash Safety, Per-Entity Collision Cap & Startup Banner
-### Ditambahkan
-- `core/main.cpp`: Banner + logo ASCII **MANTLE — MantleBDS v1.0.0-rc2 | by ArsyaDev** saat startup (aman di constructor via `fprintf`).
-- `core/hook/HookManager.cpp`: Dukungan relokasi `disp32` untuk instruksi ModRM RIP-relative + alokasi trampoline dekat target (`±2GB`), memungkinkan pemasangan hook `Level::tick` pada binary BDS Mojang asli.
-
-### Diperbaiki
-- `core/console/ConsoleInterceptor.cpp` & `core/optimizer/MemoryTrimmer.cpp`: Memperbaiki `[BUG-009]` server stuck saat di-stop di panel PTY (interposisi `select()`/`poll()` untuk buffer `pendingOut`, normalisasi `\r`/`\r\n` → `\n`, dan sinkronisasi mutex sebelum `cv_.notify_all()`).
-- `core/loader/PluginLoader.cpp`: Memperbaiki `[BUG-005]` double-call `dlerror()` yang bisa memicu SIGSEGV saat `dlopen()` gagal.
-- `core/optimizer/EntityOptimizer.{h,cpp}`: Memperbaiki `[BUG-006]` dengan `std::shared_mutex` untuk *hot-reload* `config_` yang aman lintas thread serta mengubah *collision cap* menjadi per-`entityId` per tick.
-- `core/main.cpp`: Memperbaiki `[BUG-007]` dengan `crashSignalHandler` *async-signal-safe* (`open`/`write`/`close`), urutan shutdown aman (`HookManager::removeAll()` & `EventBus::clear()` sebelum `PluginLoader::unloadAll()`), serta pembaruan `MemoryTrimmer` & `ConsoleInterceptor` saat `mantle reload`.
-- `core/console/ConsoleInterceptor.cpp`: Memperbaiki `[BUG-008]` dengan proteksi `std::mutex` dan *line buffering* parsial (aman untuk pembacaan 1-byte/PTY).
-- `core/hook/HookManager.cpp`: Menetapkan `*originalOut` sebelum patch jump ke target dan mengubah izin trampoline ke `PROT_READ | PROT_EXEC` (W^X).
-- `launcher/main.cpp`: Menghapus stale `LOCK` sebelum melepas `flock` untuk menutup celah TOCTOU.
-- `tests/mock_bds.cpp`: Menambah verifikasi *per-entity collision cap* dan pembacaan `stdin` per-byte.
-
-## [1.0.0-rc1] - Penyelesaian Lengkap Fase 1 s/d Fase 4 + End-to-End Test
-### Ditambahkan
-- **Fase 2 (Core Engine & Diagnostics):**
-  - `core/config/MiniJson.{h,cpp}`: Parser JSON mandiri mendukung object, nested object, array, string, number, boolean.
-  - `core/hook/HookManager.{h,cpp}`: Inline hook engine x86_64 mandiri (decoder panjang instruksi, trampoline, unhook aman, deteksi RIP-relative).
-  - `core/scanner/SignatureScanner.{h,cpp}`: Scanner AOB hex wildcard lewat `/proc/self/maps` + fallback resolusi simbol ELF (`dlsym`).
-  - `core/optimizer/TpsMonitor.{h,cpp}`: Pengukur MSPT/TPS real-time dan RAM RSS aktual (`/proc/self/status`).
-  - `core/console/ConsoleInterceptor.{h,cpp}`: Interposisi POSIX `read()` untuk perintah console `mantle help/stats/reload/trim/plugins` + perintah plugin kustom (Day-1 compatible di semua versi BDS).
-- **Fase 3 (Optimizer & Anti-TPS Drop):**
-  - `core/optimizer/TpsGuard.{h,cpp}`: Sistem pengereman bertahap Zona Hijau/Kuning/Merah.
-  - `core/optimizer/EntityOptimizer.{h,cpp}`: Entity Activation Range (EAR), Collision Cap, dan Addon Safety Filter (`minecraft:` only, `ignored_namespaces`, `nameTag`, `riding/tagged`).
-  - `launcher/main.cpp`: Fitur aman *Stale LevelDB LOCK Cleaner* dengan verifikasi `flock`.
-- **Fase 4 (Plugin Ecosystem):**
-  - `sdk/include/mantle/MantleAPI.h`: C ABI SDK stabil v1 untuk developer plugin eksternal.
-  - `core/events/EventBus.{h,cpp}` & `core/loader/PluginLoader.{h,cpp}`: Pemuat otomatis `mantle/plugins/*.so` dan Event Bus.
-  - `examples/sample_plugin/SamplePlugin.cpp`: Plugin contoh siap pakai (`SamplePlugin.so`).
-- **Pengujian:**
-  - `tests/mock_bds.cpp` & `./build.sh --test`: Uji integrasi otomatis seluruh 4 fase (launcher, injeksi, hook 3 fungsi, EAR + proteksi add-on, collision cap, console commands, plugin loader, dan clean shutdown).
-
-## [0.1.1-alpha] - Perbaikan Escape Sequence & Fix SIGSEGV Constructor
-- Memperbaiki `[BUG-002]` dan `[BUG-003]`, fallback `g++` di `build.sh`, serta verifikasi smoke test awal.
-
-## [0.1.0-alpha] - Inisialisasi Fondasi Fase 1
-- Struktur awal CMake, Launcher `LD_PRELOAD`, Logger, Config, MemoryTrimmer, dan dokumentasi AI Agent.
+Catatan rilis historis (`v1.0.2` dan versi sebelumnya) telah diarsipkan ke [docs/changelog-archive/CHANGELOG-v0-to-v1.0.2.md](docs/changelog-archive/CHANGELOG-v0-to-v1.0.2.md).

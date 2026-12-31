@@ -270,9 +270,7 @@ inline NbtTag NbtTag::makeCompound(NbtCompound v) {
     return NbtTag(NbtTagType::Compound, std::make_shared<NbtCompound>(std::move(v)));
 }
 
-// ============================================================================
 // Internal NBT Wire Codec (DiskLE & NetworkVarInt)
-// ============================================================================
 
 namespace detail {
 

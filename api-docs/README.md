@@ -8,7 +8,7 @@ Selamat datang di referensi teknis lengkap untuk **MantleBDS v1.4.0 (`MantleAPI 
 
 | Header SDK | Bahasa | Isi Utama |
 |---|---|---|
-| `MantleAPI.h` | C11 / C++17 (C ABI) | `MANTLE_API_VERSION = 1`, **27 domain sub-interfaces** (`1305` fungsi), **38 enum**, **189 struct data/konfigurasi/event**, dan **135 callback typedef** (dilengkapi tag `@stability` & `@backend`). |
+| `MantleAPI.h` | C11 / C++17 (C ABI) | `MANTLE_API_VERSION = 1`, **27 domain sub-interfaces** (`1512` fungsi), **45 enum**, **205 struct data/konfigurasi/event**, dan **142 callback typedef** (dilengkapi tag `@stability` & `@backend`). |
 | `MantleAPI.hpp` | C++17 (Header-Only) | Facade `mantle::sdk::Server`, **24 kelas Manager (100% paritas C ABI via `detail/*.hpp`)**, **14 RAII guard (`Scoped*`, termasuk `ScopedConfig`, `ScopedWebSocket`, & `ScopedHttpRoute`)**, dan Builder (`ItemStackBuilder`, `ActionFormBuilder`, `ModalFormBuilder`, `ServiceClient`, `DbParam`). |
 | `MantleCommandBuilder.hpp` | C++17 (Header-Only) | Fluent command & subcommand builder (`CommandBuilder`, `SubcommandBuilder`, `CommandContext`, `ScopedCommand`) dengan parsing argumen bertipe otomatis. |
 | `MantleNbt.hpp` | C++17 (Header-Only) | Pembacaan, pembuatan, dan serialisasi NBT binary & SNBT (`NbtTag`, `NbtCompound`, `NbtList`, `NbtTagType`, `NbtFormat`). |
@@ -39,27 +39,27 @@ flowchart LR
 | Dokumen | Deskripsi |
 |---|---|
 | [01-getting-started.md](01-getting-started.md) | Siklus hidup plugin (`Mantle_GetInfo`, `OnLoad`, `OnPostLoad`, `OnUnload`), setup CMake/g++, validasi ABI, thread-safety, dan keamanan hosting. |
-| [02-types-enums-structs.md](02-types-enums-structs.md) | Referensi lengkap konstanta (`MANTLE_API_VERSION`), 38 enum, 189 struct data/konfigurasi, dan 135 typedef callback. |
-| [03-events-reference.md](03-events-reference.md) | Referensi lengkap `MantleEventApi` (264 fungsi), 113 event struct, 6 level prioritas, pembatalan event, dan `EventManager`/`ScopedListener`. |
+| [02-types-enums-structs.md](02-types-enums-structs.md) | Referensi lengkap konstanta (`MANTLE_API_VERSION`), 43 enum, 200 struct data/konfigurasi, dan 141 typedef callback. |
+| [03-events-reference.md](03-events-reference.md) | Referensi lengkap `MantleEventApi` (275 fungsi), 118 event struct, 6 level prioritas, pembatalan event, dan `EventManager`/`ScopedListener`. |
 | [http-and-world-bridge.md](http-and-world-bridge.md) | Safe World Bridge (`mantle_inspector`, `scriptevent`, `[MANTLE_PLUGIN_MSG]`) dan Web Profiler REST API (`/api/metrics`, `/api/ingest`, `/api/debug`). |
 | [packaging-and-validation.md](packaging-and-validation.md) | Standar bundel `.mpl` (wajib, ZIP + manifest + defaults + auto-install RP/BP), `mantle plugin inspect`, `scripts/mantle_sdk_check.py`, dan `MantlePackApi` (`ctx->packs`). |
 
 ### Referensi 27 Domain API (`domains/`)
 | Dokumen | Domain C ABI (`MantleServerContext`) | Jumlah Fungsi | Stability / Backend | Wrapper C++17 (`MantleAPI.hpp`, 100% Paritas) |
 |---|---|---:|---|---|
-| [domains/players.md](domains/players.md) | `ctx->players` (`MantlePlayerApi`) | 222 | `stable` / `hybrid` | `PlayerManager`, `ItemStackBuilder` |
-| [domains/worlds.md](domains/worlds.md) | `ctx->worlds` (`MantleWorldApi`) | 212 | `stable` / `hybrid` | `WorldManager`, `ScopedChunkSnapshot` |
-| [domains/entities.md](domains/entities.md) | `ctx->entities` (`MantleEntityApi`) | 190 | `stable` / `hybrid` | `EntityManager` |
-| [domains/commands-permissions.md](domains/commands-permissions.md) | `ctx->commands`, `ctx->permissions` | 48 | `stable` / `hybrid`, `pure` | `CommandManager`, `PermissionManager`, `ScopedAttachment` |
-| [domains/ui-scoreboard-text.md](domains/ui-scoreboard-text.md) | `ctx->ui`, `ctx->scoreboard`, `ctx->text` | 80 | `stable` / `hybrid`, `pure` | `UiManager`, `ActionFormBuilder`, `ModalFormBuilder`, `ScopedVirtualChest`, `ScoreboardManager`, `TextFormatter` |
-| [domains/scheduler-services-plugins.md](domains/scheduler-services-plugins.md) | `ctx->scheduler`, `ctx->services`, `ctx->plugins`, `ctx->logger` | 74 | `stable` / `pure` | `Scheduler`, `ScopedTask`, `ServiceManager`, `ScopedService`, `ServiceClient`, `PluginManager`, `ScopedConfig`, `Logger` |
-| [domains/storage-database-http.md](domains/storage-database-http.md) | `ctx->storage`, `ctx->database`, `ctx->http`, `ctx->websocket`, `ctx->httpServer` | 54 | `stable` / `pure` | `StorageManager`, `DatabaseManager`, `ScopedDatabase`, `DbParam`, `HttpClient`, `WebSocketManager`, `ScopedWebSocket`, `HttpServerManager`, `ScopedHttpRoute` |
-| [domains/packets-messenger-recipes.md](domains/packets-messenger-recipes.md) | `ctx->packets`, `ctx->messenger`, `ctx->recipes` | 32 | `stable` / `native`, `hybrid` | `PacketManager`, `ScopedPacketListener`, `MessengerManager`, `ScopedIncomingChannel`, `RecipeManager` |
-| [domains/diagnostics-unsafe.md](domains/diagnostics-unsafe.md) | `ctx->diagnostics`, `ctx->unsafe` | 67 | `stable` / `pure`, `experimental` / `native` | `DiagnosticsManager`, `ScopedProfileSpan`, `UnsafeManager` |
+| [domains/players.md](domains/players.md) | `ctx->players` (`MantlePlayerApi`) | 299 | `stable` / `hybrid` | `PlayerManager`, `ItemStackBuilder` |
+| [domains/worlds.md](domains/worlds.md) | `ctx->worlds` (`MantleWorldApi`) | 244 | `stable` / `hybrid` | `WorldManager`, `ScopedChunkSnapshot` |
+| [domains/entities.md](domains/entities.md) | `ctx->entities` (`MantleEntityApi`) | 200 | `stable` / `hybrid` | `EntityManager` |
+| [domains/commands-permissions.md](domains/commands-permissions.md) | `ctx->commands`, `ctx->permissions` | 55 | `stable` / `hybrid`, `pure` | `CommandManager`, `PermissionManager`, `ScopedAttachment` |
+| [domains/ui-scoreboard-text.md](domains/ui-scoreboard-text.md) | `ctx->ui`, `ctx->scoreboard`, `ctx->text` | 107 | `stable` / `hybrid`, `pure` | `UiManager`, `ActionFormBuilder`, `ModalFormBuilder`, `ScopedVirtualChest`, `ScoreboardManager`, `TextFormatter` |
+| [domains/scheduler-services-plugins.md](domains/scheduler-services-plugins.md) | `ctx->scheduler`, `ctx->services`, `ctx->plugins`, `ctx->logger` | 80 | `stable` / `pure` | `Scheduler`, `ScopedTask`, `ServiceManager`, `ScopedService`, `ServiceClient`, `PluginManager`, `ScopedConfig`, `Logger` |
+| [domains/storage-database-http.md](domains/storage-database-http.md) | `ctx->storage`, `ctx->database`, `ctx->http`, `ctx->websocket`, `ctx->httpServer` | 65 | `stable` / `pure` | `StorageManager`, `DatabaseManager`, `ScopedDatabase`, `DbParam`, `HttpClient`, `WebSocketManager`, `ScopedWebSocket`, `HttpServerManager`, `ScopedHttpRoute` |
+| [domains/packets-messenger-recipes.md](domains/packets-messenger-recipes.md) | `ctx->packets`, `ctx->messenger`, `ctx->recipes` | 34 | `stable` / `native`, `hybrid` | `PacketManager`, `ScopedPacketListener`, `MessengerManager`, `ScopedIncomingChannel`, `RecipeManager` |
+| [domains/diagnostics-unsafe.md](domains/diagnostics-unsafe.md) | `ctx->diagnostics`, `ctx->unsafe` | 69 | `stable` / `pure`, `experimental` / `native` | `DiagnosticsManager`, `ScopedProfileSpan`, `UnsafeManager` |
 | [packaging-and-validation.md](packaging-and-validation.md) | `ctx->packs` (`MantlePackApi`) | 5 | `stable` / `pure` | `PackManager`, `PackInfo` |
-| [domains/worldgen.md](domains/worldgen.md) | `ctx->worldGen` (`MantleWorldGenApi`) | 22 | `stable` / `native` | `WorldGenManager`, `ScopedWorldGenerator`, `ScopedStructureTemplate` |
-| [domains/crypto.md](domains/crypto.md) | `ctx->crypto` (`MantleCryptoApi`) | 10 | `stable` / `pure` | `CryptoManager` |
-| [domains/nbt.md](domains/nbt.md) | `ctx->nbt` (`MantleNbtApi`) | 16 | `stable` / `pure` | `NbtManager` |
+| [domains/worldgen.md](domains/worldgen.md) | `ctx->worldGen` (`MantleWorldGenApi`) | 40 | `stable` / `native` | `WorldGenManager`, `ScopedWorldGenerator`, `ScopedStructureTemplate` |
+| [domains/crypto.md](domains/crypto.md) | `ctx->crypto` (`MantleCryptoApi`) | 15 | `stable` / `pure` | `CryptoManager` |
+| [domains/nbt.md](domains/nbt.md) | `ctx->nbt` (`MantleNbtApi`) | 24 | `stable` / `pure` | `NbtManager` |
 
 ### Referensi C++17 SDK & Utilitas (`cpp-sdk/`)
 | Dokumen | Header | Deskripsi |

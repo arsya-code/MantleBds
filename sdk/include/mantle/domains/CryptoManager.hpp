@@ -91,6 +91,49 @@ public:
         return buf;
     }
 
+    std::string base64UrlEncode(const uint8_t* data, size_t len) const {
+        if (!detail::hasFn(api_, offsetof(MantleCryptoApi, base64UrlEncode), &MantleCryptoApi::base64UrlEncode)) return {};
+        return detail::readCStringTwoCall([this, data, len](char* buf, size_t cap) {
+            return api_->base64UrlEncode(data, len, buf, cap);
+        });
+    }
+
+    std::vector<uint8_t> base64UrlDecode(const std::string& encoded) const {
+        std::vector<uint8_t> out;
+        if (!detail::hasFn(api_, offsetof(MantleCryptoApi, base64UrlDecode), &MantleCryptoApi::base64UrlDecode) || encoded.empty()) return out;
+        const size_t needed = api_->base64UrlDecode(encoded.data(), encoded.size(), nullptr, 0);
+        if (needed == 0) return out;
+        out.resize(needed);
+        const size_t n = api_->base64UrlDecode(encoded.data(), encoded.size(), out.data(), out.size());
+        out.resize(n < out.size() ? n : out.size());
+        return out;
+    }
+
+    std::string hexEncode(const uint8_t* data, size_t len) const {
+        if (!detail::hasFn(api_, offsetof(MantleCryptoApi, hexEncode), &MantleCryptoApi::hexEncode)) return {};
+        return detail::readCStringTwoCall([this, data, len](char* buf, size_t cap) {
+            return api_->hexEncode(data, len, buf, cap);
+        });
+    }
+
+    std::vector<uint8_t> hexDecode(const std::string& hex) const {
+        std::vector<uint8_t> out;
+        if (!detail::hasFn(api_, offsetof(MantleCryptoApi, hexDecode), &MantleCryptoApi::hexDecode) || hex.empty()) return out;
+        const size_t needed = api_->hexDecode(hex.data(), hex.size(), nullptr, 0);
+        if (needed == 0) return out;
+        out.resize(needed);
+        const size_t n = api_->hexDecode(hex.data(), hex.size(), out.data(), out.size());
+        out.resize(n < out.size() ? n : out.size());
+        return out;
+    }
+
+    bool pbkdf2Sha256(const uint8_t* password, size_t passwordLen,
+                      const uint8_t* salt, size_t saltLen,
+                      uint32_t iterations, uint8_t* outKey, size_t keyLen) const {
+        return detail::hasFn(api_, offsetof(MantleCryptoApi, pbkdf2Sha256), &MantleCryptoApi::pbkdf2Sha256) &&
+               api_->pbkdf2Sha256(password, passwordLen, salt, saltLen, iterations, outKey, keyLen);
+    }
+
     const MantleCryptoApi* raw() const { return api_; }
     const MantleCryptoApi* operator->() const { return api_; }
     explicit operator bool() const { return api_ != nullptr; }

@@ -99,6 +99,9 @@ Manajemen objective, skor, display slot (`sidebar`/`list`/`belowname`), dan team
 | `getTeamEntries` | `size_t` | `const char* teamName, MantleStringVisitorCallback cb, void* userData` | - |
 | `getTeamInfo` | `bool` | `const char* teamName, char* outPrefix, size_t prefixSize, char* outSuffix, size_t suffixSize, bool* outFriendlyFire` | - |
 | `isNativeScoreboardPacketsAvailable` | `bool` | `void` | Native Scoreboard/Sidebar Packet Diagnostics |
+| `clearListScore` | `bool` | `void` | Menghapus display scoreboard pada slot `list` (pasangan `setListScore`). |
+| `getTeamList` | `size_t` | `MantleStringVisitorCallback cb, void* userData` | Mendaftar seluruh nama team yang aktif. |
+| `getPlayerTeam` | `size_t` | `const char* entry, char* outTeamName, size_t bufSize` | Two-pass getter untuk membaca nama team dari suatu entry/player. |
 
 ---
 
@@ -304,3 +307,53 @@ const MantleTextApi* raw() const;
 [← Kembali ke Indeks](../README.md)
 ### Cleanup Per-Plugin
 - `clearPluginUi(pluginName)`: menutup seluruh virtual chest / UI milik plugin (`ctx->ui`).
+
+
+---
+
+## VirtualChest Batch/Mirror & Team Options / Custom-Score Sidebar (Append-Only)
+
+### `MantleUiApi`
+| Fungsi | Signature | Deskripsi |
+|---|---|---|
+| `updateVirtualChestSlots` | `bool updateVirtualChestSlots(uint64_t chestId, const int32_t* slots, const MantleItemStack* items, size_t count)` | Memperbarui banyak slot VirtualChest sekaligus dalam satu operasi anti-flicker. |
+| `updateVirtualChestTitle` | `bool updateVirtualChestTitle(uint64_t chestId, const char* newTitle)` | Mengubah judul VirtualChest yang sedang aktif. |
+| `getVirtualChestSlot` | `bool getVirtualChestSlot(uint64_t chestId, int32_t slot, MantleSlotItem* outItem)` | Membaca isi slot VirtualChest saat ini. |
+| `openContainerSilently` | `uint64_t openContainerSilently(const char* playerName, const char* dimension, int32_t x, int32_t y, int32_t z, bool readOnly)` | Membuka tampilan virtual mirror dari kontainer dunia tanpa animasi/suara peti. |
+| `openPlayerInventory` | `uint64_t openPlayerInventory(const char* viewerPlayer, const char* targetPlayer, bool readOnly)` | Membuka virtual mirror inventori player lain (untuk plugin InvSee). |
+| `openPlayerEnderChest` | `uint64_t openPlayerEnderChest(const char* viewerPlayer, const char* targetPlayer, bool readOnly)` | Membuka virtual mirror EnderChest player lain. |
+
+### `MantleScoreboardApi`
+| Fungsi | Signature | Deskripsi |
+|---|---|---|
+| `setTeamPrefix` | `bool setTeamPrefix(const char* teamName, const char* prefix)` | Mengubah prefix team. |
+| `setTeamSuffix` | `bool setTeamSuffix(const char* teamName, const char* suffix)` | Mengubah suffix team. |
+| `setTeamFriendlyFire` | `bool setTeamFriendlyFire(const char* teamName, bool friendlyFire)` | Mengubah status friendly-fire team. |
+| `setTeamOptions` | `bool setTeamOptions(const char* teamName, const MantleTeamOptions* options)` | Mengatur opsi warna, visibilitas nametag, collision rule, dan `seeFriendlyInvisibles` team. |
+| `getTeamOptions` | `bool getTeamOptions(const char* teamName, MantleTeamOptions* outOptions)` | Membaca opsi `MantleTeamOptions` team saat ini. |
+| `setSidebarWithScores` | `bool setSidebarWithScores(const char* playerName, const char* title, const MantleSidebarEntry* entries, size_t entryCount, bool ascending)` | Menampilkan sidebar dengan angka skor kustom dan urutan ascending/descending. |
+
+
+---
+
+## Wave 2 Fase W2-1: Sidebar Title, Per-Viewer BelowName/ListScore & VirtualChest/BossBar Symmetry (Append-Only)
+
+### Scoreboard (`ctx->scoreboard`)
+| Fungsi | Signature | Deskripsi |
+|---|---|---|
+| `updateSidebarTitle` | `bool updateSidebarTitle(const char* playerName, const char* newTitle)` | Memperbarui judul sidebar player tanpa mengirim ulang baris secara manual. |
+| `setBelowNameFor` | `bool setBelowNameFor(const char* viewerPlayer, const char* objective, const char* displayName)` | Mengatur tampilan BelowName khusus per-viewer. |
+| `clearBelowNameFor` | `bool clearBelowNameFor(const char* viewerPlayer)` | Menghapus override BelowName per-viewer. |
+| `setListScoreFor` | `bool setListScoreFor(const char* viewerPlayer, const char* objective, const char* displayName, bool ascending)` | Mengatur tampilan ListScore khusus per-viewer. |
+| `clearListScoreFor` | `bool clearListScoreFor(const char* viewerPlayer)` | Menghapus override ListScore per-viewer. |
+
+### UI (`ctx->ui`)
+| Fungsi | Signature | Deskripsi |
+|---|---|---|
+| `getOpenVirtualChestId` | `uint64_t getOpenVirtualChestId(const char* playerName)` | Mengembalikan ID VirtualChest yang sedang dibuka oleh player (`0` jika tidak ada). |
+| `isVirtualChestOpen` | `bool isVirtualChestOpen(const char* playerName)` | Memeriksa apakah player sedang membuka VirtualChest. |
+| `hasBossBar` | `bool hasBossBar(const char* playerName, const char* barId)` | Memeriksa apakah player memiliki BossBar aktif dengan `barId` tersebut. |
+| `getPlayerBossBars` | `size_t getPlayerBossBars(const char* playerName, MantleStringVisitorCallback cb, void* userData)` | Mengenumerasi seluruh ID BossBar aktif untuk player. |
+| `setBossBarOverlay` | `bool setBossBarOverlay(const char* playerName, const char* barId, int32_t overlay)` | Mengatur gaya overlay/notches (`MantleBossBarOverlay`) BossBar player. |
+| `openAnvilInput` | `uint64_t openAnvilInput(const char* playerName, const char* title, const char* defaultText, MantleAnvilInputCallback onSubmit, void* userData, MantleDestroyUserDataFn destroyUserData)` | Membuka Virtual Anvil text-input GUI (`ContainerOpenPacket` tipe `ANVIL = 5`) dengan callback submit teks. |
+| `openPlayerArmorView` | `uint64_t openPlayerArmorView(const char* viewerPlayer, const char* targetPlayer, bool readOnly)` | Membuka virtual mirror 27-slot untuk inspeksi armor (slot 0..3) & offhand (slot 4) milik player target. |

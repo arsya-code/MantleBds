@@ -372,3 +372,126 @@ MantleItemStack build() const;
 - `getSlotItemMetadataJson(playerName, container, slot, outBuf, bufSize)`: membaca metadata penuh item (lore, enchant, keepOnDeath, lockMode, customTagJson, nbtBase64).
 - `getSlotItemCustomTagJson(playerName, container, slot, outBuf, bufSize)`: membaca `customTagJson` penuh tanpa pemotongan.
 - `getSlotItemNbtBase64(playerName, container, slot, outBuf, bufSize)`: membaca `nbtBase64` penuh tanpa pemotongan.
+- `getInputPermissions(playerName, outEnabledMask)`: membaca bitmask `MantleInputPermission` aktif milik player.
+- `isPlayerFireImmune(playerName)` / `isPlayerFreezeImmune(playerName)`: membaca status imunitas api/beku player.
+- `getPlayerRegenMultiplier(playerName)` / `getPlayerMaxAir(playerName)` / `getCameraTargetEntity(playerName)`: getter simetris untuk regen multiplier, kapasitas udara maksimum, dan target kamera player.
+
+
+---
+
+## Async Teleport, Visibility Symmetry & Offline/Ban Inspection (Append-Only)
+
+| Fungsi | Signature | Deskripsi |
+|---|---|---|
+| `teleportAsync` | `bool teleportAsync(const char* playerName, const char* dimension, double x, double y, double z, float yaw, float pitch, MantleTeleportAsyncCallback cb, void* userData, MantleDestroyUserDataFn destroyUserData)` | Melakukan preload chunk target sebelum memindahkan player, lalu memanggil callback saat selesai. |
+| `canSeePlayer` | `bool canSeePlayer(const char* viewerPlayer, const char* targetPlayer)` | Getter simetris untuk `hidePlayerFrom`. |
+| `canSeeEntity` | `bool canSeeEntity(const char* viewerPlayer, int64_t entityUniqueId)` | Getter simetris untuk `hideEntityFrom`. |
+| `isPlayerListed` | `bool isPlayerListed(const char* targetPlayer, const char* viewerPlayer)` | Getter simetris untuk `setPlayerListed`. |
+| `getOfflinePlayerLocation` | `bool getOfflinePlayerLocation(const char* nameOrXuid, char* outDim, size_t dimSize, double* outX, double* outY, double* outZ)` | Mengambil dimensi dan posisi terakhir yang tercatat untuk player online maupun offline. |
+| `getBanInfo` | `bool getBanInfo(const char* nameOrXuidOrIp, MantleBanInfo* outInfo)` | Mengambil detail ban aktif (`target`, `reason`, `source`, `createdAtEpochSec`, `expiresAtEpochSec`, `isIpBan`). |
+| `getKnownPlayers` | `size_t getKnownPlayers(MantleStringVisitorCallback cb, void* userData)` | Mengenumerasi seluruh pemain yang pernah tercatat pada identity cache dan pemain online saat ini. |
+
+
+---
+
+## Per-Viewer NameTag, Pre-Login Inventory Mask & EnderChest Slot APIs (Append-Only)
+
+| Fungsi | Signature | Deskripsi |
+|---|---|---|
+| `setNameTagFor` | `bool setNameTagFor(const char* targetPlayer, const char* viewerPlayer, const char* nameTag)` | Menetapkan override nametag `targetPlayer` khusus bagi `viewerPlayer`. |
+| `clearNameTagFor` | `bool clearNameTagFor(const char* targetPlayer, const char* viewerPlayer)` | Menghapus override nametag per-viewer. |
+| `getNameTagFor` | `size_t getNameTagFor(const char* targetPlayer, const char* viewerPlayer, char* outBuf, size_t bufSize)` | Mengambil override nametag per-viewer (pola two-pass buffer). |
+| `setInventoryHidden` | `bool setInventoryHidden(const char* playerName, bool hidden)` | Menyembunyikan inventori sebelum login (AuthMe) dan memulihkan via `syncInventory` saat `hidden=false`. |
+| `isInventoryHidden` | `bool isInventoryHidden(const char* playerName)` | Getter simetris untuk `setInventoryHidden`. |
+| `getEnderChestSlot` | `bool getEnderChestSlot(const char* playerName, int32_t slot, MantleSlotItem* outItem)` | Membaca isi slot EnderChest (`0..26`) milik player. |
+| `setEnderChestSlot` | `bool setEnderChestSlot(const char* playerName, int32_t slot, const MantleItemStack* item)` | Menulis/mengosongkan slot EnderChest (`0..26`) dan menyinkronkan via `replaceitem entity ... slot.enderchest`. |
+| `getEnderChestContents` | `size_t getEnderChestContents(const char* playerName, MantleSlotItem* out27, size_t maxCount)` | Membaca seluruh 27 slot EnderChest milik player. |
+| `setEnderChestContents` | `bool setEnderChestContents(const char* playerName, const MantleItemStack* items, size_t count)` | Menimpa seluruh 27 slot EnderChest sekaligus. |
+| `clearEnderChest` | `bool clearEnderChest(const char* playerName)` | Mengosongkan seluruh 27 slot EnderChest milik player. |
+
+
+---
+
+## Safe Offline Inventory & EnderChest Snapshot / Pending-Sync Queue (Append-Only)
+
+| Fungsi | Signature | Deskripsi |
+|---|---|---|
+| `getOfflinePlayerInventory` | `size_t getOfflinePlayerInventory(const char* nameOrXuid, MantleSlotItem* out36, size_t maxCount)` | Membaca snapshot 36 slot inventori utama terakhir dari pemain online maupun offline. |
+| `setOfflinePlayerInventory` | `bool setOfflinePlayerInventory(const char* nameOrXuid, const MantleItemStack* items, size_t count)` | Memperbarui inventori pemain (langsung jika online, atau masuk antrean pending-sync jika offline). |
+| `getOfflinePlayerEnderChest` | `size_t getOfflinePlayerEnderChest(const char* nameOrXuid, MantleSlotItem* out27, size_t maxCount)` | Membaca snapshot 27 slot EnderChest terakhir dari pemain online maupun offline. |
+| `setOfflinePlayerEnderChest` | `bool setOfflinePlayerEnderChest(const char* nameOrXuid, const MantleItemStack* items, size_t count)` | Memperbarui EnderChest pemain (langsung jika online, atau masuk antrean pending-sync jika offline). |
+| `hasPendingOfflineInventory` | `bool hasPendingOfflineInventory(const char* nameOrXuid)` | Memeriksa apakah pemain offline memiliki perubahan inventori/EnderChest tertunda. |
+
+
+---
+
+## Wave 2 Fase W2-1: UUID Identity, IP Ban, Offline State, Item/Book/Shulker & Filtered Broadcast (Append-Only)
+
+| Fungsi | Signature | Deskripsi |
+|---|---|---|
+| `getUuidByName` | `size_t getUuidByName(const char* playerName, char* outBuf, size_t bufSize)` | Two-pass lookup UUID dari nama player (online & cache). |
+| `getNameByUuid` | `size_t getNameByUuid(const char* uuid, char* outBuf, size_t bufSize)` | Two-pass lookup nama player dari UUID. |
+| `getXuidByUuid` | `size_t getXuidByUuid(const char* uuid, char* outBuf, size_t bufSize)` | Two-pass lookup XUID player dari UUID. |
+| `getIpBanList` | `size_t getIpBanList(MantleStringVisitorCallback cb, void* userData)` | Mengenumerasi daftar IP yang sedang di-ban. |
+| `unbanIp` | `bool unbanIp(const char* ipAddress)` | Mencabut ban IP tertentu. |
+| `getOfflinePlayerState` | `bool getOfflinePlayerState(const char* nameOrXuid, MantleOfflinePlayerState* outState)` | Membaca gamemode, XP, dan lokasi respawn terakhir player (online maupun offline). |
+| `getSlotItemLore` | `size_t getSlotItemLore(const char* playerName, MantleInventorySlotType container, int32_t slot, char* outBuf, size_t bufSize)` | Membaca JSON array lore item pada slot tertentu. |
+| `setSlotItemLore` | `bool setSlotItemLore(const char* playerName, MantleInventorySlotType container, int32_t slot, const char* const* loreLines, size_t lineCount)` | Menetapkan baris lore item pada slot tertentu. |
+| `getSlotItemEnchants` | `size_t getSlotItemEnchants(const char* playerName, MantleInventorySlotType container, int32_t slot, char* outBuf, size_t bufSize)` | Membaca JSON array enchant `[{"id","level"}]` pada slot tertentu. |
+| `setSlotItemEnchants` | `bool setSlotItemEnchants(const char* playerName, MantleInventorySlotType container, int32_t slot, const MantleItemEnchantment* enchants, size_t enchantCount)` | Menetapkan daftar enchant pada slot tertentu. |
+| `setSlotItemDurability` | `bool setSlotItemDurability(const char* playerName, MantleInventorySlotType container, int32_t slot, int32_t damage)` | Mengatur damage/durability item pada slot tertentu. |
+| `getItemMaxDurability` | `int32_t getItemMaxDurability(const char* itemId)` | Mengembalikan durability maksimum item vanilla (mis. `diamond_sword=1561`, `netherite_pickaxe=2031`). |
+| `getBookContents` | `size_t getBookContents(const char* playerName, int32_t slot, char* outTitle, size_t titleSize, char* outAuthor, size_t authorSize, char* outPagesJson, size_t pagesSize)` | Membaca judul, penulis, dan halaman JSON buku pada slot inventory. |
+| `setBookContents` | `bool setBookContents(const char* playerName, int32_t slot, const char* title, const char* author, const char* pagesJson)` | Menetapkan judul, penulis, dan halaman JSON buku pada slot inventory. |
+| `getShulkerBoxItems` | `size_t getShulkerBoxItems(const char* playerName, int32_t slot, MantleSlotItem* out27, size_t maxCount)` | Membaca isi hingga 27 slot Shulker Box pada slot inventory. |
+| `setShulkerBoxItems` | `bool setShulkerBoxItems(const char* playerName, int32_t slot, const MantleItemStack* items, size_t count)` | Mengatur isi hingga 27 slot Shulker Box pada slot inventory. |
+| `broadcastMessageExcept` | `bool broadcastMessageExcept(const char* message, const char* const* excludedPlayers, size_t excludedCount)` | Mengirim pesan broadcast ke seluruh player online kecuali daftar `excludedPlayers`. |
+
+
+---
+
+## Wave 3: Visibility List Symmetry, Filtered Toast & Offline Armor/Offhand (Append-Only)
+
+| Fungsi | Signature | Deskripsi |
+|---|---|---|
+| `getHiddenPlayersFor` | `size_t getHiddenPlayersFor(const char* viewerPlayer, MantleStringVisitorCallback cb, void* userData)` | Mengenumerasi daftar player yang disembunyikan dari `viewerPlayer`. |
+| `getViewersHidingPlayer` | `size_t getViewersHidingPlayer(const char* targetPlayer, MantleStringVisitorCallback cb, void* userData)` | Mengenumerasi daftar viewer yang sedang menyembunyikan `targetPlayer`. |
+| `broadcastToastExcept` | `bool broadcastToastExcept(const char* title, const char* body, const char* const* excludedPlayers, size_t excludedCount)` | Mengirim toast ke seluruh player online kecuali daftar `excludedPlayers`. |
+| `getOfflinePlayerArmor` | `size_t getOfflinePlayerArmor(const char* nameOrXuid, MantleSlotItem* out4, size_t maxCount)` | Membaca 4 slot armor terakhir dari player (online maupun offline). |
+| `setOfflinePlayerArmor` | `bool setOfflinePlayerArmor(const char* nameOrXuid, const MantleItemStack* items, size_t count)` | Memperbarui 4 slot armor player (langsung jika online, atau antrean pending-sync jika offline). |
+| `getOfflinePlayerOffhand` | `bool getOfflinePlayerOffhand(const char* nameOrXuid, MantleSlotItem* outItem)` | Membaca item offhand terakhir dari player (online maupun offline). |
+| `setOfflinePlayerOffhand` | `bool setOfflinePlayerOffhand(const char* nameOrXuid, const MantleItemStack* item)` | Memperbarui item offhand player (langsung jika online, atau antrean pending-sync jika offline). |
+
+---
+
+## Effect Enumeration, State Symmetry, Tags, Motion, Combat, Spatial Queries & Bulk Controls (Append-Only)
+
+| Fungsi | Signature | Deskripsi |
+|---|---|---|
+| `getEffects` | `size_t getEffects(const char* playerName, MantleEffectInfo* outArray, size_t maxCount)` | Mengenumerasi daftar status effect aktif pada player (two-pass size query). |
+| `isOnline` | `bool isOnline(const char* nameOrXuid)` | Mengecek apakah player (nama atau XUID) sedang online tanpa alokasi `MantlePlayerState`. |
+| `getOnlinePlayerCount` | `size_t getOnlinePlayerCount(void)` | Mengembalikan jumlah player online saat ini. |
+| `getViewDistance` | `int32_t getViewDistance(const char* playerName)` | Membaca chunk render radius per-player (simetri `setViewDistance`, yang juga mengirim `ChunkRadiusUpdatedPacket` ID 70). |
+| `getScale` | `float getScale(const char* playerName)` | Membaca skala entitas player terakhir (simetri `setScale`). |
+| `isImmobile` | `bool isImmobile(const char* playerName)` | Mengecek apakah input gerak player sedang dikunci (simetri `setImmobile`). |
+| `isInvisible` | `bool isInvisible(const char* playerName)` | Mengecek status invisibility player (simetri `setInvisible`). |
+| `getCompassTarget` | `bool getCompassTarget(const char* playerName, int32_t* outX, int32_t* outY, int32_t* outZ)` | Membaca koordinat target kompas player (simetri `setCompassTarget`). |
+| `isSleepingIgnored` | `bool isSleepingIgnored(const char* playerName)` | Mengecek apakah player diabaikan saat perhitungan tidur malam (simetri `setSleepingIgnored`). |
+| `isPlayerVisualFire` | `bool isPlayerVisualFire(const char* playerName)` | Mengecek status visual fire player (simetri `setPlayerVisualFire`). |
+| `addTag` | `bool addTag(const char* playerName, const char* tag)` | Menambahkan scoreboard tag ke player via JS Bridge (`@minecraft/server` `1.17.0`). |
+| `removeTag` | `bool removeTag(const char* playerName, const char* tag)` | Menghapus scoreboard tag dari player. |
+| `hasTag` | `bool hasTag(const char* playerName, const char* tag)` | Mengecek apakah player memiliki tag tertentu. |
+| `getTags` | `size_t getTags(const char* playerName, MantleStringVisitorCallback cb, void* userData)` | Mengenumerasi seluruh scoreboard tag milik player. |
+| `setVelocity` | `bool setVelocity(const char* playerName, float vx, float vy, float vz)` | Mengirim kecepatan gerak 3D ke player melalui `SetActorMotionPacket` (ID 40) atau fallback `applyImpulse`. |
+| `setRotation` | `bool setRotation(const char* playerName, float yaw, float pitch)` | Mengubah arah pandang (`yaw`, `pitch`) player secara in-place tanpa full teleport. |
+| `damage` | `bool damage(const char* playerName, float amount, const char* cause, const char* attackerName)` | Memberikan damage langsung ke player dengan penyebab & penyerang opsional. |
+| `kill` | `bool kill(const char* playerName)` | Membunuh player secara langsung. |
+| `setOnFire` | `bool setOnFire(const char* playerName, int32_t seconds, bool useEffects)` | Membakar player selama `seconds` detik. |
+| `extinguishFire` | `bool extinguishFire(const char* playerName)` | Memadamkan api pada player. |
+| `getPlayersInRadius` | `size_t getPlayersInRadius(const char* dimension, double x, double y, double z, double radius, MantlePlayerState* outArray, size_t maxCount)` | Mengembalikan daftar player online dalam radius tertentu di suatu dimensi (two-pass). |
+| `getNearestPlayer` | `bool getNearestPlayer(const char* dimension, double x, double y, double z, double maxRadius, MantlePlayerState* outState)` | Mencari player online terdekat dari titik `(x, y, z)` (`maxRadius <= 0` = tanpa batas). |
+| `broadcastActionBarExcept` | `bool broadcastActionBarExcept(const char* message, const char* const* excludedPlayers, size_t excludedCount)` | Mengirim action bar ke seluruh player online kecuali `excludedPlayers`. |
+| `broadcastTitleExcept` | `bool broadcastTitleExcept(const char* title, const char* subtitle, int fadeInTicks, int stayTicks, int fadeOutTicks, const char* const* excludedPlayers, size_t excludedCount)` | Mengirim title/subtitle ke seluruh player online kecuali `excludedPlayers`. |
+| `broadcastSoundExcept` | `bool broadcastSoundExcept(const char* soundId, float volume, float pitch, const char* const* excludedPlayers, size_t excludedCount)` | Memutar suara ke seluruh player online kecuali `excludedPlayers`. |
+| `kickAll` | `size_t kickAll(const char* reason)` | Mengeluarkan seluruh player online dengan alasan tertentu; mengembalikan jumlah yang dikeluarkan. |
+| `transferAll` | `size_t transferAll(const char* host, uint16_t port)` | Memindahkan seluruh player online ke server tujuan `(host, port)`; mengembalikan jumlah yang dipindahkan. |

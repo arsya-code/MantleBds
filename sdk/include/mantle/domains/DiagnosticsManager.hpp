@@ -4,7 +4,7 @@
 
 namespace mantle::sdk {
 
-// RAII Guard untuk Spark Profile Span (API-U96 / API-U108)
+// RAII Guard untuk Spark Profile Span
 class ScopedProfileSpan {
 public:
     ScopedProfileSpan(const MantleDiagnosticsApi* api, const std::string& pluginName, const std::string& spanName)

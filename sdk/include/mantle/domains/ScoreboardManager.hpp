@@ -155,6 +155,98 @@ public:
         return api_->setDisplaySlot(slotName.c_str(), objective.c_str(), ascending);
     }
 
+    bool clearListScore() const {
+        if (!detail::hasFn(api_, offsetof(MantleScoreboardApi, clearListScore), &MantleScoreboardApi::clearListScore)) return false;
+        return api_->clearListScore();
+    }
+
+    std::vector<std::string> getTeamList() const {
+        std::vector<std::string> out;
+        if (!detail::hasFn(api_, offsetof(MantleScoreboardApi, getTeamList), &MantleScoreboardApi::getTeamList)) return out;
+        api_->getTeamList(&detail::collectStringVisitor, &out);
+        return out;
+    }
+
+    std::string getPlayerTeam(const std::string& entry) const {
+        if (!detail::hasFn(api_, offsetof(MantleScoreboardApi, getPlayerTeam), &MantleScoreboardApi::getPlayerTeam)) return {};
+        return detail::readCStringTwoCall([this, &entry](char* buf, size_t cap) {
+            return api_->getPlayerTeam(entry.c_str(), buf, cap);
+        });
+    }
+
+    bool setTeamPrefix(const std::string& teamName, const std::string& prefix) const {
+        if (!detail::hasFn(api_, offsetof(MantleScoreboardApi, setTeamPrefix), &MantleScoreboardApi::setTeamPrefix)) return false;
+        return api_->setTeamPrefix(teamName.c_str(), prefix.c_str());
+    }
+
+    bool setTeamSuffix(const std::string& teamName, const std::string& suffix) const {
+        if (!detail::hasFn(api_, offsetof(MantleScoreboardApi, setTeamSuffix), &MantleScoreboardApi::setTeamSuffix)) return false;
+        return api_->setTeamSuffix(teamName.c_str(), suffix.c_str());
+    }
+
+    bool setTeamFriendlyFire(const std::string& teamName, bool friendlyFire) const {
+        if (!detail::hasFn(api_, offsetof(MantleScoreboardApi, setTeamFriendlyFire), &MantleScoreboardApi::setTeamFriendlyFire)) return false;
+        return api_->setTeamFriendlyFire(teamName.c_str(), friendlyFire);
+    }
+
+    bool setTeamOptions(const std::string& teamName, const MantleTeamOptions& options) const {
+        if (!detail::hasFn(api_, offsetof(MantleScoreboardApi, setTeamOptions), &MantleScoreboardApi::setTeamOptions)) return false;
+        MantleTeamOptions copy = options;
+        if (copy.structSize == 0) copy.structSize = sizeof(MantleTeamOptions);
+        return api_->setTeamOptions(teamName.c_str(), &copy);
+    }
+
+    std::optional<MantleTeamOptions> getTeamOptions(const std::string& teamName) const {
+        if (!detail::hasFn(api_, offsetof(MantleScoreboardApi, getTeamOptions), &MantleScoreboardApi::getTeamOptions)) return std::nullopt;
+        MantleTeamOptions opts{};
+        opts.structSize = sizeof(MantleTeamOptions);
+        if (!api_->getTeamOptions(teamName.c_str(), &opts)) return std::nullopt;
+        return opts;
+    }
+
+    bool setSidebarWithScores(const std::string& playerName, const std::string& title,
+                              const std::vector<std::pair<std::string, int32_t>>& entries,
+                              bool ascending = false) const {
+        if (!detail::hasFn(api_, offsetof(MantleScoreboardApi, setSidebarWithScores), &MantleScoreboardApi::setSidebarWithScores)) return false;
+        std::vector<MantleSidebarEntry> cEntries;
+        cEntries.reserve(entries.size());
+        for (const auto& kv : entries) {
+            MantleSidebarEntry e{};
+            e.structSize = sizeof(MantleSidebarEntry);
+            e.text = kv.first.c_str();
+            e.score = kv.second;
+            cEntries.push_back(e);
+        }
+        return api_->setSidebarWithScores(playerName.c_str(), title.c_str(),
+                                          cEntries.empty() ? nullptr : cEntries.data(), cEntries.size(), ascending);
+    }
+
+    bool updateSidebarTitle(const std::string& playerName, const std::string& newTitle) const {
+        if (!detail::hasFn(api_, offsetof(MantleScoreboardApi, updateSidebarTitle), &MantleScoreboardApi::updateSidebarTitle)) return false;
+        return api_->updateSidebarTitle(playerName.c_str(), newTitle.c_str());
+    }
+
+    bool setBelowNameFor(const std::string& viewerPlayer, const std::string& objective, const std::string& displayName) const {
+        if (!detail::hasFn(api_, offsetof(MantleScoreboardApi, setBelowNameFor), &MantleScoreboardApi::setBelowNameFor)) return false;
+        return api_->setBelowNameFor(viewerPlayer.c_str(), objective.c_str(), displayName.c_str());
+    }
+
+    bool clearBelowNameFor(const std::string& viewerPlayer) const {
+        if (!detail::hasFn(api_, offsetof(MantleScoreboardApi, clearBelowNameFor), &MantleScoreboardApi::clearBelowNameFor)) return false;
+        return api_->clearBelowNameFor(viewerPlayer.c_str());
+    }
+
+    bool setListScoreFor(const std::string& viewerPlayer, const std::string& objective, const std::string& displayName,
+                         bool ascending = false) const {
+        if (!detail::hasFn(api_, offsetof(MantleScoreboardApi, setListScoreFor), &MantleScoreboardApi::setListScoreFor)) return false;
+        return api_->setListScoreFor(viewerPlayer.c_str(), objective.c_str(), displayName.c_str(), ascending);
+    }
+
+    bool clearListScoreFor(const std::string& viewerPlayer) const {
+        if (!detail::hasFn(api_, offsetof(MantleScoreboardApi, clearListScoreFor), &MantleScoreboardApi::clearListScoreFor)) return false;
+        return api_->clearListScoreFor(viewerPlayer.c_str());
+    }
+
     const MantleScoreboardApi* raw() const { return api_; }
     const MantleScoreboardApi* operator->() const { return api_; }
     explicit operator bool() const { return api_ != nullptr; }

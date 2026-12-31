@@ -211,6 +211,7 @@ for (const auto& ent : nearby) {
 | `resetAttribute` | `bool` | `int64_t uniqueId, const char* attrName` | - |
 | `getEntitySpeed` | `double` | `int64_t uniqueId` | - |
 | `isEntityMoving` | `bool` | `int64_t uniqueId` | - |
+| `getScoreboardTags` | `size_t` | `int64_t uniqueId, MantleStringVisitorCallback cb, void* userData` | Mengiterasi seluruh scoreboard tag pada entity (pasangan `addScoreboardTag`/`removeScoreboardTag`). |
 
 ---
 
@@ -296,3 +297,28 @@ float z = 0.0f;
 ---
 
 [← Kembali ke Indeks](../README.md)
+
+
+---
+
+## Per-Viewer Floating Text / Hologram Controls (Append-Only)
+
+| Fungsi | Signature | Deskripsi |
+|---|---|---|
+| `moveFloatingText` | `bool moveFloatingText(int64_t holoId, const char* dimension, double x, double y, double z)` | Memindahkan posisi hologram ke dimensi/koordinat baru. |
+| `showFloatingTextTo` | `bool showFloatingTextTo(int64_t holoId, const char* viewerPlayer)` | Menampilkan kembali hologram ke viewer tertentu. |
+| `hideFloatingTextFrom` | `bool hideFloatingTextFrom(int64_t holoId, const char* viewerPlayer)` | Menyembunyikan hologram dari viewer tertentu tanpa menghapus hologram global. |
+| `updateFloatingTextFor` | `bool updateFloatingTextFor(int64_t holoId, const char* viewerPlayer, const char* text)` | Menetapkan teks hologram khusus untuk satu viewer (mendukung placeholder per-player). |
+
+
+---
+
+## Wave 2 Fase W2-1: Floating Text Lifecycle & Cleanup (Append-Only)
+
+| Fungsi | Signature | Deskripsi |
+|---|---|---|
+| `getFloatingTextInfo` | `bool getFloatingTextInfo(int64_t holoId, MantleFloatingTextInfo* outInfo)` | Membaca informasi hologram aktif (`dimension`, posisi, `text`, `ownerPlugin`, `visible`). |
+| `listFloatingTexts` | `size_t listFloatingTexts(int64_t* outIds, size_t maxCount)` | Mengambil daftar seluruh ID hologram aktif (two-pass). |
+| `clearPluginFloatingTexts` | `size_t clearPluginFloatingTexts(const char* pluginName)` | Hot-reload cleanup seluruh hologram milik plugin tertentu. |
+| `setFloatingTextScale` | `bool setFloatingTextScale(int64_t holoId, float scale)` | Mengatur skala tampilan hologram secara live (`SetActorDataPacket` key `38`). |
+| `setFloatingTextClickable` | `bool setFloatingTextClickable(int64_t holoId, float hitboxWidth, float hitboxHeight)` | Mengatur ukuran hitbox klik hologram (`SetActorDataPacket` keys `53`/`54`, terhubung ke `onFakeEntityInteract`). |

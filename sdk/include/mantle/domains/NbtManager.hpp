@@ -91,6 +91,47 @@ public:
             return api_->toJson(handle_, buf, cap);
         });
     }
+    std::vector<std::string> listKeys() const {
+        std::vector<std::string> out;
+        if (handle_ == 0 || !detail::hasFn(api_, offsetof(MantleNbtApi, listKeys), &MantleNbtApi::listKeys)) return out;
+        api_->listKeys(handle_, &detail::collectStringVisitor, &out);
+        return out;
+    }
+    int32_t getTagType(const std::string& key) const {
+        if (handle_ == 0 || !detail::hasFn(api_, offsetof(MantleNbtApi, getTagType), &MantleNbtApi::getTagType)) return -1;
+        return api_->getTagType(handle_, key.c_str());
+    }
+    bool setBool(const std::string& key, bool value) const {
+        return handle_ != 0 && detail::hasFn(api_, offsetof(MantleNbtApi, setBool), &MantleNbtApi::setBool) &&
+               api_->setBool(handle_, key.c_str(), value);
+    }
+    bool getBool(const std::string& key, bool defaultValue = false) const {
+        if (handle_ == 0 || !detail::hasFn(api_, offsetof(MantleNbtApi, getBool), &MantleNbtApi::getBool)) return defaultValue;
+        return api_->getBool(handle_, key.c_str(), defaultValue);
+    }
+    bool setByteArray(const std::string& key, const std::vector<uint8_t>& data) const {
+        return handle_ != 0 && detail::hasFn(api_, offsetof(MantleNbtApi, setByteArray), &MantleNbtApi::setByteArray) &&
+               api_->setByteArray(handle_, key.c_str(), data.empty() ? nullptr : data.data(), data.size());
+    }
+    std::vector<uint8_t> getByteArray(const std::string& key) const {
+        if (handle_ == 0 || !detail::hasFn(api_, offsetof(MantleNbtApi, getByteArray), &MantleNbtApi::getByteArray)) return {};
+        const size_t need = api_->getByteArray(handle_, key.c_str(), nullptr, 0);
+        if (need == 0) return {};
+        std::vector<uint8_t> out(need);
+        const size_t written = api_->getByteArray(handle_, key.c_str(), out.data(), out.size());
+        out.resize(written < out.size() ? written : out.size());
+        return out;
+    }
+    bool setCompound(const std::string& key, uint64_t childHandle) const {
+        return handle_ != 0 && detail::hasFn(api_, offsetof(MantleNbtApi, setCompound), &MantleNbtApi::setCompound) &&
+               api_->setCompound(handle_, key.c_str(), childHandle);
+    }
+    ScopedNbt getCompound(const std::string& key) const {
+        if (handle_ == 0 || !detail::hasFn(api_, offsetof(MantleNbtApi, getCompound), &MantleNbtApi::getCompound)) {
+            return ScopedNbt();
+        }
+        return ScopedNbt(api_, api_->getCompound(handle_, key.c_str()));
+    }
 
 private:
     const MantleNbtApi* api_ = nullptr;
@@ -164,6 +205,47 @@ public:
     }
     size_t clearPluginTags(const std::string& pluginName) const {
         return (api_ && api_->clearPluginTags) ? api_->clearPluginTags(pluginName.c_str()) : 0;
+    }
+    std::vector<std::string> listKeys(uint64_t handle) const {
+        std::vector<std::string> out;
+        if (handle == 0 || !detail::hasFn(api_, offsetof(MantleNbtApi, listKeys), &MantleNbtApi::listKeys)) return out;
+        api_->listKeys(handle, &detail::collectStringVisitor, &out);
+        return out;
+    }
+    int32_t getTagType(uint64_t handle, const std::string& key) const {
+        if (handle == 0 || !detail::hasFn(api_, offsetof(MantleNbtApi, getTagType), &MantleNbtApi::getTagType)) return -1;
+        return api_->getTagType(handle, key.c_str());
+    }
+    bool setBool(uint64_t handle, const std::string& key, bool value) const {
+        return handle != 0 && detail::hasFn(api_, offsetof(MantleNbtApi, setBool), &MantleNbtApi::setBool) &&
+               api_->setBool(handle, key.c_str(), value);
+    }
+    bool getBool(uint64_t handle, const std::string& key, bool defaultValue = false) const {
+        if (handle == 0 || !detail::hasFn(api_, offsetof(MantleNbtApi, getBool), &MantleNbtApi::getBool)) return defaultValue;
+        return api_->getBool(handle, key.c_str(), defaultValue);
+    }
+    bool setByteArray(uint64_t handle, const std::string& key, const uint8_t* data, size_t len) const {
+        return handle != 0 && detail::hasFn(api_, offsetof(MantleNbtApi, setByteArray), &MantleNbtApi::setByteArray) &&
+               api_->setByteArray(handle, key.c_str(), data, len);
+    }
+    std::vector<uint8_t> getByteArray(uint64_t handle, const std::string& key) const {
+        if (handle == 0 || !detail::hasFn(api_, offsetof(MantleNbtApi, getByteArray), &MantleNbtApi::getByteArray)) return {};
+        const size_t need = api_->getByteArray(handle, key.c_str(), nullptr, 0);
+        if (need == 0) return {};
+        std::vector<uint8_t> out(need);
+        const size_t written = api_->getByteArray(handle, key.c_str(), out.data(), out.size());
+        out.resize(written < out.size() ? written : out.size());
+        return out;
+    }
+    bool setCompound(uint64_t handle, const std::string& key, uint64_t childHandle) const {
+        return handle != 0 && detail::hasFn(api_, offsetof(MantleNbtApi, setCompound), &MantleNbtApi::setCompound) &&
+               api_->setCompound(handle, key.c_str(), childHandle);
+    }
+    ScopedNbt getCompound(uint64_t handle, const std::string& key) const {
+        if (handle == 0 || !detail::hasFn(api_, offsetof(MantleNbtApi, getCompound), &MantleNbtApi::getCompound)) {
+            return ScopedNbt();
+        }
+        return ScopedNbt(api_, api_->getCompound(handle, key.c_str()));
     }
     const MantleNbtApi* raw() const { return api_; }
 

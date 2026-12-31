@@ -6,9 +6,7 @@
 extern "C" {
 #endif
 
-// ============================================================================
 // 5.25 Native World Generation & Mega-Structure Domain (Domain #25, ABI v1)
-// ============================================================================
 // @stability stable @backend native
 
 typedef uint32_t MantleBlockHandle; // 0 = invalid / unresolved
@@ -149,7 +147,7 @@ struct MantleChunkGenContext {
     int32_t (*getHighestY)(const MantleChunkGenContext* ctx, int32_t lx, int32_t lz, MantleHeightmapType type);
     bool (*recomputeHeightmap)(MantleChunkGenContext* ctx);
 
-    // --- v1.4 append-only additions (ABI: structSize >= 104) ---
+    // Append-only fields (ABI: structSize >= 104)
 
     // Bulk sub-chunk R/W. subY is an absolute sub-chunk index: base Y = subY * 16
     // must lie fully within [minY..maxY]. Buffer layout is X-major then Z then Y:
@@ -205,7 +203,7 @@ struct MantlePostProcessContext {
                                      int32_t minX, int32_t minY, int32_t minZ,
                                      int32_t maxX, int32_t maxY, int32_t maxZ);
 
-    // --- v1.4 append-only: loot, spawner & helpers (WG-26/27/17/18/46/71/50/73) ---
+    // Post-process loot, spawner & helpers (append-only for C ABI)
     bool (*setChestLootWorld)(MantlePostProcessContext* ctx, int32_t wx, int32_t wy, int32_t wz,
                               const char* lootTableId);                     // attach vanilla loot table to container block entity
     bool (*setSpawnerWorld)(MantlePostProcessContext* ctx, int32_t wx, int32_t wy, int32_t wz,
@@ -232,6 +230,19 @@ typedef struct MantleHeightQueryEvent {
     bool        handled;
     void*       userData;
 } MantleHeightQueryEvent;
+
+typedef struct MantleBiomeQueryEvent {
+    uint32_t          structSize;
+    const char*       dimension;
+    int32_t           dimensionId;
+    int64_t           worldSeed;
+    int32_t           x;
+    int32_t           y;
+    int32_t           z;
+    MantleBiomeHandle outBiome;
+    bool              handled;
+    void*             userData;
+} MantleBiomeQueryEvent;
 
 typedef struct MantleVanillaStructureCheckEvent {
     uint32_t structSize;
@@ -265,6 +276,7 @@ typedef struct MantleWorldGenStats {
 typedef void (*MantleChunkGenCallback)(MantleChunkGenContext* ctx);
 typedef void (*MantlePostProcessCallback)(MantlePostProcessContext* ctx);
 typedef void (*MantleHeightQueryCallback)(MantleHeightQueryEvent* ev);
+typedef void (*MantleBiomeQueryCallback)(MantleBiomeQueryEvent* ev);
 typedef void (*MantleVanillaStructureCheckCallback)(MantleVanillaStructureCheckEvent* ev);
 
 typedef struct MantleStructurePlacedEvent {
@@ -297,7 +309,7 @@ typedef struct MantleSpawnFindEvent {
     int32_t     biome;
     bool        handled;       // set true to consume the spawn attempt
     void*       userData;
-    // v1.4: set a replacement entity type id (null = keep candidate)
+    // Set a replacement entity type id (null = keep candidate)
     bool (*setEntityTypeId)(MantleSpawnFindEvent* ev, const char* entityTypeId);
     void*       _impl;         // internal: std::string* out buffer (do not use)
 } MantleSpawnFindEvent;
@@ -324,9 +336,10 @@ typedef struct MantleWorldGenDescriptor {
     MantleHeightQueryCallback           onQueryPreliminaryHeight;
     MantleVanillaStructureCheckCallback onVanillaStructureCheck;
 
-    // --- v1.4 append-only additions ---
+    // Extended worldgen fields (append-only for C ABI)
     MantleStructurePlacedCallback       onStructurePlaced;
     MantleSpawnFindCallback             onSpawnFind;
+    MantleBiomeQueryCallback            onQueryBiome;
 } MantleWorldGenDescriptor;
 
 // @stability stable @backend native
@@ -374,7 +387,7 @@ typedef struct MantleWorldGenApi {
                                   int32_t originX, int32_t originZ, int32_t maxRadiusBlocks,
                                   int32_t* outX, int32_t* outY, int32_t* outZ);
 
-    // --- v1.4 append-only additions: Block Flags, Tags & State Variants ---
+    // Block Flags, Tags & State Variants (append-only for C ABI)
     uint32_t (*getBlockFlags)(MantleBlockHandle handle);
     MantleBlockHandle (*withBlockState)(MantleBlockHandle handle, const char* statesJson);
     MantleBlockHandle (*rotateBlockHandle)(MantleBlockHandle handle, int32_t quarterTurns);
@@ -383,7 +396,7 @@ typedef struct MantleWorldGenApi {
     bool (*blockHasTag)(MantleBlockHandle handle, const char* tagId);
     size_t (*getTagMembers)(const char* tagId, MantleBlockHandle* outHandles, size_t maxCount);
 
-    // --- v1.4 append-only additions: Structure Query ---
+    // Structure Query (append-only for C ABI)
     bool (*hasStructureInBox)(const char* dimension, int32_t minX, int32_t minY, int32_t minZ,
                               int32_t maxX, int32_t maxY, int32_t maxZ, const char* optionalTypeId);
     // Returns number of planned/placed structure boxes intersecting the chunk. Buffer entries are
@@ -394,7 +407,7 @@ typedef struct MantleWorldGenApi {
                                           int32_t* outBoxes, size_t maxBoxCount);
     size_t (*getPlannedStructureTypeId)(size_t boxIndex, char* outBuf, size_t bufSize);
 
-    // --- v1.4 append-only additions: Loot, Spawner & Post-Process Helpers (WG-26/27/17/18/46/71/50/73) ---
+    // Loot, Spawner & Post-Process Helpers (append-only for C ABI)
     // These take the MantlePostProcessContext handed to the plugin's onPostProcess callback.
     bool (*setChestLootWorld)(MantlePostProcessContext* ctx, int32_t wx, int32_t wy, int32_t wz, const char* lootTableId);
     bool (*setSpawnerWorld)(MantlePostProcessContext* ctx, int32_t wx, int32_t wy, int32_t wz,

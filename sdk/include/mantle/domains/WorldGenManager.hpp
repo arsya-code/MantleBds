@@ -8,9 +8,7 @@
 
 namespace mantle::sdk {
 
-// ============================================================================
 // Domain #25: WorldGenManager & RAII Handles (MantleWorldGenApi)
-// ============================================================================
 
 class ScopedWorldGenerator {
 public:
@@ -266,7 +264,7 @@ public:
         return MantleBlockPos{ox, oy, oz};
     }
 
-    // --- v1.4: Block flags, tags & state variants ---
+    // Block flags, tags & state variants
     uint32_t getBlockFlags(MantleBlockHandle handle) const {
         if (!detail::hasFn(api_, offsetof(MantleWorldGenApi, getBlockFlags), &MantleWorldGenApi::getBlockFlags)) {
             return 0;
@@ -322,7 +320,7 @@ public:
         return out;
     }
 
-    // --- v1.4: Post-process loot / spawner / helpers (require an active post-process ctx) ---
+    // Post-process loot, spawner & helpers (require an active post-process ctx)
     bool setChestLootWorld(MantlePostProcessContext* ctx, int32_t wx, int32_t wy, int32_t wz,
                            const std::string& lootTableId) const {
         if (!detail::hasFn(api_, offsetof(MantleWorldGenApi, setChestLootWorld), &MantleWorldGenApi::setChestLootWorld)) {
@@ -392,7 +390,7 @@ public:
         return api_->isChunkGenerated(ctx, chunkX, chunkZ);
     }
 
-    // --- v1.4: Structure query ---
+    // Structure query
     bool hasStructureInBox(const std::string& dimension, MantleBlockPos min, MantleBlockPos max,
                            const std::string& optionalTypeId = "") const {
         if (!detail::hasFn(api_, offsetof(MantleWorldGenApi, hasStructureInBox), &MantleWorldGenApi::hasStructureInBox)) {

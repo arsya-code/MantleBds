@@ -348,3 +348,5 @@ auto adminRoute = hs.get("/api/store/status/*",
 - `completeAsyncResponse(responseHandle, statusCode, contentType, data, len, headersJson)`: menyelesaikan respons HTTP async (`ctx->httpServer`).
 - `unregisterPluginRoutes(pluginName)`: melepas seluruh route milik plugin (`ctx->httpServer`).
 - `setAuthCallback(cb, userData)`: mendaftarkan callback otorisasi custom untuk route `requireAuth` (`ctx->httpServer`).
+- `getBindAddress(outBuf, bufSize)`: two-pass getter alamat bind aktif `HttpServer` (`ctx->httpServer`).
+- `isAuthEnabled()`: mengembalikan `true` bila token atau callback otorisasi HTTP sedang aktif (`ctx->httpServer`).

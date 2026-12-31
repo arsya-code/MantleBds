@@ -25,17 +25,17 @@ typedef struct MantleDiagnosticsApi {
     void (*traceCustom)(const char* pluginName, const char* tag, const char* detail);
     size_t (*getApiDebugSnapshotJson)(char* outBuf, size_t bufSize);
 
-    // Unified Capability Query, Shutdown & Server Metadata (API-U97)
+    // Unified Capability Query, Shutdown & Server Metadata
     bool (*hasCapability)(MantleCapability cap);
     bool (*shutdown)(const char* reason);
     size_t (*getBdsVersion)(char* outBuf, size_t bufSize);
     int32_t (*getMaxPlayers)(void);
 
-    // Spark Profiler Span Integration (API-U96)
+    // Spark Profiler Span Integration
     uint64_t (*beginProfileSpan)(const char* pluginName, const char* spanName);
     double (*endProfileSpan)(uint64_t spanId);
 
-    // TPS History, Safe Plugin Paths, Runtime Props & Scalar Status (API-U98, U127, U212, U337)
+    // TPS History, Safe Plugin Paths, Runtime Props & Scalar Status
     bool (*getTpsHistory)(double* out10s, double* out1m, double* out5m);
     size_t (*getTickTimesNs)(uint64_t* outBuf, size_t maxCount);
     size_t (*getServerProperty)(const char* key, char* outBuf, size_t bufSize);
@@ -49,16 +49,16 @@ typedef struct MantleDiagnosticsApi {
     int32_t (*getLoadedDimensionsCount)(void);
     bool (*isServerStopping)(void);
 
-    // Live Reload Helpers (API-U213)
+    // Live Reload Helpers
     bool (*reloadWhitelist)(void);
     bool (*reloadPermissions)(void);
     bool (*reloadRecipes)(void);
 
-    // Entity Counts By Type & Memory Breakdown (API-U99)
+    // Entity Counts By Type & Memory Breakdown
     size_t (*getLoadedEntityCountsByType)(MantleStringVisitorCallback cb, void* userData);
     bool (*getMemoryBreakdown)(double* outPrivateMb, double* outRssMb, double* outPeakMb, double* outSystemTotalMb);
 
-    // AOB Hook Status & Active Hook Listing (API-U279)
+    // AOB Hook Status & Active Hook Listing
     bool (*getAobHookStatus)(const char* hookName, char* outBuf, size_t bufSize);
     size_t (*listActiveHooks)(MantleStringVisitorCallback cb, void* userData);
 
@@ -92,7 +92,6 @@ typedef struct MantleDiagnosticsApi {
     // @stability stable @backend pure
     bool (*hasCapabilityByName)(const char* capName);
     size_t (*listCapabilities)(MantleStringVisitorCallback cb, void* userData);
-    // Symmetry Fix: unregisterMsptWarn pasangan dari onMsptWarn
     bool (*unregisterMsptWarn)(uint64_t listenerId);
     //: two-pass JSON info build & versi API
     size_t (*getMantleBuildInfo)(char* outBuf, size_t bufSize);

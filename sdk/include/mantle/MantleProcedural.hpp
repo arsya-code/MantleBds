@@ -1,23 +1,21 @@
 #pragma once
 
-// ============================================================================
 // MantleBDS Header-Only Procedural Geometry & Layout Library (C++17)
 // Pure computation: no BDS symbols, no ABI surface — helpers rasterize via
 // MantlePostProcessContext (MantleAPI.hpp) or plain output buffers.
 // Zero external dependencies, deterministic, thread-safe.
 //
 // Roadmap coverage (Domain #25):
-//   WG-37  interpolateDensityGrid      — trilinear coarse -> 16^3 grid
-//   WG-44  placeEllipsoidFast / placeSplineBranchFast / placeRootSystemFast
-//   WG-45  sampleScatterPoints2D       — Poisson-disk / blue-noise scatter
-//   WG-52  placeSplinePathFast         — surface-following paths (bridge/tunnel)
-//   WG-63  evalSdfField / placeSdfShapeFast — SDF/CSG primitives
-//   WG-64  placeCrystalSpireFast       — tilted obelisk rasterizer
-//   WG-65  StrataPalette               — vertical strata lookup tables
-//   WG-67  applyRuinFracturePass       — organic edge erosion
-//   WG-68  generateGraphNetwork2D      — deterministic Voronoi/MST region graph
-//   WG-72  solveDungeonLayout          — deterministic BSP dungeon solver
-// ============================================================================
+//   interpolateDensityGrid      — trilinear coarse -> 16^3 grid
+//   placeEllipsoidFast / placeSplineBranchFast / placeRootSystemFast
+//   sampleScatterPoints2D       — Poisson-disk / blue-noise scatter
+//   placeSplinePathFast         — surface-following paths (bridge/tunnel)
+//   evalSdfField / placeSdfShapeFast — SDF/CSG primitives
+//   placeCrystalSpireFast       — tilted obelisk rasterizer
+//   StrataPalette               — vertical strata lookup tables
+//   applyRuinFracturePass       — organic edge erosion
+//   generateGraphNetwork2D      — deterministic Voronoi/MST region graph
+//   solveDungeonLayout          — deterministic BSP dungeon solver
 
 #include <algorithm>
 #include <array>
@@ -34,9 +32,7 @@ namespace mantle::procedural {
 
 using mantle::noise::Rng;
 
-// ============================================================================
 // Shared geometry types
-// ============================================================================
 
 struct Vec3 {
     double x = 0.0;
@@ -49,9 +45,7 @@ struct SplinePoint3D {
     double width = 3.0; // half-width at this control point
 };
 
-// ============================================================================
-// WG-37: Trilinear density-grid interpolation (coarse grid -> 16x16x16)
-// ============================================================================
+// Trilinear density-grid interpolation (coarse grid -> 16x16x16)
 
 // Interpolates a coarse grid (sizeX * sizeY * sizeZ, X-major then Z then Y)
 // into a full 16*16*16 = 4096-entry output grid using trilinear filtering.
@@ -91,10 +85,8 @@ inline bool interpolateDensityGrid(const float* coarseGrid, int32_t sizeX, int32
     return true;
 }
 
-// ============================================================================
-// WG-44: Fast geometry rasterizers (ellipsoid / spline branch / root system)
+// Fast geometry rasterizers (ellipsoid / spline branch / root system)
 // Rasterize via ctx->setBlockWorld / setExtraBlockWorld when present.
-// ============================================================================
 
 namespace detail {
 
@@ -210,9 +202,7 @@ inline bool placeRootSystemFast(MantlePostProcessContext* ctx, int32_t wx, int32
     return ok;
 }
 
-// ============================================================================
-// WG-45: Poisson-disk / blue-noise scatter points per chunk (2D)
-// ============================================================================
+// Poisson-disk / blue-noise scatter points per chunk (2D)
 
 struct ScatterPoint2D {
     int32_t x = 0;
@@ -251,9 +241,7 @@ inline size_t sampleScatterPoints2D(int32_t chunkX, int32_t chunkZ, int32_t minD
     return n;
 }
 
-// ============================================================================
-// WG-52: Surface-following spline path (bridge / tunnel deck builder)
-// ============================================================================
+// Surface-following spline path (bridge / tunnel deck builder)
 
 enum class SplinePathMode : uint32_t {
     FollowSurface = 0,  // deck sits on top of the surface height
@@ -309,9 +297,7 @@ inline bool placeSplinePathFast(MantlePostProcessContext* ctx, const SplinePoint
     return ok;
 }
 
-// ============================================================================
-// WG-63: Signed Distance Field (SDF/CSG) primitives & placement
-// ============================================================================
+// Signed Distance Field (SDF/CSG) primitives & placement
 
 enum class SdfOp : uint32_t {
     Union          = 0,
@@ -431,9 +417,7 @@ inline bool placeSdfShapeFast(MantlePostProcessContext* ctx, const SdfNode* node
     return ok;
 }
 
-// ============================================================================
-// WG-64: Tilted crystal spire / obelisk rasterizer
-// ============================================================================
+// Tilted crystal spire / obelisk rasterizer
 
 // Prisma/obelisk miring mengikuti dirVec, shell di luar, core bercahaya di dalam,
 // dengan ujung runcing (tip taper) di akhir length.
@@ -476,9 +460,7 @@ inline bool placeCrystalSpireFast(MantlePostProcessContext* ctx, int32_t wx, int
     return ok;
 }
 
-// ============================================================================
-// WG-65: Vertical strata palette (offset-noise lookup table)
-// ============================================================================
+// Vertical strata palette (offset-noise lookup table)
 
 class StrataPalette {
 public:
@@ -513,9 +495,7 @@ private:
     std::vector<Layer> layers_;
 };
 
-// ============================================================================
-// WG-67: Ruin fracture pass (organic edge erosion for placed structures)
-// ============================================================================
+// Ruin fracture pass (organic edge erosion for placed structures)
 
 // Erodes the top edges of structBox: dissolves blocks near the surface with
 // strength-based probability, drops rubble below, and hangs vines on undersides.
@@ -558,9 +538,7 @@ inline bool applyRuinFracturePass(MantlePostProcessContext* ctx,
     return ok;
 }
 
-// ============================================================================
-// WG-68: Deterministic cross-region graph network (Voronoi-edge / MST)
-// ============================================================================
+// Deterministic cross-region graph network (Voronoi-edge / MST)
 
 struct GraphNode2D {
     int32_t x = 0;
@@ -620,9 +598,7 @@ inline size_t generateGraphNetwork2D(int64_t worldSeed, int32_t regionX, int32_t
     return count;
 }
 
-// ============================================================================
-// WG-72: Deterministic BSP dungeon layout solver
-// ============================================================================
+// Deterministic BSP dungeon layout solver
 
 struct DungeonRoom {
     int32_t minX = 0, minY = 0, minZ = 0;

@@ -363,3 +363,82 @@ uint8_t blockLight = 0;
 [← Kembali ke Indeks](../README.md)
 ### Cleanup Per-Plugin
 - `clearPluginChunkTickets(pluginName)`: melepas seluruh chunk ticket milik plugin.
+- `getAntiXrayConfig(outEnabled, outMode)`: membaca status aktif dan mode `AntiXrayEngine` saat ini (pasangan `setAntiXrayConfig`).
+- `isAutoSaveEnabled()`: membaca status autosave world saat ini (pasangan `setAutoSave`).
+
+
+---
+
+## Batch Block Read, Structure NBT I/O & Scoped Fake Blocks (Append-Only)
+
+| Fungsi | Signature | Deskripsi |
+|---|---|---|
+| `getBlocksInBoxSync` | `size_t getBlocksInBoxSync(const char* dimension, int32_t minX, int32_t minY, int32_t minZ, int32_t maxX, int32_t maxY, int32_t maxZ, MantleBlockSample* outBlocks, size_t maxCount)` | Membaca blok secara batch dalam kotak 3D (mendukung two-pass size query; batas aman 262.144 blok). |
+| `getBlocksBatchSync` | `size_t getBlocksBatchSync(const char* dimension, const MantleBlockPos* positions, size_t posCount, MantleBlockSample* outBlocks, size_t maxCount)` | Membaca blok pada daftar koordinat `MantleBlockPos` arbitrer. |
+| `exportStructureNbt` | `size_t exportStructureNbt(const char* dimension, int32_t minX, int32_t minY, int32_t minZ, int32_t maxX, int32_t maxY, int32_t maxZ, bool includeEntities, uint8_t* outBuf, size_t bufSize)` | Mengekspor wilayah blok ke binary NBT little-endian (`.mcstructure` format) dengan pola two-pass buffer. |
+| `importStructureNbt` | `bool importStructureNbt(const char* dimension, int32_t x, int32_t y, int32_t z, const uint8_t* nbtBytes, size_t nbtSize, int32_t rotationDeg, bool mirrorX, bool includeEntities)` | Mengimpor dan menempatkan struktur binary NBT dengan dukungan rotasi (`0/90/180/270`) dan `mirrorX`. |
+| `clearFakeBlockAt` | `bool clearFakeBlockAt(const char* playerName, int32_t x, int32_t y, int32_t z)` | Menghapus fake block pada satu koordinat tertentu untuk seorang player. |
+| `sendFakeBlocksScoped` | `bool sendFakeBlocksScoped(const char* playerName, const char* groupId, const MantleBlockPlacement* placements, size_t count)` | Mengirim sekumpulan fake block dengan label grup (`groupId`) agar terisolasi antar plugin. |
+| `clearFakeBlocksScoped` | `bool clearFakeBlocksScoped(const char* playerName, const char* groupId)` | Menghapus seluruh fake block milik `groupId` tertentu tanpa memengaruhi grup plugin lain. |
+
+
+---
+
+## Fake Player NPCs, Fake Item Holograms & Appearance Controls (Append-Only)
+
+| Fungsi | Signature | Deskripsi |
+|---|---|---|
+| `spawnFakePlayer` | `int64_t spawnFakePlayer(const char* playerName, double x, double y, double z, float yaw, float pitch, const MantleFakePlayerConfig* config)` | Membuat Fake Player NPC (ID negatif) dengan nama, skin/cape base64, geometri kustom, dan skala. |
+| `setFakeEntityEquipment` | `bool setFakeEntityEquipment(const char* playerName, int64_t fakeEntityId, MantleEquipmentSlot slot, const MantleItemStack* item)` | Mengatur item equipment pada slot tertentu untuk fake entity/NPC. |
+| `setFakeEntityPose` | `bool setFakeEntityPose(const char* playerName, int64_t fakeEntityId, int32_t poseId)` | Mengubah pose fake entity/NPC. |
+| `setFakeEntityScale` | `bool setFakeEntityScale(const char* playerName, int64_t fakeEntityId, float scale)` | Mengubah skala fake entity/NPC (`scale > 0`). |
+| `setFakeEntityHeadYaw` | `bool setFakeEntityHeadYaw(const char* playerName, int64_t fakeEntityId, float headYaw)` | Mengatur rotasi kepala (head yaw) fake entity/NPC. |
+| `animateFakeEntity` | `bool animateFakeEntity(const char* playerName, int64_t fakeEntityId, int32_t actionId)` | Memicu animasi pada fake entity/NPC. |
+| `spawnFakeItemEntity` | `int64_t spawnFakeItemEntity(const char* playerName, double x, double y, double z, const MantleItemStack* item)` | Membuat hologram item melayang (ID negatif) dengan `MantleItemStack`. |
+
+
+---
+
+## Fast No-Physics Batch Writes, Chunk Regeneration & Viewer Flush (Append-Only)
+
+| Fungsi | Signature | Deskripsi |
+|---|---|---|
+| `setBlocksBatchWithFlags` | `int32_t setBlocksBatchWithFlags(const char* dimension, const MantleBlockPlacement* placements, size_t count, int32_t updateFlags)` | Menulis batch blok (maks 65.536/panggilan) dengan kontrol flag `MantleBlockUpdateFlags` (`NONE=0` / NO_PHYSICS, `NEIGHBORS=1`, `CLIENTS=2`, `ALL=3`). |
+| `regenerateChunk` | `bool regenerateChunk(const char* dimension, int32_t chunkX, int32_t chunkZ)` | Me-relight/regenerasi chunk yang sedang loaded (mengembalikan `false` + `setLastError` jika chunk belum loaded). |
+| `flushChunkToViewers` | `bool flushChunkToViewers(const char* dimension, int32_t chunkX, int32_t chunkZ)` | Mengirim ulang data chunk ke seluruh viewer di sekitar chunk setelah batch edit. |
+
+
+---
+
+## Wave 2 Fase W2-1: Block-State/Biome Batch Reads, Schematic Export, Fake Entity Lifecycle & Filtered Audio (Append-Only)
+
+| Fungsi | Signature | Deskripsi |
+|---|---|---|
+| `getBlockStatesInBoxSync` | `size_t getBlockStatesInBoxSync(const char* dimension, int32_t minX, int32_t minY, int32_t minZ, int32_t maxX, int32_t maxY, int32_t maxZ, MantleBlockStateSample* outBlocks, size_t maxCount)` | Batch read `blockId` + `statesJson` + `extraBlockId` dalam kotak 3D (maks 65.536 blok). |
+| `getBiomesInChunkSync` | `size_t getBiomesInChunkSync(const char* dimension, int32_t chunkX, int32_t chunkZ, int32_t* outBiomeIds, size_t maxCount)` | Batch read 256 kolom biome ID dalam satu chunk (`16x16`). |
+| `exportSchematicBytes` | `size_t exportSchematicBytes(const char* dimension, int32_t minX, int32_t minY, int32_t minZ, int32_t maxX, int32_t maxY, int32_t maxZ, const char* format, uint8_t* outBuf, size_t bufSize)` | Mengekspor wilayah blok ke bytes schematic (`mcstructure`, `schem`, `litematic`, `nbt`) dengan two-pass buffer. |
+| `setFakePlayerSkin` | `bool setFakePlayerSkin(const char* playerName, int64_t fakeEntityId, const char* skinId, const char* skinDataBase64, const char* geometryName, const char* geometryJson)` | Memperbarui skin/geometri Fake Player NPC secara live tanpa despawn. |
+| `setFakeEntityFlags` | `bool setFakeEntityFlags(const char* playerName, int64_t fakeEntityId, uint32_t flagsMask)` | Mengatur bitmask `MantleFakeEntityFlags` pada fake entity. |
+| `setFakeEntityPassenger` | `bool setFakeEntityPassenger(const char* playerName, int64_t vehicleFakeId, int64_t passengerFakeId)` | Memasang atau melepas (`0`) passenger fake entity di atas vehicle fake entity. |
+| `getFakeEntityIds` | `size_t getFakeEntityIds(const char* playerName, int64_t* outIds, size_t maxCount)` | Mengambil daftar ID fake entity aktif untuk player tertentu (atau semua jika kosong). |
+| `clearFakeEntities` | `size_t clearFakeEntities(const char* playerName)` | Menghapus seluruh fake entity milik viewer player tertentu. |
+| `clearPluginFakeEntities` | `size_t clearPluginFakeEntities(const char* pluginName)` | Hot-reload cleanup seluruh fake entity yang dimiliki oleh plugin tertentu. |
+| `playSoundAtExcept` | `bool playSoundAtExcept(const char* dimension, const char* soundId, double x, double y, double z, float volume, float pitch, const char* const* excludedPlayers, size_t excludedCount)` | Memutar suara di koordinat tertentu untuk semua player di dimensi tersebut kecuali `excludedPlayers`. |
+
+
+---
+
+## Wave 3: Atomic Container Batch Write, Filtered Particles & Multi-Viewer NPC/Item Updates (Append-Only)
+
+| Fungsi | Signature | Deskripsi |
+|---|---|---|
+| `setContainerItems` | `bool setContainerItems(const char* dimension, int32_t x, int32_t y, int32_t z, const MantleItemStack* items, size_t count)` | Menulis batch isi kontainer secara atomic dalam 1 tick (pasangan simetris `getContainerItems`). |
+| `spawnParticleExcept` | `bool spawnParticleExcept(const char* dimension, const char* particleId, double x, double y, double z, const char* molangJson, const char* const* excludedPlayers, size_t excludedCount)` | Menampilkan partikel ke seluruh player di dimensi terkait kecuali `excludedPlayers`. |
+| `getFakeEntityInfo` | `bool getFakeEntityInfo(int64_t fakeEntityId, MantleFakeEntityInfo* outInfo)` | Menginspeksi seluruh state fake entity/NPC/hologram (`MantleFakeEntityInfo`, termasuk `viewerCount`). |
+| `setFakeEntityNameTag` | `bool setFakeEntityNameTag(const char* playerName, int64_t fakeEntityId, const char* nameTag)` | Mengubah nametag fake entity secara targeted (`SetActorDataPacket` ID 39 tanpa mengirim paket gerak). |
+| `setFakePlayerCape` | `bool setFakePlayerCape(const char* playerName, int64_t fakeEntityId, const char* capeId, const char* capeDataBase64)` | Mengatur cape pada Fake Player NPC secara live. |
+| `setFakeEntityVelocity` | `bool setFakeEntityVelocity(const char* playerName, int64_t fakeEntityId, float vx, float vy, float vz)` | Mengirim vektor kecepatan ke fake entity (`SetActorMotionPacket` ID 40). |
+| `playFakeEntityHurt` | `bool playFakeEntityHurt(const char* playerName, int64_t fakeEntityId)` | Memutar animasi hurt/knockback merah pada fake entity (`ActorEventPacket` ID 27, event `2`). |
+| `showFakeEntityTo` | `bool showFakeEntityTo(int64_t fakeEntityId, const char* viewerPlayer)` | Menampilkan fake entity/NPC ke viewer tambahan secara multi-viewer tanpa duplikasi record. |
+| `hideFakeEntityFrom` | `bool hideFakeEntityFrom(int64_t fakeEntityId, const char* viewerPlayer)` | Menyembunyikan fake entity/NPC dari satu viewer (`RemoveActorPacket` ID 14). |
+| `updateFakeItemEntity` | `bool updateFakeItemEntity(const char* playerName, int64_t fakeEntityId, const MantleItemStack* item)` | Mengganti item/nametag pada fake item hologram tanpa flicker (tanpa despawn). |

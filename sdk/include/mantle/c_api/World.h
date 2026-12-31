@@ -111,7 +111,7 @@ typedef struct MantleWorldApi {
     bool (*setSpawnLocation)(const char* dimension, double x, double y, double z);
     bool (*saveAll)(bool flush);
 
-    // PvP Toggle, Dimension Players, Border/Nearest & Height Limits (API-U53, U131, U244, U265)
+    // PvP Toggle, Dimension Players, Border/Nearest & Height Limits
     bool (*setPvpEnabled)(const char* dimension, bool enabled);
     bool (*isPvpEnabled)(const char* dimension);
     size_t (*getPlayersInDimension)(const char* dimension, MantlePlayerState* outArray, size_t maxCount);
@@ -124,11 +124,11 @@ typedef struct MantleWorldApi {
     int32_t (*getMaxHeight)(const char* dimension);
     int32_t (*getSeaLevel)(const char* dimension);
 
-    // Safe RTP / Teleport Landing Finder (API-U437)
+    // Safe RTP / Teleport Landing Finder
     bool (*findNearestSafeLocation)(const char* dimension, double x, double y, double z,
                                     int32_t maxRadius, double* outX, double* outY, double* outZ);
 
-    // Bridge @minecraft/server P0 World APIs (API-U44, U50, U117)
+    // Bridge @minecraft/server World APIs
     bool (*getTime)(int64_t* outAbsTick, int32_t* outDayTick);
     bool (*getWeather)(const char* dimension, char* outWeather, size_t bufSize);
     bool (*isBlockSolid)(const char* dimension, int32_t x, int32_t y, int32_t z);
@@ -138,7 +138,7 @@ typedef struct MantleWorldApi {
     int32_t (*getBlockPower)(const char* dimension, int32_t x, int32_t y, int32_t z);
     bool (*isBlockAir)(const char* dimension, int32_t x, int32_t y, int32_t z);
 
-    // Batch Block Write/Replace/Count, EntitiesByType, NearbyPlayers & AABB (API-U43, U46, U324, U382, U421)
+    // Batch Block Write/Replace/Count, EntitiesByType, NearbyPlayers & AABB
     size_t (*getEntitiesByType)(const char* dimension, const char* typeId,
                                 MantleEntitySnapshot* outArray, size_t maxCount);
     size_t (*getNearbyPlayers)(const char* dimension, double x, double y, double z, double radius,
@@ -159,7 +159,7 @@ typedef struct MantleWorldApi {
                                     int32_t maxX, int32_t maxY, int32_t maxZ,
                                     const char* blockId);
 
-    // Block Collision Boxes & BlockEntity NBT (API-U143, API-U146)
+    // Block Collision Boxes & BlockEntity NBT
     size_t (*getBlockCollisionBoxes)(const char* dimension, int32_t x, int32_t y, int32_t z,
                                      MantleAABB* outBoxes, size_t maxBoxes);
     size_t (*getBlockEntityNbt)(const char* dimension, int32_t x, int32_t y, int32_t z,
@@ -167,22 +167,20 @@ typedef struct MantleWorldApi {
     bool (*setBlockEntityNbt)(const char* dimension, int32_t x, int32_t y, int32_t z,
                               const char* nbtBase64);
 
-    // Dimensions, Location Loaded, World Folder & Outside Border (API-U129, API-U285)
+    // Dimensions, Location Loaded, World Folder & Outside Border
     size_t (*getDimensionList)(MantleStringVisitorCallback cb, void* userData);
     bool (*isLocationLoaded)(const char* dimension, int32_t x, int32_t y, int32_t z);
     size_t (*getWorldFolderName)(char* outBuf, size_t bufSize);
     size_t (*getPlayersOutsideWorldBorder)(const char* dimension, MantleStringVisitorCallback cb, void* userData);
 
-    // Spawn Limits, AutoSave, BlockDataString & Animated Border (API-U61, U403, U423)
+    // Spawn Limits, AutoSave, BlockDataString & Animated Border
     bool (*setSpawnLimits)(int32_t perChunkMobCap, int32_t itemCap);
     bool (*setAutoSave)(bool enabled);
     size_t (*getBlockDataString)(const char* dimension, int32_t x, int32_t y, int32_t z, char* outBuf, size_t bufSize);
     bool (*setBlockDataString)(const char* dimension, int32_t x, int32_t y, int32_t z, const char* dataStr);
     bool (*resizeWorldBorderOverTime)(const char* dimension, double targetSize, int32_t durationSec);
 
-    // All 25 Remaining MantleWorldApi Native Items (100% MantleWorldApi P1 Done!)
-    // (API-U55, U56, U141, U142, U144, U145, U147, U174, U200, U201, U202, U218, U220,
-    // U245, U246, U247, U248, U266, U284, U305, U326, U364, U381, U404, U436)
+    // Native World Controls
     int64_t (*getWorldSeed)(void);
     size_t (*getLoadedChunkCount)(const char* dimension);
     size_t (*forEachLoadedChunk)(const char* dimension, MantleStringVisitorCallback cb, void* userData);
@@ -224,7 +222,7 @@ typedef struct MantleWorldApi {
     size_t (*getSubChunkSnapshot)(const char* dimension, int32_t cx, int32_t subChunkY, int32_t cz,
                                   char* outBuf, size_t bufSize);
 
-    // P1 Final Batch (Hybrid U54, U57, U203 + Bridge U45, U47, U48, U49, U51, U60, U105, U116, U122, U249)
+    // Hybrid & Bridge World APIs
     bool (*addPluginChunkTicket)(const char* pluginName, const char* dimension, int32_t cx, int32_t cz);
     bool (*removePluginChunkTicket)(const char* pluginName, const char* dimension, int32_t cx, int32_t cz);
     size_t (*getChunkEntities)(const char* dimension, int32_t chunkX, int32_t chunkZ,
@@ -249,7 +247,7 @@ typedef struct MantleWorldApi {
                           int32_t maxX, int32_t maxY, int32_t maxZ, const char* blockId);
     bool (*setStorm)(const char* dimension, bool storm);
     bool (*clearWeather)(const char* dimension);
-    // Registry Helpers (API-U105, API-U122)
+    // Registry Helpers
     size_t (*getItemTags)(const char* itemId, MantleStringVisitorCallback cb, void* userData);
     bool (*hasItemTag)(const char* itemId, const char* tag);
     size_t (*getBlockTags)(const char* blockId, MantleStringVisitorCallback cb, void* userData);
@@ -333,6 +331,88 @@ typedef struct MantleWorldApi {
     int32_t (*getDimensionNumericId)(const char* dimensionId);
     // Hot-Reload Per-Plugin Cleanup
     size_t (*clearPluginChunkTickets)(const char* pluginName);
+    // Symmetric Anti-Xray & AutoSave state getters
+    bool (*getAntiXrayConfig)(bool* outEnabled, int32_t* outMode);
+    bool (*isAutoSaveEnabled)(void);
+
+    // Batch block reads, .mcstructure NBT I/O & scoped fake blocks
+    size_t (*getBlocksInBoxSync)(const char* dimension,
+                                 int32_t minX, int32_t minY, int32_t minZ,
+                                 int32_t maxX, int32_t maxY, int32_t maxZ,
+                                 MantleBlockSample* outBlocks, size_t maxCount);
+    size_t (*getBlocksBatchSync)(const char* dimension,
+                                 const MantleBlockPos* positions, size_t posCount,
+                                 MantleBlockSample* outBlocks, size_t maxCount);
+    size_t (*exportStructureNbt)(const char* dimension,
+                                 int32_t minX, int32_t minY, int32_t minZ,
+                                 int32_t maxX, int32_t maxY, int32_t maxZ,
+                                 bool includeEntities, uint8_t* outBuf, size_t bufSize);
+    bool (*importStructureNbt)(const char* dimension, int32_t x, int32_t y, int32_t z,
+                               const uint8_t* nbtBytes, size_t nbtSize,
+                               int32_t rotationDeg, bool mirrorX, bool includeEntities);
+    bool (*clearFakeBlockAt)(const char* playerName, int32_t x, int32_t y, int32_t z);
+    bool (*sendFakeBlocksScoped)(const char* playerName, const char* groupId,
+                                 const MantleBlockPlacement* placements, size_t count);
+    bool (*clearFakeBlocksScoped)(const char* playerName, const char* groupId);
+
+    // Fake player NPCs, fake item holograms & fake entity appearance controls
+    int64_t (*spawnFakePlayer)(const char* playerName, double x, double y, double z,
+                               float yaw, float pitch, const MantleFakePlayerConfig* config);
+    bool (*setFakeEntityEquipment)(const char* playerName, int64_t fakeEntityId,
+                                   MantleEquipmentSlot slot, const MantleItemStack* item);
+    bool (*setFakeEntityPose)(const char* playerName, int64_t fakeEntityId, int32_t poseId);
+    bool (*setFakeEntityScale)(const char* playerName, int64_t fakeEntityId, float scale);
+    bool (*setFakeEntityHeadYaw)(const char* playerName, int64_t fakeEntityId, float headYaw);
+    bool (*animateFakeEntity)(const char* playerName, int64_t fakeEntityId, int32_t actionId);
+    int64_t (*spawnFakeItemEntity)(const char* playerName, double x, double y, double z,
+                                   const MantleItemStack* item);
+
+    // Fast no-physics batch writes, chunk regeneration & viewer chunk flush
+    int32_t (*setBlocksBatchWithFlags)(const char* dimension, const MantleBlockPlacement* placements,
+                                       size_t count, int32_t updateFlags);
+    bool (*regenerateChunk)(const char* dimension, int32_t chunkX, int32_t chunkZ);
+    bool (*flushChunkToViewers)(const char* dimension, int32_t chunkX, int32_t chunkZ);
+
+    // Block-state/biome batch reads, schematic export, fake entity lifecycle & filtered audio
+    size_t (*getBlockStatesInBoxSync)(const char* dimension,
+                                      int32_t minX, int32_t minY, int32_t minZ,
+                                      int32_t maxX, int32_t maxY, int32_t maxZ,
+                                      MantleBlockStateSample* outBlocks, size_t maxCount);
+    size_t (*getBiomesInChunkSync)(const char* dimension, int32_t chunkX, int32_t chunkZ,
+                                   int32_t* outBiomeIds, size_t maxCount);
+    size_t (*exportSchematicBytes)(const char* dimension,
+                                   int32_t minX, int32_t minY, int32_t minZ,
+                                   int32_t maxX, int32_t maxY, int32_t maxZ,
+                                   const char* format, uint8_t* outBuf, size_t bufSize);
+    bool (*setFakePlayerSkin)(const char* playerName, int64_t fakeEntityId,
+                              const char* skinId, const char* skinDataBase64,
+                              const char* geometryName, const char* geometryJson);
+    bool (*setFakeEntityFlags)(const char* playerName, int64_t fakeEntityId, uint32_t flagsMask);
+    bool (*setFakeEntityPassenger)(const char* playerName, int64_t vehicleFakeId, int64_t passengerFakeId);
+    size_t (*getFakeEntityIds)(const char* playerName, int64_t* outIds, size_t maxCount);
+    size_t (*clearFakeEntities)(const char* playerName);
+    size_t (*clearPluginFakeEntities)(const char* pluginName);
+    bool (*playSoundAtExcept)(const char* dimension, const char* soundId,
+                              double x, double y, double z, float volume, float pitch,
+                              const char* const* excludedPlayers, size_t excludedCount);
+
+    // Atomic container batch write, filtered particles & fake entity inspection/multi-viewer
+    bool (*setContainerItems)(const char* dimension, int32_t x, int32_t y, int32_t z,
+                              const MantleItemStack* items, size_t count);
+    bool (*spawnParticleExcept)(const char* dimension, const char* particleId,
+                                double x, double y, double z, const char* molangJson,
+                                const char* const* excludedPlayers, size_t excludedCount);
+    bool (*getFakeEntityInfo)(int64_t fakeEntityId, MantleFakeEntityInfo* outInfo);
+    bool (*setFakeEntityNameTag)(const char* playerName, int64_t fakeEntityId, const char* nameTag);
+    bool (*setFakePlayerCape)(const char* playerName, int64_t fakeEntityId,
+                              const char* capeId, const char* capeDataBase64);
+    bool (*setFakeEntityVelocity)(const char* playerName, int64_t fakeEntityId,
+                                  float vx, float vy, float vz);
+    bool (*playFakeEntityHurt)(const char* playerName, int64_t fakeEntityId);
+    bool (*showFakeEntityTo)(int64_t fakeEntityId, const char* viewerPlayer);
+    bool (*hideFakeEntityFrom)(int64_t fakeEntityId, const char* viewerPlayer);
+    bool (*updateFakeItemEntity)(const char* playerName, int64_t fakeEntityId,
+                                 const MantleItemStack* item);
 } MantleWorldApi;
 
 #ifdef __cplusplus

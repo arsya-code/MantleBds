@@ -43,7 +43,7 @@ typedef struct MantleEntityApi {
     bool (*hasScoreboardTag)(int64_t uniqueId, const char* tag);
     bool (*setEntityEquipment)(int64_t uniqueId, MantleEquipmentSlot slot, const MantleItemStack* item);
 
-    // Bridge @minecraft/server P0 Entity APIs (API-U29..U32, U34, U113, U114)
+    // Bridge @minecraft/server Entity APIs
     bool (*damageEntity)(int64_t uniqueId, float amount, const char* cause, int64_t attackerUniqueId);
     bool (*triggerEntityEvent)(int64_t uniqueId, const char* eventName);
     bool (*playAnimation)(int64_t uniqueId, const char* animation, const char* controller, float blendOutTime);
@@ -57,7 +57,7 @@ typedef struct MantleEntityApi {
     bool (*setEntityRotation)(int64_t uniqueId, float yaw, float pitch);
     bool (*getEntityRotation)(int64_t uniqueId, float* outYaw, float* outPitch);
 
-    // Entity State, Vitals, Persistence, Invulnerable, Visibility & FloatingText (API-U28, U33, U35, U196)
+    // Entity State, Vitals, Persistence, Invulnerable, Visibility & FloatingText
     bool (*getEntityState)(int64_t uniqueId, MantleEntitySnapshot* outSnapshot);
     bool (*isEntityValid)(int64_t uniqueId);
     bool (*setEntityHealth)(int64_t uniqueId, float health);
@@ -72,18 +72,17 @@ typedef struct MantleEntityApi {
     bool (*updateFloatingText)(int64_t holoId, const char* text);
     bool (*removeFloatingText)(int64_t holoId);
 
-    // Entity NBT & Mob Target Control (API-U149, API-U150)
+    // Entity NBT & Mob Target Control
     size_t (*getEntityNbt)(int64_t uniqueId, char* outBuf, size_t bufSize);
     bool (*setEntityNbt)(int64_t uniqueId, const char* nbtBase64);
     int64_t (*getMobTarget)(int64_t mobUniqueId);
     bool (*setMobTarget)(int64_t mobUniqueId, int64_t targetUniqueId);
 
-    // Entity Collidable Toggle & Cached Spawn Reason (API-U42, API-U366)
+    // Entity Collidable Toggle & Cached Spawn Reason
     bool (*setCollidable)(int64_t uniqueId, bool collidable);
     MantleSpawnReason (*getEntitySpawnReason)(int64_t uniqueId);
 
-    // All 13 Remaining MantleEntityApi Native Controls (100% Entity P1 Done!)
-    // (API-U151, U152, U154, U177, U197, U198, U222, U223, U240, U267, U385, U387, U459)
+    // Native Entity Controls
     bool (*moveEntityTo)(int64_t mobId, double x, double y, double z, float speed);
     bool (*hasLineOfSight)(int64_t entityId, int64_t targetId);
     bool (*setItemPickupDelay)(int64_t itemEntityId, int32_t ticks);
@@ -117,7 +116,7 @@ typedef struct MantleEntityApi {
     bool (*setEntityKnockbackRes)(int64_t uniqueId, float resistance);
     bool (*setArmorStandLockedSlots)(int64_t entityId, uint32_t slotMask);
 
-    // P1 Final Batch (Hybrid U41, U307, U360 + Bridge U36, U37, U38, U39, U40, U115, U137)
+    // Hybrid & Bridge Entity APIs
     bool (*setEntityScale)(int64_t uniqueId, float scale);
     bool (*setBaby)(int64_t uniqueId, bool baby);
     bool (*extinguishFire)(int64_t uniqueId);
@@ -231,6 +230,21 @@ typedef struct MantleEntityApi {
     bool (*resetAttribute)(int64_t uniqueId, const char* attrName);
     double (*getEntitySpeed)(int64_t uniqueId);
     bool (*isEntityMoving)(int64_t uniqueId);
+    // Scoreboard tag enumeration
+    size_t (*getScoreboardTags)(int64_t uniqueId, MantleStringVisitorCallback cb, void* userData);
+
+    // Per-viewer floating text / hologram controls
+    bool (*moveFloatingText)(int64_t holoId, const char* dimension, double x, double y, double z);
+    bool (*showFloatingTextTo)(int64_t holoId, const char* viewerPlayer);
+    bool (*hideFloatingTextFrom)(int64_t holoId, const char* viewerPlayer);
+    bool (*updateFloatingTextFor)(int64_t holoId, const char* viewerPlayer, const char* text);
+    bool (*getFloatingTextInfo)(int64_t holoId, MantleFloatingTextInfo* outInfo);
+    size_t (*listFloatingTexts)(int64_t* outIds, size_t maxCount);
+    size_t (*clearPluginFloatingTexts)(const char* pluginName);
+
+    // Clickable & scaled floating text holograms
+    bool (*setFloatingTextScale)(int64_t holoId, float scale);
+    bool (*setFloatingTextClickable)(int64_t holoId, float hitboxWidth, float hitboxHeight);
 } MantleEntityApi;
 
 #ifdef __cplusplus

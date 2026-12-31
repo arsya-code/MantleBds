@@ -20,7 +20,7 @@ typedef struct MantleStorageApi {
     bool (*removeProperty)(MantleStorageScope scope, const char* targetId,
                            const char* key);
 
-    // Prefix Inspection & Typed Persistent Data (API-U100, API-U101)
+    // Prefix Inspection & Typed Persistent Data
     bool (*hasProperty)(MantleStorageScope scope, const char* targetId, const char* key);
     size_t (*listProperties)(MantleStorageScope scope, const char* targetId, const char* prefix,
                              MantleStringVisitorCallback cb, void* userData);
@@ -34,7 +34,7 @@ typedef struct MantleStorageApi {
     size_t (*getBytes)(MantleStorageScope scope, const char* targetId, const char* key,
                        uint8_t* outBuf, size_t bufSize);
 
-    // Atomic Int64 Increment (API-U357)
+    // Atomic Int64 Increment
     bool (*atomicIncrementInt64)(MantleStorageScope scope, const char* targetId,
                                  const char* key, int64_t delta, int64_t* outNewValue);
 

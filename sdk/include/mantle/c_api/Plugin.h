@@ -30,7 +30,7 @@ typedef struct MantlePluginApi {
     bool (*setConfigDouble)(uint64_t configHandle, const char* keyPath, double value);
     bool (*setConfigBool)(uint64_t configHandle, const char* keyPath, bool value);
 
-    // Advanced Config Helpers (API-U102, API-U130)
+    // Advanced Config Helpers
     bool (*hasConfigKey)(uint64_t configHandle, const char* keyPath);
     size_t (*getConfigStringList)(uint64_t configHandle, const char* keyPath,
                                   MantleStringVisitorCallback cb, void* userData);
@@ -41,7 +41,7 @@ typedef struct MantlePluginApi {
                             MantleStringVisitorCallback cb, void* userData);
     bool (*removeConfigKey)(uint64_t configHandle, const char* keyPath);
 
-    // Config String Default & JSON Section Read/Write (API-U375)
+    // Config String Default & JSON Section Read/Write
     size_t (*getConfigStringDefault)(uint64_t configHandle, const char* keyPath,
                                      const char* defaultVal, char* outBuf, size_t bufSize);
     size_t (*getConfigSectionJson)(uint64_t configHandle, const char* sectionPath,
@@ -49,7 +49,7 @@ typedef struct MantlePluginApi {
     bool (*setConfigSectionJson)(uint64_t configHandle, const char* sectionPath,
                                  const char* jsonStr);
 
-    // Runtime Plugin Disable & Metrics (API-U103)
+    // Runtime Plugin Disable & Metrics
     bool (*disablePlugin)(const char* pluginName);
     bool (*getPluginMetrics)(const char* pluginName, uint64_t* outCpuUs,
                              size_t* outTaskCount, size_t* outListenerCount);

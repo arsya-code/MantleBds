@@ -4,7 +4,7 @@
 
 namespace mantle::sdk {
 
-// Fluent C++17 ModalForm Builder (API-U128 / API-U108)
+// Fluent C++17 ModalForm Builder
 class ModalFormBuilder {
 public:
     explicit ModalFormBuilder(std::string title) : title_(std::move(title)) {}
@@ -530,6 +530,87 @@ public:
         if (!detail::hasFn(api_, offsetof(MantleUiApi, clearPluginUi), &MantleUiApi::clearPluginUi)) return 0;
         return api_->clearPluginUi(pluginName.c_str());
     }
+
+    bool updateVirtualChestSlots(uint64_t chestId, const std::vector<int32_t>& slots,
+                                 const std::vector<MantleItemStack>& items) const {
+        if (!detail::hasFn(api_, offsetof(MantleUiApi, updateVirtualChestSlots), &MantleUiApi::updateVirtualChestSlots)) return false;
+        size_t n = std::min(slots.size(), items.size());
+        if (n == 0) return false;
+        return api_->updateVirtualChestSlots(chestId, slots.data(), items.data(), n);
+    }
+
+    bool updateVirtualChestTitle(uint64_t chestId, const std::string& newTitle) const {
+        if (!detail::hasFn(api_, offsetof(MantleUiApi, updateVirtualChestTitle), &MantleUiApi::updateVirtualChestTitle)) return false;
+        return api_->updateVirtualChestTitle(chestId, newTitle.c_str());
+    }
+
+    std::optional<MantleSlotItem> getVirtualChestSlot(uint64_t chestId, int32_t slot) const {
+        if (!detail::hasFn(api_, offsetof(MantleUiApi, getVirtualChestSlot), &MantleUiApi::getVirtualChestSlot)) return std::nullopt;
+        MantleSlotItem out{};
+        if (!api_->getVirtualChestSlot(chestId, slot, &out)) return std::nullopt;
+        return out;
+    }
+
+    uint64_t openContainerSilently(const std::string& playerName, const std::string& dimension,
+                                   int32_t x, int32_t y, int32_t z, bool readOnly = true) const {
+        if (!detail::hasFn(api_, offsetof(MantleUiApi, openContainerSilently), &MantleUiApi::openContainerSilently)) return 0;
+        return api_->openContainerSilently(playerName.c_str(), dimension.c_str(), x, y, z, readOnly);
+    }
+
+    uint64_t openPlayerInventory(const std::string& viewerPlayer, const std::string& targetPlayer, bool readOnly = false) const {
+        if (!detail::hasFn(api_, offsetof(MantleUiApi, openPlayerInventory), &MantleUiApi::openPlayerInventory)) return 0;
+        return api_->openPlayerInventory(viewerPlayer.c_str(), targetPlayer.c_str(), readOnly);
+    }
+
+    uint64_t openPlayerEnderChest(const std::string& viewerPlayer, const std::string& targetPlayer, bool readOnly = false) const {
+        if (!detail::hasFn(api_, offsetof(MantleUiApi, openPlayerEnderChest), &MantleUiApi::openPlayerEnderChest)) return 0;
+        return api_->openPlayerEnderChest(viewerPlayer.c_str(), targetPlayer.c_str(), readOnly);
+    }
+
+    uint64_t getOpenVirtualChestId(const std::string& playerName) const {
+        if (!detail::hasFn(api_, offsetof(MantleUiApi, getOpenVirtualChestId), &MantleUiApi::getOpenVirtualChestId)) return 0;
+        return api_->getOpenVirtualChestId(playerName.c_str());
+    }
+
+    bool isVirtualChestOpen(const std::string& playerName) const {
+        if (!detail::hasFn(api_, offsetof(MantleUiApi, isVirtualChestOpen), &MantleUiApi::isVirtualChestOpen)) return false;
+        return api_->isVirtualChestOpen(playerName.c_str());
+    }
+
+    bool hasBossBar(const std::string& playerName, const std::string& barId) const {
+        if (!detail::hasFn(api_, offsetof(MantleUiApi, hasBossBar), &MantleUiApi::hasBossBar)) return false;
+        return api_->hasBossBar(playerName.c_str(), barId.c_str());
+    }
+
+    std::vector<std::string> getPlayerBossBars(const std::string& playerName) const {
+        std::vector<std::string> out;
+        if (!detail::hasFn(api_, offsetof(MantleUiApi, getPlayerBossBars), &MantleUiApi::getPlayerBossBars)) return out;
+        api_->getPlayerBossBars(playerName.c_str(), [](const char* s, void* ud) {
+            if (s && ud) static_cast<std::vector<std::string>*>(ud)->emplace_back(s);
+        }, &out);
+        return out;
+    }
+
+    bool setBossBarOverlay(const std::string& playerName, const std::string& barId, int32_t overlay) const {
+        if (!detail::hasFn(api_, offsetof(MantleUiApi, setBossBarOverlay), &MantleUiApi::setBossBarOverlay)) return false;
+        return api_->setBossBarOverlay(playerName.c_str(), barId.c_str(), overlay);
+    }
+
+    uint64_t openAnvilInput(const std::string& playerName, const std::string& title,
+                            const std::string& defaultText,
+                            MantleAnvilInputCallback onSubmit, void* userData = nullptr,
+                            MantleDestroyUserDataFn destroyUserData = nullptr) const {
+        if (!detail::hasFn(api_, offsetof(MantleUiApi, openAnvilInput), &MantleUiApi::openAnvilInput)) return 0;
+        return api_->openAnvilInput(playerName.c_str(), title.c_str(), defaultText.c_str(),
+                                    onSubmit, userData, destroyUserData);
+    }
+
+    uint64_t openPlayerArmorView(const std::string& viewerPlayer, const std::string& targetPlayer,
+                                 bool readOnly = false) const {
+        if (!detail::hasFn(api_, offsetof(MantleUiApi, openPlayerArmorView), &MantleUiApi::openPlayerArmorView)) return 0;
+        return api_->openPlayerArmorView(viewerPlayer.c_str(), targetPlayer.c_str(), readOnly);
+    }
+
     const MantleUiApi* raw() const { return api_; }
     const MantleUiApi* operator->() const { return api_; }
     explicit operator bool() const { return api_ != nullptr; }

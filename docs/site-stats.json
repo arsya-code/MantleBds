@@ -1,26 +1,32 @@
 {
+  "version": "1.4.1",
   "supportedBds": "1.26.70–71",
   "targetBds": "1.26.71",
   "apiDomains": 27,
-  "apiFunctions": 1323,
-  "activeHooks": 60,
+  "apiFunctions": 1512,
+  "activeHooks": 88,
   "vanillaParityPct": 100,
   "benchmark": {
-    "chunksPct": 11.8,
-    "chunksMantle": 27900,
+    "chunksPct": 27.9,
+    "chunksMantle": 31919,
     "chunksVanilla": 24958,
-    "cpuPeakPct": 6.8,
-    "cpuPeakPts": 36.9,
+    "cpuPeakPct": 19.4,
+    "cpuPeakPts": 104.7,
+    "cpuAvgMantle": 302.6,
+    "cpuAvgVanilla": 357.2,
+    "msptAvg": 27.22,
+    "msptP95": 39.89,
+    "tpsMin": 20.0,
     "host": "6 vCPU AMD EPYC 7713 · 15.62 GiB RAM",
     "seed": "123456789",
     "timeline": [
-      { "t": "0s", "mChunks": 0, "vChunks": 0, "mCpu": 18, "vCpu": 22 },
-      { "t": "25s", "mChunks": 13414, "vChunks": 13370, "mCpu": 392, "vCpu": 418 },
-      { "t": "40s", "mChunks": 17021, "vChunks": 16907, "mCpu": 503.8, "vCpu": 540.7 },
-      { "t": "70s", "mChunks": 17237, "vChunks": 17045, "mCpu": 446, "vCpu": 482 },
-      { "t": "100s", "mChunks": 18494, "vChunks": 17744, "mCpu": 388, "vCpu": 412 },
-      { "t": "140s", "mChunks": 22866, "vChunks": 20467, "mCpu": 356, "vCpu": 379 },
-      { "t": "180s", "mChunks": 27900, "vChunks": 24958, "mCpu": 338.6, "vCpu": 357.2 }
+      { "t": "0s", "mChunks": 0, "vChunks": 0, "mCpu": 15, "vCpu": 22 },
+      { "t": "30s", "mChunks": 14120, "vChunks": 13370, "mCpu": 362, "vCpu": 418 },
+      { "t": "45s", "mChunks": 18927, "vChunks": 16907, "mCpu": 436.0, "vCpu": 540.7 },
+      { "t": "90s", "mChunks": 21840, "vChunks": 17520, "mCpu": 348, "vCpu": 445 },
+      { "t": "135s", "mChunks": 25568, "vChunks": 20120, "mCpu": 318, "vCpu": 388 },
+      { "t": "180s", "mChunks": 29106, "vChunks": 24958, "mCpu": 304, "vCpu": 357.2 },
+      { "t": "210s", "mChunks": 31919, "vChunks": 24958, "mCpu": 302.6, "vCpu": 357.2 }
     ]
   }
 }

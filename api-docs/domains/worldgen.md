@@ -15,11 +15,13 @@
 2. `onGenerateTerrain(MantleChunkGenContext*)` — Penulisan terrain langsung (`setBlock`, `fillColumn`, `fillBox`, `setExtraBlock`).
 3. `onCarveCaves(MantleChunkGenContext*)` — Carving gua & aquifer opsional.
 4. `onBuildSurface(MantleChunkGenContext*)` — Lapisan permukaan berbasis ketinggian & kemiringan (*slope*).
-5. `onPlaceStructures(MantlePostProcessContext*)` — Penempatan struktur (plus auto-rasterize Chunk-Sliced Mega-Structures).
+   - *Catatan Native Engine:* Pada `MANTLE_WORLDGEN_REPLACE_VANILLA` (saat struktur vanilla diizinkan), setelah Stage 4 MantleBDS otomatis merencanakan blueprint struktur vanilla, menunggu blueprint async selesai (`waitForStructureBlueprints`), dan menjalankan **Native Vanilla Beardifier** (Jigsaw + Legacy `BeardAndShaver`) di atas terrain custom sebelum menulis chunk — sehingga **Ancient City** otomatis memiliki rongga gua dan **Village / Mansion / Outpost / Temple** otomatis rata dengan bukit & memiliki fondasi (*fast-path skip* 0% overhead untuk chunk tanpa struktur).
+5. `onPlaceStructures(MantlePostProcessContext*)` — Penempatan struktur plugin (plus auto-rasterize Chunk-Sliced Mega-Structures). Pada `MANTLE_WORLDGEN_REPLACE_VANILLA`, struktur vanilla (`postProcessStructures` + `postProcessJigsaw`) dijalankan **lebih dulu** di atas terrain bersih sebelum Stage 5 & 6 agar bangunan vanilla tidak pernah melayang di atas pohon plugin.
 6. `onPostProcess(MantlePostProcessContext*)` — Akses aman 3×3 lintas batas chunk (`placeTreeFast`, `placeOreVeinFast`, `placeDiskFast`, `setBlockWorld`, `setBlockEntityNbtWorld`, `spawnEntityInChunk`).
 
 Tambahan callback opsional:
-- `onQueryPreliminaryHeight(MantleHeightQueryEvent*)` — Menjawab ketinggian permukaan awal agar struktur vanilla tidak melayang/terkubur.
+- `onQueryPreliminaryHeight(MantleHeightQueryEvent*)` — Menjawab ketinggian permukaan awal agar struktur vanilla tidak melayang/terkubur (sekaligus disinkronkan via vtable hook `getPreliminarySurfaceLevel` ke `/locate` & `exploration_map`).
+- `onQueryBiome(MantleBiomeQueryEvent*)` — Menjawab bioma 3D deterministik di koordinat `(x, y, z)` untuk *lookahead* lintas chunk (`CustomBiomeSource` proxy persisten via vtable hook `WorldGenerator::getBiomeSource()`), sehingga struktur vanilla (Desert Pyramid, Jungle Temple, Ocean Monument, varian Village, Outpost, Trail Ruins, dll.), loot `exploration_map` (peta Buried Treasure, Monument, Mansion), dan `/locate structure` & `/locate biome` semuanya akurat mengikuti bioma custom.
 - `onVanillaStructureCheck(MantleVanillaStructureCheckEvent*)` — Memfilter struktur vanilla (`ALLOW` / `DENY` / `ADJUST_Y`).
 
 Tambahan callback **v1.4**:

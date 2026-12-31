@@ -44,6 +44,9 @@ server.commands().dispatch("say Server MantleBDS aktif!", true);
 | `setCommandPermissionMessage` | `bool` | `const char* cmdName, const char* denyMessage` | Command Deny Message & Chat Prefix |
 | `setChatCommandPrefix` | `bool` | `char prefixChar` | - |
 | `getChatCommandPrefix` | `char` | `void` | - |
+| `unregisterConsole` | `bool` | `const char* cmdName` | Menghapus registrasi console command (pasangan `registerConsole`). |
+| `unregisterDynamicTabComplete` | `bool` | `const char* cmdName` | Menghapus dynamic tab completer (pasangan `registerDynamicTabComplete`). |
+| `getCommandCooldown` | `bool` | `const char* cmdName, int32_t* outCooldownSec, char* outBypassPerm, size_t permBufSize` | Membaca konfigurasi cooldown & bypass permission command. |
 
 ---
 
@@ -161,3 +164,24 @@ explicit operator bool() const;
 ---
 
 [← Kembali ke Indeks](../README.md)
+
+
+---
+
+## Contextual Permission Check (Append-Only)
+
+| Fungsi | Signature | Deskripsi |
+|---|---|---|
+| `hasPermissionInContext` | `bool hasPermissionInContext(const char* nameOrXuid, const char* permission, const MantlePermissionContext* ctx)` | Mengevaluasi permission dalam konteks dimensi (`@dim:<dim>`), gamemode (`@gm:<id>`), dan key-value JSON (`@<k>:<v>`) sebelum fallback ke permission global. |
+
+| `registerContextualProvider` | `bool registerContextualProvider(const MantleContextualPermissionProvider* provider)` | Mendaftarkan provider permission kontekstual native yang menerima `const MantlePermissionContext*` langsung di `hasPermissionInContext` sebelum fallback string. |
+
+
+---
+
+## Wave 2 Fase W2-4: Vanilla Command Permission Override & Unregister (Append-Only)
+
+| Fungsi | Signature | Deskripsi |
+|---|---|---|
+| `setVanillaCommandPermission` | `bool setVanillaCommandPermission(const char* cmdName, const char* permission, const char* denyMessage)` | Menetapkan override node permission & pesan penolakan untuk command bawaan BDS (mis. `seed`, `me`, `tp`). |
+| `unregisterVanillaCommand` | `bool unregisterVanillaCommand(const char* cmdName)` | Menandai command vanilla agar diblokir/disembunyikan tanpa memutasi internal memory `CommandRegistry` BDS. |

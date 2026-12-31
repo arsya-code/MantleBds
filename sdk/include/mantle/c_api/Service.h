@@ -62,6 +62,7 @@ typedef struct MantleServiceApi {
                                   uint64_t* outLeaseId, MantleServiceInfo* outInfo);
     bool (*releaseService)(uint64_t leaseId);
     size_t (*unregisterPluginServices)(const char* pluginName);
+    size_t (*getServiceLeaseCount)(const char* serviceName);
 } MantleServiceApi;
 
 #ifdef __cplusplus

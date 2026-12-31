@@ -1,10 +1,8 @@
 #pragma once
 
-// ============================================================================
 // MantleBDS Header-Only Deterministic Noise & Spline Library (C++17)
 // Zero external dependencies, thread-safe, cross-platform deterministic.
 // Ideal for WWOO/Terralith/Incendium/Nullscape-grade WorldGen plugins.
-// ============================================================================
 
 #include <algorithm>
 #include <array>
@@ -310,11 +308,9 @@ private:
     std::vector<Point> points_;
 };
 
-// ============================================================================
 // WWOO-Style 6-Parameter Multi-Noise Climate & Terrain Shaper
 // (Continentalness, Erosion, Weirdness / Peaks & Valleys, Temperature,
 //  Humidity, River Carving, and 3D Cave/Overhang Density)
-// ============================================================================
 
 struct WwooClimateSample {
     double continentalness = 0.0; // [-1..1] deep ocean -> coast -> inland -> high plateau
@@ -509,9 +505,7 @@ private:
     Spline pvSpline_;
 };
 
-// ============================================================================
-// WG-33: Batch grid samplers (cross-language noise ABI friendly)
-// ============================================================================
+// Batch grid samplers (cross-language noise ABI friendly)
 //
 // Grid sampler untuk ABI lintas bahasa (Rust/Zig/Go): output buffer float
 // kontinu, row-major, sehingga bisa diisi langsung dari core C++ via pointer.
@@ -563,9 +557,7 @@ inline void sampleFbm3DGrid(const PerlinNoise& noise, double startX, double star
     }
 }
 
-// ============================================================================
-// WG-62: Domain warp 3D + trilinear grid resample
-// ============================================================================
+// Domain warp 3D + trilinear grid resample
 
 // Domain warp 3D: menggeser (x,y,z) dengan gradien noise agar gua/pulau
 // melayang tampak melilit & tak beraturan. Tulis balik ke x,y,z.

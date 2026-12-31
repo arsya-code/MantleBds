@@ -20,3 +20,11 @@ Pure C++17 zero-dependency **Bedrock Little-Endian NBT & JSON Compound** engine 
 | `setString` | `bool setString(uint64_t handle, const char* key, const char* value)` — Stores a `TAG_String`. |
 | `getString` | `size_t getString(uint64_t handle, const char* key, char* outBuf, size_t bufSize)` — Two-pass reader for a `TAG_String` value. |
 | `clearPluginTags` | `size_t clearPluginTags(const char* pluginName)` — Frees all NBT handles owned by `pluginName` and returns the count freed. |
+| `listKeys` | `size_t listKeys(uint64_t handle, MantleStringVisitorCallback cb, void* userData)` — Iterates all keys in the root compound and returns total key count. |
+| `getTagType` | `int32_t getTagType(uint64_t handle, const char* key)` — Returns the Bedrock `NbtTagType` ID (`0..12`) for `key`, or `-1` if absent. |
+| `setBool` | `bool setBool(uint64_t handle, const char* key, bool value)` — Stores a boolean as `TAG_Byte` (`0`/`1`). |
+| `getBool` | `bool getBool(uint64_t handle, const char* key, bool defaultValue)` — Reads an integer/byte tag as `bool` (or `defaultValue`). |
+| `setByteArray` | `bool setByteArray(uint64_t handle, const char* key, const uint8_t* data, size_t len)` — Stores a `TAG_ByteArray`. |
+| `getByteArray` | `size_t getByteArray(uint64_t handle, const char* key, uint8_t* outBuf, size_t bufSize)` — Two-pass reader for a `TAG_ByteArray` value. |
+| `setCompound` | `bool setCompound(uint64_t handle, const char* key, uint64_t childHandle)` — Clones and attaches `childHandle` as a nested `TAG_Compound` under `key`. |
+| `getCompound` | `uint64_t getCompound(uint64_t handle, const char* key)` — Clones a nested `TAG_Compound` under `key` into a new managed handle (`0` if absent/not compound). |

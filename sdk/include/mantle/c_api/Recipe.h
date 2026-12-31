@@ -16,12 +16,12 @@ typedef struct MantleRecipeApi {
     bool (*removeRecipe)(const char* recipeId);
     bool (*syncRecipesToPlayer)(const char* playerName);
 
-    // Recipe Inspection & Clear (API-U187)
+    // Recipe Inspection & Clear
     size_t (*getRecipesForItem)(const char* itemId, MantleStringVisitorCallback cb, void* userData);
     size_t (*getAllRecipes)(MantleStringVisitorCallback cb, void* userData);
     size_t (*clearCustomRecipes)(void);
 
-    // Smithing/Stonecutter/Brewing & Vanilla Toggle (API-U186, U416 — 100% Recipe P1 Done!)
+    // Smithing/Stonecutter/Brewing & Vanilla Toggle
     bool (*addSmithingRecipe)(const char* recipeId, const char* baseItem, const char* additionItem,
                               const char* templateItem, const char* resultItem);
     bool (*addStonecutterRecipe)(const char* recipeId, const char* inputItem, const char* resultItem, int32_t resultCount);

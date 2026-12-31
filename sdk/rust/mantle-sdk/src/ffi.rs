@@ -178,9 +178,7 @@ pub type MantlePlayerQuitCallback =
     extern "C" fn(ev: *const MantlePlayerQuitEvent, userData: *mut c_void);
 pub type MantleChatCallback = extern "C" fn(ev: *mut MantleChatEvent, userData: *mut c_void);
 
-// ============================================================================
 // Domain Sub-Interfaces (24 Modular Domains, structSize at offset 0)
-// ============================================================================
 
 #[repr(C)]
 pub struct MantleLoggerApi {
@@ -531,6 +529,11 @@ pub struct MantleCryptoApi {
     pub base64Decode: Option<extern "C" fn(encoded: *const c_char, encodedLen: usize, outBuf: *mut u8, bufSize: usize) -> usize>,
     pub randomBytes: Option<extern "C" fn(outBuf: *mut u8, len: usize) -> bool>,
     pub generateUuidV4: Option<extern "C" fn(outUuid37: *mut c_char) -> bool>,
+    pub base64UrlEncode: Option<extern "C" fn(data: *const u8, len: usize, outBuf: *mut c_char, bufSize: usize) -> usize>,
+    pub base64UrlDecode: Option<extern "C" fn(encoded: *const c_char, encodedLen: usize, outBuf: *mut u8, bufSize: usize) -> usize>,
+    pub hexEncode: Option<extern "C" fn(data: *const u8, len: usize, outBuf: *mut c_char, bufSize: usize) -> usize>,
+    pub hexDecode: Option<extern "C" fn(hex: *const c_char, hexLen: usize, outBuf: *mut u8, bufSize: usize) -> usize>,
+    pub pbkdf2Sha256: Option<extern "C" fn(password: *const u8, passwordLen: usize, salt: *const u8, saltLen: usize, iterations: u32, outKey: *mut u8, keyLen: usize) -> bool>,
 }
 
 /// Domain #27: Pure C++17 Bedrock Little-Endian NBT & JSON Compound Engine (`ctx->nbt`)
@@ -553,6 +556,14 @@ pub struct MantleNbtApi {
     pub setString: Option<extern "C" fn(handle: u64, key: *const c_char, value: *const c_char) -> bool>,
     pub getString: Option<extern "C" fn(handle: u64, key: *const c_char, outBuf: *mut c_char, bufSize: usize) -> usize>,
     pub clearPluginTags: Option<extern "C" fn(pluginName: *const c_char) -> usize>,
+    pub listKeys: Option<extern "C" fn(handle: u64, cb: Option<extern "C" fn(*const c_char, *mut c_void)>, userData: *mut c_void) -> usize>,
+    pub getTagType: Option<extern "C" fn(handle: u64, key: *const c_char) -> i32>,
+    pub setBool: Option<extern "C" fn(handle: u64, key: *const c_char, value: bool) -> bool>,
+    pub getBool: Option<extern "C" fn(handle: u64, key: *const c_char, defaultValue: bool) -> bool>,
+    pub setByteArray: Option<extern "C" fn(handle: u64, key: *const c_char, data: *const u8, len: usize) -> bool>,
+    pub getByteArray: Option<extern "C" fn(handle: u64, key: *const c_char, outBuf: *mut u8, bufSize: usize) -> usize>,
+    pub setCompound: Option<extern "C" fn(handle: u64, key: *const c_char, childHandle: u64) -> bool>,
+    pub getCompound: Option<extern "C" fn(handle: u64, key: *const c_char) -> u64>,
 }
 
 /// Root `MantleServerContext` (all 27 modular domains, MantleAPI v1).
@@ -588,4 +599,255 @@ pub struct MantleServerContext {
     pub worldGen: *const MantleWorldGenApi,
     pub crypto: *const MantleCryptoApi,
     pub nbt: *const MantleNbtApi,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct MantleBlockPos {
+    pub x: i32,
+    pub y: i32,
+    pub z: i32,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct MantleBlockSample {
+    pub structSize: u32,
+    pub x: i32,
+    pub y: i32,
+    pub z: i32,
+    pub blockId: [c_char; 64],
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct MantleBanInfo {
+    pub structSize: u32,
+    pub target: [c_char; 64],
+    pub reason: [c_char; 256],
+    pub source: [c_char; 64],
+    pub createdAtEpochSec: i64,
+    pub expiresAtEpochSec: i64,
+    pub isIpBan: u8,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct MantlePermissionContext {
+    pub structSize: u32,
+    pub dimension: *const c_char,
+    pub gamemode: i32,
+    pub contextJson: *const c_char,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct MantlePermissionChangeEvent {
+    pub structSize: u32,
+    pub playerName: *const c_char,
+    pub xuid: *const c_char,
+    pub permission: *const c_char,
+    pub oldValue: i32,
+    pub newValue: i32,
+    pub source: *const c_char,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct MantlePlayerOpChangeEvent {
+    pub structSize: u32,
+    pub playerName: *const c_char,
+    pub xuid: *const c_char,
+    pub wasOp: bool,
+    pub isOp: bool,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct MantleTeamOptions {
+    pub structSize: u32,
+    pub color: i32,
+    pub nametagVisibility: i32,
+    pub collisionRule: i32,
+    pub seeFriendlyInvisibles: u8,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct MantleSidebarEntry {
+    pub structSize: u32,
+    pub text: *const c_char,
+    pub score: i32,
+}
+
+pub type MantleClickType = i32;
+pub const MANTLE_CLICK_LEFT: MantleClickType = 0;
+pub const MANTLE_CLICK_RIGHT: MantleClickType = 1;
+pub const MANTLE_CLICK_SHIFT_LEFT: MantleClickType = 2;
+pub const MANTLE_CLICK_SHIFT_RIGHT: MantleClickType = 3;
+pub const MANTLE_CLICK_MIDDLE: MantleClickType = 4;
+pub const MANTLE_CLICK_DROP: MantleClickType = 5;
+pub const MANTLE_CLICK_DOUBLE: MantleClickType = 6;
+pub const MANTLE_CLICK_UNKNOWN: MantleClickType = 99;
+
+pub type MantleFakeEntityAction = i32;
+pub const MANTLE_FAKE_INTERACT: MantleFakeEntityAction = 0;
+pub const MANTLE_FAKE_ATTACK: MantleFakeEntityAction = 1;
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct MantleFakeEntityInteractEvent {
+    pub structSize: u32,
+    pub playerName: *const c_char,
+    pub xuid: *const c_char,
+    pub fakeEntityId: i64,
+    pub actionType: i32,
+    pub cancelled: bool,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct MantleFakePlayerConfig {
+    pub structSize: u32,
+    pub nameTag: *const c_char,
+    pub skinId: *const c_char,
+    pub skinDataBase64: *const c_char,
+    pub capeDataBase64: *const c_char,
+    pub geometryName: *const c_char,
+    pub geometryJson: *const c_char,
+    pub scale: c_float,
+}
+
+pub type MantleBlockUpdateFlags = i32;
+pub const MANTLE_BLOCK_UPDATE_NONE: MantleBlockUpdateFlags = 0;
+pub const MANTLE_BLOCK_UPDATE_NEIGHBORS: MantleBlockUpdateFlags = 1;
+pub const MANTLE_BLOCK_UPDATE_CLIENTS: MantleBlockUpdateFlags = 2;
+pub const MANTLE_BLOCK_UPDATE_ALL: MantleBlockUpdateFlags = 3;
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct MantleBlockExplodeEvent {
+    pub structSize: u32,
+    pub dimension: *const c_char,
+    pub x: i32,
+    pub y: i32,
+    pub z: i32,
+    pub blockId: *const c_char,
+    pub yield_val: c_float,
+    pub cancelled: bool,
+}
+
+pub type MantleFakeEntityFlags = u32;
+pub const MANTLE_FAKE_FLAG_NONE: MantleFakeEntityFlags = 0;
+pub const MANTLE_FAKE_FLAG_ON_FIRE: MantleFakeEntityFlags = 1 << 0;
+pub const MANTLE_FAKE_FLAG_SNEAKING: MantleFakeEntityFlags = 1 << 1;
+pub const MANTLE_FAKE_FLAG_INVISIBLE: MantleFakeEntityFlags = 1 << 2;
+pub const MANTLE_FAKE_FLAG_BABY: MantleFakeEntityFlags = 1 << 3;
+pub const MANTLE_FAKE_FLAG_GLOWING: MantleFakeEntityFlags = 1 << 4;
+
+pub type MantleBossBarOverlay = i32;
+pub const MANTLE_BOSSBAR_OVERLAY_PROGRESS: MantleBossBarOverlay = 0;
+pub const MANTLE_BOSSBAR_OVERLAY_NOTCHED_6: MantleBossBarOverlay = 1;
+pub const MANTLE_BOSSBAR_OVERLAY_NOTCHED_10: MantleBossBarOverlay = 2;
+pub const MANTLE_BOSSBAR_OVERLAY_NOTCHED_12: MantleBossBarOverlay = 3;
+pub const MANTLE_BOSSBAR_OVERLAY_NOTCHED_20: MantleBossBarOverlay = 4;
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct MantleOfflinePlayerState {
+    pub structSize: u32,
+    pub gameMode: i32,
+    pub xpLevel: i32,
+    pub xpProgress: c_float,
+    pub respawnDimension: [c_char; 64],
+    pub respawnX: c_double,
+    pub respawnY: c_double,
+    pub respawnZ: c_double,
+    pub hasRespawnPos: u8,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct MantleBlockStateSample {
+    pub structSize: u32,
+    pub x: i32,
+    pub y: i32,
+    pub z: i32,
+    pub blockId: [c_char; 64],
+    pub statesJson: [c_char; 256],
+    pub extraBlockId: [c_char; 64],
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct MantleFloatingTextInfo {
+    pub structSize: u32,
+    pub holoId: i64,
+    pub dimension: [c_char; 64],
+    pub x: c_double,
+    pub y: c_double,
+    pub z: c_double,
+    pub text: [c_char; 512],
+    pub ownerPlugin: [c_char; 64],
+    pub visible: u8,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct MantleContextualPermissionProvider {
+    pub structSize: u32,
+    pub providerName: *const c_char,
+    pub priority: i32,
+    pub checkPermissionInContext: Option<
+        unsafe extern "C" fn(
+            nameOrXuid: *const c_char,
+            xuid: *const c_char,
+            permission: *const c_char,
+            ctx: *const c_void,
+            userData: *mut c_void,
+        ) -> MantleTriState,
+    >,
+    pub isOperator: Option<
+        unsafe extern "C" fn(
+            nameOrXuid: *const c_char,
+            xuid: *const c_char,
+            userData: *mut c_void,
+        ) -> MantleTriState,
+    >,
+    pub onPermissionRegistered:
+        Option<unsafe extern "C" fn(def: *const c_void, userData: *mut c_void)>,
+    pub userData: *mut c_void,
+}
+
+pub type MantleAnvilInputCallback = Option<
+    unsafe extern "C" fn(
+        sessionId: u64,
+        playerName: *const c_char,
+        submittedText: *const c_char,
+        cancelled: bool,
+        userData: *mut c_void,
+    ),
+>;
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct MantleFakeEntityInfo {
+    pub structSize: u32,
+    pub fakeEntityId: i64,
+    pub viewerPlayer: [c_char; 64],
+    pub entityTypeId: [c_char; 64],
+    pub nameTag: [c_char; 256],
+    pub ownerPlugin: [c_char; 64],
+    pub x: c_double,
+    pub y: c_double,
+    pub z: c_double,
+    pub yaw: c_float,
+    pub pitch: c_float,
+    pub headYaw: c_float,
+    pub scale: c_float,
+    pub poseId: i32,
+    pub flagsMask: u32,
+    pub passengerFakeId: i64,
+    pub isFakePlayer: u8,
+    pub viewerCount: u32,
 }

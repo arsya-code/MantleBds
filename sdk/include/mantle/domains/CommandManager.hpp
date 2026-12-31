@@ -150,6 +150,43 @@ public:
         return api_->getChatCommandPrefix();
     }
 
+    bool unregisterConsole(const std::string& cmdName) const {
+        if (!detail::hasFn(api_, offsetof(MantleCommandApi, unregisterConsole), &MantleCommandApi::unregisterConsole)) return false;
+        return api_->unregisterConsole(cmdName.c_str());
+    }
+
+    bool unregisterDynamicTabComplete(const std::string& cmdName) const {
+        if (!detail::hasFn(api_, offsetof(MantleCommandApi, unregisterDynamicTabComplete), &MantleCommandApi::unregisterDynamicTabComplete)) return false;
+        return api_->unregisterDynamicTabComplete(cmdName.c_str());
+    }
+
+    bool getCommandCooldown(const std::string& cmdName, int32_t& outCooldownSec, std::string* outBypassPerm = nullptr) const {
+        if (!detail::hasFn(api_, offsetof(MantleCommandApi, getCommandCooldown), &MantleCommandApi::getCommandCooldown)) return false;
+        std::string permBuf(256, '\0');
+        if (!api_->getCommandCooldown(cmdName.c_str(), &outCooldownSec,
+                                      outBypassPerm ? permBuf.data() : nullptr,
+                                      outBypassPerm ? permBuf.size() : 0)) {
+            return false;
+        }
+        if (outBypassPerm) {
+            permBuf.resize(std::strlen(permBuf.c_str()));
+            *outBypassPerm = std::move(permBuf);
+        }
+        return true;
+    }
+
+    bool setVanillaCommandPermission(const std::string& cmdName, const std::string& permission,
+                                     const std::string& denyMessage = "") const {
+        if (!detail::hasFn(api_, offsetof(MantleCommandApi, setVanillaCommandPermission), &MantleCommandApi::setVanillaCommandPermission)) return false;
+        return api_->setVanillaCommandPermission(cmdName.c_str(), permission.c_str(),
+                                                 denyMessage.empty() ? nullptr : denyMessage.c_str());
+    }
+
+    bool unregisterVanillaCommand(const std::string& cmdName) const {
+        if (!detail::hasFn(api_, offsetof(MantleCommandApi, unregisterVanillaCommand), &MantleCommandApi::unregisterVanillaCommand)) return false;
+        return api_->unregisterVanillaCommand(cmdName.c_str());
+    }
+
     const MantleCommandApi* raw() const { return api_; }
 
 private:

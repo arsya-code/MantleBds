@@ -31,9 +31,7 @@ struct Uuid {
     std::array<uint8_t, 16> bytes{};
 };
 
-// ============================================================================
 // Base64 Codec (RFC 4648) — dipakai bersama MantleNbt.hpp & nbtBase64 APIs
-// ============================================================================
 
 namespace base64 {
 
@@ -112,9 +110,7 @@ inline std::optional<std::vector<uint8_t>> decode(const std::string& input) {
 
 } // namespace base64
 
-// ============================================================================
 // ZigZag Encoding Helpers (Bedrock Signed VarInt32 / VarInt64)
-// ============================================================================
 
 inline constexpr uint32_t zigzagEncode32(int32_t v) noexcept {
     return (static_cast<uint32_t>(v) << 1) ^ static_cast<uint32_t>(v >> 31);
@@ -132,9 +128,7 @@ inline constexpr int64_t zigzagDecode64(uint64_t v) noexcept {
     return static_cast<int64_t>((v >> 1) ^ (~(v & 1ull) + 1ull));
 }
 
-// ============================================================================
 // Bounds-Checked Bedrock BinaryReader
-// ============================================================================
 
 class BinaryReader {
 public:
@@ -332,7 +326,7 @@ public:
         return v;
     }
 
-    // BDS 1.26+ NetworkBlockPosition: ZigZag X, ZigZag Y, ZigZag Z (lihat BUG-019)
+    // BDS 1.26+ NetworkBlockPosition: ZigZag X, ZigZag Y, ZigZag Z
     BlockPos readNetworkBlockPos() noexcept {
         BlockPos p{};
         p.x = readVarInt32();
@@ -368,9 +362,7 @@ private:
     bool ok_ = false;
 };
 
-// ============================================================================
 // Bedrock BinaryWriter
-// ============================================================================
 
 class BinaryWriter {
 public:

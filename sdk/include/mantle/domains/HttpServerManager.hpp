@@ -213,6 +213,16 @@ public:
         if (!detail::hasFn(api_, offsetof(MantleHttpServerApi, setAuthCallback), &MantleHttpServerApi::setAuthCallback)) return false;
         return api_->setAuthCallback(cb, userData, destroyUserData);
     }
+    std::string bindAddress() const {
+        if (!detail::hasFn(api_, offsetof(MantleHttpServerApi, getBindAddress), &MantleHttpServerApi::getBindAddress)) return {};
+        return detail::readCStringTwoCall([this](char* buf, size_t cap) {
+            return api_->getBindAddress(buf, cap);
+        });
+    }
+    bool isAuthEnabled() const {
+        return detail::hasFn(api_, offsetof(MantleHttpServerApi, isAuthEnabled), &MantleHttpServerApi::isAuthEnabled) &&
+               api_->isAuthEnabled();
+    }
     const MantleHttpServerApi* raw() const { return api_; }
     const MantleHttpServerApi* operator->() const { return api_; }
     explicit operator bool() const { return api_ != nullptr; }

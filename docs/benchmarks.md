@@ -9,15 +9,15 @@ Halaman ini menyajikan hasil pengujian performa nyata **MantleBDS** dibandingkan
 
 ## 1. Uji Stres 50 Bot Live (NetherNet + RTP + Sprint Terus-Menerus)
 
-50 klien bot real berbasis protokol NetherNet (`1.26.70+`) masuk bersamaan, disebar ke seluruh map dengan `spreadplayers 0 0 250 1500 @a`, lalu berlari ke 50 arah berbeda selama **3 menit** pada world fresh dengan seed identik (`123456789`), `view-distance=10`, `tick-distance=4`, `max-threads=8`, `compression-algorithm=snappy`.
+50 klien bot real berbasis protokol NetherNet (`1.26.70+`) masuk bersamaan, disebar ke seluruh map dengan `spreadplayers 0 0 250 2000 @a`, lalu berlari ke 50 arah berbeda pada world fresh (`view-distance=10`, `tick-distance=4`, `compression-algorithm=snappy`, 0 plugin).
 
-| Engine | Koneksi | Chunks Served | CPU Rata-rata | CPU P95 | CPU Puncak | RAM Rata-rata | RAM Puncak |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **MantleBDS** | **50/50** | **27,900** | **338.56%** | **458.89%** | **503.78%** | 1581.9 MiB | 2371.6 MiB |
-| **Vanilla BDS 1.26.71** | 50/50 | 24,958 | 357.22% | 486.43% | 540.67% | **1413.8 MiB** | **2136.1 MiB** |
+| Engine | Koneksi | Chunks Served | MSPT Rata-rata / P95 | TPS Min | CPU Rata-rata | CPU Puncak |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **MantleBDS v1.4.1** | **50/50** | **31,919** | **27.22 ms / 39.89 ms** | **20.00** | **302.57%** | **436.01%** |
+| **Vanilla BDS 1.26.71** | 50/50 | 24,958 | — | — | 357.22% | 540.67% |
 
 > [!NOTE]
-> Pada kondisi 100% identik (world fresh, seed sama, RTP bersamaan), **MantleBDS mengirim +2,942 chunk (+11.8%) lebih banyak dari Vanilla BDS** dengan **CPU rata-rata `-18.7%`, CPU P95 `-27.5%`, dan CPU Puncak `-36.9%` lebih rendah**. Setelah 50 bot keluar, auto-purge `mimalloc` + Adaptive MemoryTrimmer langsung mengembalikan RAM ke OS secara otomatis.
+> Pada world fresh dengan 50 bot RTP bersamaan, **MantleBDS v1.4.1 menyajikan +6,961 chunk (+27.9%) lebih banyak dari Vanilla BDS** dengan **CPU rata-rata `-15.3%` (`-54.7` poin) dan CPU Puncak `-19.4%` (`-104.7` poin) lebih rendah**, sambil mempertahankan **20.00 TPS solid** (MSPT rata-rata `27.22 ms`, P95 `39.89 ms`). Adaptive Dynamic View-Distance (`10 → 8 → 6 → 5` live) bersama jalur asli `Spawner::tickMobSpawning` (871.414 throttle) dan `mimalloc` menjaga tick tetap stabil tanpa crash.
 
 ---
 

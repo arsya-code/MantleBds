@@ -25,6 +25,15 @@ typedef struct MantleNbtApi {
     bool (*setString)(uint64_t handle, const char* key, const char* value);
     size_t (*getString)(uint64_t handle, const char* key, char* outBuf, size_t bufSize);
     size_t (*clearPluginTags)(const char* pluginName);
+    // Compound inspection, boolean, byte array, and nested compound accessors
+    size_t (*listKeys)(uint64_t handle, MantleStringVisitorCallback cb, void* userData);
+    int32_t (*getTagType)(uint64_t handle, const char* key);
+    bool (*setBool)(uint64_t handle, const char* key, bool value);
+    bool (*getBool)(uint64_t handle, const char* key, bool defaultValue);
+    bool (*setByteArray)(uint64_t handle, const char* key, const uint8_t* data, size_t len);
+    size_t (*getByteArray)(uint64_t handle, const char* key, uint8_t* outBuf, size_t bufSize);
+    bool (*setCompound)(uint64_t handle, const char* key, uint64_t childHandle);
+    uint64_t (*getCompound)(uint64_t handle, const char* key);
 } MantleNbtApi;
 
 #ifdef __cplusplus

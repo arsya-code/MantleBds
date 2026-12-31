@@ -73,6 +73,9 @@ typedef struct MantleHttpServerApi {
     size_t (*unregisterPluginRoutes)(const char* pluginName);
     bool (*setAuthCallback)(MantleHttpServerAuthCallback cb, void* userData,
                             MantleDestroyUserDataFn destroyUserData);
+    // Bind address & auth state inspection
+    size_t (*getBindAddress)(char* outBuf, size_t bufSize);
+    bool (*isAuthEnabled)(void);
 } MantleHttpServerApi;
 
 #ifdef __cplusplus

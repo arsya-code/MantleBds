@@ -13,7 +13,7 @@ typedef struct MantleMessengerApi {
     uint64_t (*registerIncomingChannel)(const char* channel, MantlePluginMessageCallback cb, void* userData);
     bool (*unregisterIncomingChannel)(uint64_t registrationId);
 
-    // Cross-Plugin Lightweight Messaging (API-U95)
+    // Cross-Plugin Lightweight Messaging
     bool (*sendCrossPluginMessage)(const char* targetPlugin, const char* channel,
                                    const char* payload, size_t size);
 

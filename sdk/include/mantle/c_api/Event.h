@@ -182,17 +182,17 @@ typedef struct MantleEventApi {
     uint64_t (*onPlayerCommandSend)(MantlePlayerCommandSendCallback cb, MantleEventPriority priority,
                                     void* userData);
 
-    // Bridge @minecraft/server P0 Events (API-U67, API-U139)
+    // Bridge @minecraft/server Events
     uint64_t (*onWeatherChange)(MantleWeatherChangeCallback cb, MantleEventPriority priority, void* userData);
     uint64_t (*onEntityRemoveFromWorld)(MantleEntityRemoveCallback cb, MantleEventPriority priority, void* userData);
 
-    // Mutable Death/Respawn & Knockback Events (API-U62, U63, U73)
+    // Mutable Death/Respawn & Knockback Events
     uint64_t (*onPlayerDeath)(MantlePlayerDeathCallback cb, MantleEventPriority priority, void* userData);
     uint64_t (*onPlayerRespawn)(MantlePlayerRespawnCallback cb, MantleEventPriority priority, void* userData);
     uint64_t (*onEntityKnockbackByEntity)(MantleEntityKnockbackCallback cb, MantleEventPriority priority,
                                           bool ignoreCancelled, void* userData);
 
-    // Final 13 P0 Native Events (API-U184, U204..U206, U227, U232, U251, U269, U292, U310, U368, U389, U390)
+    // Additional Native Events
     uint64_t (*onLootGenerate)(MantleLootGenerateCallback cb, MantleEventPriority priority,
                                bool ignoreCancelled, void* userData);
     uint64_t (*onPlayerLogin)(MantlePlayerLoginCallback cb, MantleEventPriority priority,
@@ -223,7 +223,7 @@ typedef struct MantleEventApi {
     uint64_t (*onPlayerChunkUnload)(MantlePlayerChunkCallback cb, MantleEventPriority priority, void* userData);
     uint64_t (*onEntityDeathDrops)(MantleDeathDropsCallback cb, MantleEventPriority priority, void* userData);
 
-    // Final Core C++ Pure Events (API-U66, U252, U371, U409, U410)
+    // Core C++ Events
     uint64_t (*onPluginStateChange)(MantlePluginStateChangeCallback cb, MantleEventPriority priority, void* userData);
     uint64_t (*onPlayerPostRespawn)(MantlePlayerPostRespawnCallback cb, MantleEventPriority priority, void* userData);
     uint64_t (*onServerCommand)(MantleServerCommandCallback cb, MantleEventPriority priority,
@@ -232,8 +232,6 @@ typedef struct MantleEventApi {
     uint64_t (*onPlayerLevelChange)(MantlePlayerLevelChangeCallback cb, MantleEventPriority priority, void* userData);
 
     // Domain-Typed Extended World, Entity, Player & Mechanism Events
-    // (API-U74, U156, U158..U165, U170, U175, U178, U185, U207, U208, U228, U229, U253..U255,
-    // U270..U272, U289..U291, U312, U314, U317, U330, U332, U351, U352, U391, U412, U427, U443, U463)
     uint64_t (*onServerListPing)(MantleServerListPingCallback cb, MantleEventPriority priority, void* userData);
     uint64_t (*onFurnaceSmelt)(MantleFurnaceCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData);
     uint64_t (*onFurnaceBurn)(MantleFurnaceCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData);
@@ -290,7 +288,7 @@ typedef struct MantleEventApi {
     uint64_t (*onPlayerSetSpawn)(MantlePlayerBlockActionCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData);
     uint64_t (*onPlayerShieldDisable)(MantlePlayerItemActionCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData);
 
-    // P1 Final Batch (Hybrid U69 + Bridge U68, U71, U72, U75, U76, U78, U118, U119, U121, U138)
+    // Hybrid & Bridge Events
     uint64_t (*onPlayerExpChange)(MantlePlayerStateCallback cb, MantleEventPriority priority, void* userData);
     uint64_t (*onPlayerFoodLevelChange)(MantlePlayerStateCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData);
     uint64_t (*onInventoryClose)(MantleInventoryCloseCallback cb, MantleEventPriority priority, void* userData);
@@ -398,6 +396,23 @@ typedef struct MantleEventApi {
     uint64_t (*onPlayerSkinChange)(MantlePlayerSkinChangeCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData);
     uint64_t (*onPlayerAbilitiesChange)(MantlePlayerAbilitiesChangeCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData);
     uint64_t (*onBlockActorData)(MantleBlockActorDataCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData);
+    // Runtime introspection: returns true only when a real native synchronous cancel hook is active for the event
+    bool (*isEventSyncCancellable)(const char* eventName);
+    // Permission, OP, block-granularity movement & container transaction events
+    uint64_t (*onPermissionChange)(MantlePermissionChangeCallback cb, MantleEventPriority priority, void* userData);
+    uint64_t (*onPlayerOpChange)(MantlePlayerOpChangeCallback cb, MantleEventPriority priority, void* userData);
+    uint64_t (*onPlayerMoveBlock)(MantlePlayerMoveCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData);
+    uint64_t (*onContainerTransaction)(MantleContainerTransactionCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData);
+    uint64_t (*onFakeEntityInteract)(MantleFakeEntityInteractCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData);
+    uint64_t (*onBlockExplode)(MantleBlockExplodeCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData);
+    size_t (*getSyncCancellableEvents)(MantleStringVisitorCallback cb, void* userData);
+
+    // Async Pre-Login deferral tokens
+    uint64_t (*deferPreLogin)(const char* playerName, uint32_t timeoutMs);
+    bool (*completePreLogin)(uint64_t token, bool allow, const char* kickReason);
+
+    // Player input permission category change (Script API world.afterEvents.playerInputPermissionCategoryChange)
+    uint64_t (*onPlayerInputPermissionChange)(MantlePlayerStateCallback cb, MantleEventPriority priority, void* userData);
 } MantleEventApi;
 
 #ifdef __cplusplus
