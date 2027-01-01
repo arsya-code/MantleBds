@@ -55,11 +55,11 @@ mantle::sdk::ScopedListener chatListener = server.events().onPlayerChat(
 | `onTick` | `uint64_t` | `MantleTickCallback cb, void* userData` | Server Lifecycle |
 | `onConfigReload` | `uint64_t` | `MantleLifecycleCallback cb, void* userData` | - |
 | `onServerStopping` | `uint64_t` | `MantleLifecycleCallback cb, void* userData` | - |
-| `onServerStarted` | `uint64_t` | `MantleLifecycleCallback cb, void* userData` | Server Lifecycle & Chunk Events (API-10) |
+| `onServerStarted` | `uint64_t` | `MantleLifecycleCallback cb, void* userData` | Server Lifecycle & Chunk Events |
 | `onServerTickEnd` | `uint64_t` | `MantleTickCallback cb, void* userData` | - |
-| `onPluginStateChange` | `uint64_t` | `MantlePluginStateChangeCallback cb, MantleEventPriority priority, void* userData` | P1 Batch 5: Final Core C++ Pure Events (API-U66, U252, U371, U409, U410) |
+| `onPluginStateChange` | `uint64_t` | `MantlePluginStateChangeCallback cb, MantleEventPriority priority, void* userData` | Final Core C++ Pure Events |
 | `onServerLoad` | `uint64_t` | `MantleServerLoadCallback cb, MantleEventPriority priority, void* userData` | - |
-| `onServerListPing` | `uint64_t` | `MantleServerListPingCallback cb, MantleEventPriority priority, void* userData` | P1 Native Batch 5: All 39 Remaining MantleEventApi Native Events (100% P1 Native Done!) (API-U74, U156, U158..U165, U170, U175, U178, U185, U207, U208, U228, U229, U253..U255, U270..U272, U289..U291, U312, U314, U317, U330, U332, U351, U352, U391, U412, U427, U443, U463) |
+| `onServerListPing` | `uint64_t` | `MantleServerListPingCallback cb, MantleEventPriority priority, void* userData` | Dipanggil saat server list ping; MOTD dan jumlah pemain dapat dimodifikasi. |
 
 ### Player Lifecycle, Movement & Interaction (47 fungsi)
 
@@ -77,7 +77,7 @@ mantle::sdk::ScopedListener chatListener = server.events().onPlayerChat(
 | `onPlayerToggleSwim` | `uint64_t` | `MantlePlayerToggleCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
 | `onPlayerToggleFlight` | `uint64_t` | `MantlePlayerToggleCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
 | `onPlayerResourcePackStatus` | `uint64_t` | `MantleResourcePackStatusCallback cb, MantleEventPriority priority, void* userData` | - |
-| `onPlayerKick` | `uint64_t` | `MantlePlayerKickCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | Batch 1A & 1B: Core & Native Packet Vtable Events (Append-Only) |
+| `onPlayerKick` | `uint64_t` | `MantlePlayerKickCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | Core & Native Packet Vtable Events (Append-Only) |
 | `onPlayerArmSwing` | `uint64_t` | `MantlePlayerArmSwingCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
 | `onPlayerRespawnMutable` | `uint64_t` | `MantlePlayerRespawnMutableCallback cb, MantleEventPriority priority, void* userData` | - |
 | `onPlayerLogin` | `uint64_t` | `MantlePlayerLoginCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
@@ -91,7 +91,7 @@ mantle::sdk::ScopedListener chatListener = server.events().onPlayerChat(
 | `onPlayerEditBook` | `uint64_t` | `MantleP1NativeEventCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
 | `onPlayerSetSpawn` | `uint64_t` | `MantleP1NativeEventCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
 | `onPlayerShieldDisable` | `uint64_t` | `MantleP1NativeEventCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
-| `onPlayerExpChange` | `uint64_t` | `MantleP1NativeEventCallback cb, MantleEventPriority priority, void* userData` | P1 Final Batch (Hybrid U69 + Bridge U68, U71, U72, U75, U76, U78, U118, U119, U121, U138) |
+| `onPlayerExpChange` | `uint64_t` | `MantleP1NativeEventCallback cb, MantleEventPriority priority, void* userData` | Dipanggil saat XP atau level pemain berubah. |
 | `onPlayerFoodLevelChange` | `uint64_t` | `MantleP1NativeEventCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
 | `onPlayerButtonInput` | `uint64_t` | `MantleP1NativeEventCallback cb, MantleEventPriority priority, void* userData` | - |
 | `onPlayerJump` | `uint64_t` | `MantleP1NativeEventCallback cb, MantleEventPriority priority, void* userData` | - |
@@ -141,7 +141,7 @@ mantle::sdk::ScopedListener chatListener = server.events().onPlayerChat(
 | `onBlockBurn` | `uint64_t` | `MantleBlockChangeCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
 | `onFarmlandTrample` | `uint64_t` | `MantleFarmlandTrampleCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
 | `onPlayerPortal` | `uint64_t` | `MantlePlayerPortalCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
-| `onBlockRedstone` | `uint64_t` | `MantleBlockRedstoneCallback cb, MantleEventPriority priority, void* userData` | World & Redstone Events (API-27) |
+| `onBlockRedstone` | `uint64_t` | `MantleBlockRedstoneCallback cb, MantleEventPriority priority, void* userData` | World & Redstone Events |
 | `onBlockGrow` | `uint64_t` | `MantleBlockChangeCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
 | `onBlockFade` | `uint64_t` | `MantleBlockChangeCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
 | `onLeavesDecay` | `uint64_t` | `MantleBlockChangeCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
@@ -150,7 +150,7 @@ mantle::sdk::ScopedListener chatListener = server.events().onPlayerChat(
 | `onPlayerBedLeave` | `uint64_t` | `MantlePlayerBedCallback cb, MantleEventPriority priority, void* userData` | - |
 | `onPlayerChunkChange` | `uint64_t` | `MantlePlayerChunkChangeCallback cb, MantleEventPriority priority, void* userData` | - |
 | `onPlayerClientLoadedWorld` | `uint64_t` | `MantlePlayerClientLoadedCallback cb, MantleEventPriority priority, void* userData` | - |
-| `onWeatherChange` | `uint64_t` | `MantleWeatherChangeCallback cb, MantleEventPriority priority, void* userData` | Batch 2: Bridge @minecraft/server P0 Events (API-U67, API-U139) |
+| `onWeatherChange` | `uint64_t` | `MantleWeatherChangeCallback cb, MantleEventPriority priority, void* userData` | Bridge @minecraft/server Events |
 | `onEntityRemoveFromWorld` | `uint64_t` | `MantleEntityRemoveCallback cb, MantleEventPriority priority, void* userData` | - |
 | `onExplosionBlocks` | `uint64_t` | `MantleExplosionBlocksCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
 | `onHangingBreak` | `uint64_t` | `MantleHangingCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
@@ -205,7 +205,7 @@ mantle::sdk::ScopedListener chatListener = server.events().onPlayerChat(
 | `onEntityDamage` | `uint64_t` | `MantleEntityDamageCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
 | `onMobSpawn` | `uint64_t` | `MantleMobSpawnCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
 | `onProjectileHit` | `uint64_t` | `MantleProjectileHitCallback cb, MantleEventPriority priority, void* userData` | - |
-| `onEntityDeath` | `uint64_t` | `MantleEntityDeathCallback cb, MantleEventPriority priority, void* userData` | Entity & Combat Events (API-08) |
+| `onEntityDeath` | `uint64_t` | `MantleEntityDeathCallback cb, MantleEventPriority priority, void* userData` | Entity & Combat Events |
 | `onProjectileLaunch` | `uint64_t` | `MantleProjectileLaunchCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
 | `onEntityEffectAdd` | `uint64_t` | `MantleEntityEffectCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
 | `onEntityGrief` | `uint64_t` | `MantleEntityGriefCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
@@ -215,7 +215,7 @@ mantle::sdk::ScopedListener chatListener = server.events().onPlayerChat(
 | `onEntityMount` | `uint64_t` | `MantleEntityMountCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
 | `onEntityDismount` | `uint64_t` | `MantleEntityMountCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
 | `onEntitySpawn` | `uint64_t` | `MantleEntitySpawnCallback cb, MantleEventPriority priority, void* userData` | - |
-| `onPlayerDeathMutable` | `uint64_t` | `MantlePlayerDeathMutableCallback cb, MantleEventPriority priority, void* userData` | Batch 3A: Mutable Death/Respawn & Knockback Events (API-U62, U63, U73) |
+| `onPlayerDeathMutable` | `uint64_t` | `MantlePlayerDeathMutableCallback cb, MantleEventPriority priority, void* userData` | Mutable Death/Respawn & Knockback Events |
 | `onEntityKnockbackByEntity` | `uint64_t` | `MantleEntityKnockbackCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
 | `onEntityPlace` | `uint64_t` | `MantleEntityPlaceCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
 | `onEntityShootBow` | `uint64_t` | `MantleEntityShootBowCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
@@ -265,18 +265,18 @@ mantle::sdk::ScopedListener chatListener = server.events().onPlayerChat(
 | `onPlayerContainerOpen` | `uint64_t` | `MantleContainerOpenCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
 | `onPlayerItemStackRequest` | `uint64_t` | `MantleItemStackRequestCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
 | `onHopperTransfer` | `uint64_t` | `MantleHopperTransferCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
-| `onPlayerConsumeItem` | `uint64_t` | `MantleItemUseCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | Player Lifecycle & Anti-Dupe Events (API-10) |
+| `onPlayerConsumeItem` | `uint64_t` | `MantleItemUseCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | Player Lifecycle & Anti-Dupe Events |
 | `onPlayerChangeHeldSlot` | `uint64_t` | `MantleHeldSlotChangeCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
 | `onPlayerCraft` | `uint64_t` | `MantleCraftCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
 | `onAnvilUse` | `uint64_t` | `MantleAnvilUseCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
-| `onPlayerArmorChange` | `uint64_t` | `MantlePlayerArmorChangeCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | Player Granular Events (API-26) |
+| `onPlayerArmorChange` | `uint64_t` | `MantlePlayerArmorChangeCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | Player Granular Events |
 | `onPlayerBucketFill` | `uint64_t` | `MantlePlayerBucketCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
 | `onPlayerBucketEmpty` | `uint64_t` | `MantlePlayerBucketCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
-| `onPlayerFish` | `uint64_t` | `MantlePlayerFishCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | Gameplay & ResourcePack Events (API-32) |
+| `onPlayerFish` | `uint64_t` | `MantlePlayerFishCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | Gameplay & ResourcePack Events |
 | `onInventoryClick` | `uint64_t` | `MantleInventoryClickCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
 | `onInventoryDrag` | `uint64_t` | `MantleInventoryClickCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
 | `onInventoryCreative` | `uint64_t` | `MantleInventoryCreativeCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
-| `onLootGenerate` | `uint64_t` | `MantleLootGenerateCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | Batch 3B: Final 13 P0 Native Events (API-U184, U204..U206, U227, U232, U251, U269, U292, U310, U368, U389, U390) |
+| `onLootGenerate` | `uint64_t` | `MantleLootGenerateCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | Dipanggil saat loot table menghasilkan isi; item dapat diubah atau dibatalkan. |
 | `onPlayerArmorStandManipulate` | `uint64_t` | `MantleArmorStandManipulateCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
 | `onItemSpawn` | `uint64_t` | `MantleItemSpawnCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
 | `onPlayerItemFrameChange` | `uint64_t` | `MantleItemFrameChangeCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
@@ -317,7 +317,7 @@ mantle::sdk::ScopedListener chatListener = server.events().onPlayerChat(
 | Fungsi | Return | Parameter | Keterangan |
 |---|---|---|---|
 | `onPlayerQuit` | `uint64_t` | `MantlePlayerQuitCallback cb, MantleEventPriority priority, void* userData` | - |
-| `onLiquidFlow` | `uint64_t` | `MantleLiquidFlowCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | Protection & Anti-Grief Events (API-09) |
+| `onLiquidFlow` | `uint64_t` | `MantleLiquidFlowCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | Protection & Anti-Grief Events |
 | `onBlockForm` | `uint64_t` | `MantleBlockChangeCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
 | `onEntityTransform` | `uint64_t` | `MantleP1NativeEventCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
 | `onRedstoneCircuitEvaluate` | `uint64_t` | `MantleP1NativeEventCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
@@ -335,7 +335,7 @@ mantle::sdk::ScopedListener chatListener = server.events().onPlayerChat(
 
 | Fungsi | Return | Parameter | Keterangan |
 |---|---|---|---|
-| `registerCustomEvent` | `uint32_t` | `const char* eventName` | Custom Event Bus (API-20) |
+| `registerCustomEvent` | `uint32_t` | `const char* eventName` | Custom Event Bus |
 | `fireCustomEvent` | `bool` | `const char* eventName, MantleCustomEvent* ev` | - |
 | `onCustomEvent` | `uint64_t` | `const char* eventName, MantleCustomEventCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
 
@@ -437,8 +437,7 @@ explicit operator bool() const;
 
 ---
 
-## Permission, OP, Block-Granularity Movement & Container Transaction Events (Append-Only)
-
+## Permission, OP, Block-Granularity Movement & Container Transaction Events
 | Registrasi | Event Struct | Cancellable | Deskripsi |
 |---|---|---:|---|
 | `onPermissionChange` | `MantlePermissionChangeEvent` | Tidak | Dipicu saat permission attachment berubah (`setAttachmentPermission` / `unsetAttachmentPermission`). |
@@ -447,7 +446,7 @@ explicit operator bool() const;
 | `onContainerTransaction` | `MantleContainerTransactionEvent` | Ya | Dipicu saat terjadi perubahan slot kontainer (`setContainerItem` / transaksi kontainer). |
 | `onFakeEntityInteract` | `MantleFakeEntityInteractEvent` | Ya | Dipicu saat player berinteraksi/menyerang Fake NPC atau clickable hologram (`fakeEntityId < 0`). |
 | `onBlockExplode` | `MantleBlockExplodeEvent` | Ya (Native 0-tick) | Dipicu saat blok meledak (bed di Nether/End atau respawn anchor di Overworld/End). |
-| `getSyncCancellableEvents` | `size_t (MantleStringVisitorCallback, void*)` | — | Mengenumerasi daftar event yang memiliki native synchronous cancel hook aktif pada runtime. |
+| `getSyncCancellableEvents` | `size_t (MantleStringVisitorCallback, void*)` | | Mengenumerasi daftar event yang memiliki native synchronous cancel hook aktif pada runtime. |
 
 ---
 
@@ -505,8 +504,7 @@ Event berikut mendukung pembatalan **0-tick sinkron** langsung di dalam detour h
 
 ---
 
-## Wave 2 Fase W2-4: Async Pre-Login Deferral Tokens (Append-Only)
-
+## Async Pre-Login Deferral Tokens
 | Fungsi | Signature | Deskripsi |
 |---|---|---|
 | `deferPreLogin` | `uint64_t deferPreLogin(const char* playerName, uint32_t timeoutMs)` | Membuat token deferral async bounded (`100..30000 ms`) untuk validasi DB/auth/permission saat pre-login. |

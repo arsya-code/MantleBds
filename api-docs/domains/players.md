@@ -50,22 +50,22 @@ server.players().giveItem(
 | `queryInventory` | `bool` | `const char* playerName, MantleInventoryQueryCallback cb, void* userData` | Inventory & Unified ItemStack |
 | `giveItem` | `bool` | `const char* playerName, const MantleItemStack* item` | - |
 | `clearItem` | `bool` | `const char* playerName, const char* itemId, int32_t maxCount` | - |
-| `getHeldItem` | `bool` | `const char* playerName, MantleSlotItem* outItem` | Per-Slot Inventory & Sync (API-03, API-18) |
+| `getHeldItem` | `bool` | `const char* playerName, MantleSlotItem* outItem` | Per-Slot Inventory & Sync |
 | `getSlotItem` | `bool` | `const char* playerName, MantleInventorySlotType container, int32_t slot, MantleSlotItem* outItem` | - |
 | `setSlotItem` | `bool` | `const char* playerName, MantleInventorySlotType container, int32_t slot, const MantleItemStack* item` | - |
 | `clearInventory` | `bool` | `const char* playerName, bool includeArmor, bool includeOffhand` | - |
 | `syncInventory` | `bool` | `const char* playerName` | - |
 | `queryInventorySync` | `size_t` | `const char* playerName, MantleSlotItem* outArray, size_t maxCount` | - |
-| `setImmobile` | `bool` | `const char* playerName, bool immobile` | Advanced Player Control (API-11) |
+| `setImmobile` | `bool` | `const char* playerName, bool immobile` | Advanced Player Control |
 | `setScale` | `bool` | `const char* playerName, float scale` | - |
 | `setInvisible` | `bool` | `const char* playerName, bool invisible` | - |
 | `hidePlayerFrom` | `bool` | `const char* targetPlayer, const char* viewerPlayer, bool hidden` | - |
 | `setMaxHealth` | `bool` | `const char* playerName, float maxHealth` | - |
 | `setRespawnPos` | `bool` | `const char* playerName, const char* dimension, double x, double y, double z` | - |
 | `broadcastMessage` | `bool` | `const char* message` | - |
-| `getXuidByName` | `bool` | `const char* playerName, char* outXuid, size_t bufSize` | Offline Player Lookup (API-12) |
+| `getXuidByName` | `bool` | `const char* playerName, char* outXuid, size_t bufSize` | Offline Player Lookup |
 | `getNameByXuid` | `bool` | `const char* xuid, char* outName, size_t bufSize` | - |
-| `banPlayer` | `bool` | `const char* nameOrXuid, const char* reason, int64_t expiresAtEpochSec, const char* source` | Server Primitives: BanList, Whitelist, Cooldown, Per-Player Env & Input Lock (API-33) |
+| `banPlayer` | `bool` | `const char* nameOrXuid, const char* reason, int64_t expiresAtEpochSec, const char* source` | Server Primitives: BanList, Whitelist, Cooldown, Per-Player Env & Input Lock |
 | `banIp` | `bool` | `const char* ipAddress, const char* reason, int64_t expiresAtEpochSec, const char* source` | - |
 | `unbanPlayer` | `bool` | `const char* nameOrXuidOrIp` | - |
 | `isBanned` | `bool` | `const char* nameOrXuidOrIp, char* outReason, size_t bufSize` | - |
@@ -80,18 +80,18 @@ server.players().giveItem(
 | `setPlayerWeather` | `bool` | `const char* playerName, const char* weather` | - |
 | `resetPlayerWeather` | `bool` | `const char* playerName` | - |
 | `setInputPermissions` | `bool` | `const char* playerName, uint32_t permissionMask, bool enabled` | - |
-| `broadcastPermission` | `size_t` | `const char* message, const char* permission` | Batch 1A: Broadcast Permission, Combat Invulnerability & Collidable (API-U11, U20, U301, U344) |
+| `broadcastPermission` | `size_t` | `const char* message, const char* permission` | Broadcast Permission, Combat Invulnerability & Collidable |
 | `setNoDamageTicks` | `bool` | `const char* playerName, int32_t ticks` | - |
 | `getNoDamageTicks` | `int32_t` | `const char* playerName` | - |
 | `setPlayerCollidable` | `bool` | `const char* playerName, bool collidable` | - |
 | `isPlayerCollidable` | `bool` | `const char* playerName` | - |
 | `setPlayerInvulnerable` | `bool` | `const char* playerName, bool invulnerable` | - |
 | `isPlayerInvulnerable` | `bool` | `const char* playerName` | - |
-| `serializeItemToBase64` | `size_t` | `const MantleItemStack* item, char* outBuf, size_t bufSize` | Batch 1C: Item Base64 Serialization & Safe Shop/Quest Inventory Helpers (API-U15, API-U401) |
+| `serializeItemToBase64` | `size_t` | `const MantleItemStack* item, char* outBuf, size_t bufSize` | Item Base64 Serialization & Safe Shop/Quest Inventory Helpers |
 | `deserializeItemFromBase64` | `bool` | `const char* base64, MantleSlotItem* outItem` | - |
 | `giveOrDropItem` | `bool` | `const char* playerName, const MantleItemStack* item` | - |
 | `takeItem` | `int32_t` | `const char* playerName, const char* itemId, int32_t count, const char* optionalCustomTag` | - |
-| `getHunger` | `bool` | `const char* playerName, int32_t* outFood, float* outSaturation` | Batch 2: Bridge @minecraft/server P0 Player APIs (API-U01..U04, U06, U07, U09, U16, U136) |
+| `getHunger` | `bool` | `const char* playerName, int32_t* outFood, float* outSaturation` | Bridge @minecraft/server Player APIs |
 | `getXp` | `bool` | `const char* playerName, int32_t* outLevel, float* outProgress, int32_t* outTotalXp` | - |
 | `setXp` | `bool` | `const char* playerName, int32_t level, float progress` | - |
 | `removeEffect` | `bool` | `const char* playerName, const char* effectId` | - |
@@ -108,7 +108,7 @@ server.players().giveItem(
 | `giveItemWithFlags` | `bool` | `const char* playerName, const MantleItemStack* item, const MantleItemAdventureFlags* flags` | - |
 | `getEquippedItem` | `bool` | `const char* playerName, MantleEquipmentSlot slot, MantleSlotItem* outItem` | - |
 | `setEquippedItem` | `bool` | `const char* playerName, MantleEquipmentSlot slot, const MantleItemStack* item` | - |
-| `getInventoryContents` | `size_t` | `const char* playerName, MantleSlotItem* out36, size_t maxCount` | Batch 3A: Atomic Inventory/Armor, CloseContainer, MultiBlockChange & Pickup Toggle (API-U19, U261, U301, U376, U377) |
+| `getInventoryContents` | `size_t` | `const char* playerName, MantleSlotItem* out36, size_t maxCount` | Atomic Inventory/Armor, CloseContainer, MultiBlockChange & Pickup Toggle |
 | `setInventoryContents` | `bool` | `const char* playerName, const MantleItemStack* items, size_t count` | - |
 | `getArmorContents` | `size_t` | `const char* playerName, MantleSlotItem* out4` | - |
 | `setArmorContents` | `bool` | `const char* playerName, const MantleItemStack* armor4` | - |
@@ -116,13 +116,13 @@ server.players().giveItem(
 | `sendMultiBlockChange` | `bool` | `const char* viewerPlayer, const MantleBlockPlacement* placements, size_t count` | - |
 | `setPlayerCanPickupItems` | `bool` | `const char* playerName, bool canPickup` | - |
 | `isPlayerCanPickupItems` | `bool` | `const char* playerName` | - |
-| `broadcastActionBar` | `bool` | `const char* message` | P1 Batch 1: Broadcast Helpers & Ban/Whitelist/Operator Inspection (API-U12, API-U14) |
+| `broadcastActionBar` | `bool` | `const char* message` | Broadcast Helpers & Ban/Whitelist/Operator Inspection |
 | `broadcastTitle` | `bool` | `const char* title, const char* subtitle, int fadeInTicks, int stayTicks, int fadeOutTicks` | - |
 | `broadcastSound` | `bool` | `const char* soundId, float volume, float pitch` | - |
 | `getBanList` | `size_t` | `MantleStringVisitorCallback cb, void* userData` | - |
 | `getWhitelist` | `size_t` | `MantleStringVisitorCallback cb, void* userData` | - |
 | `getOperators` | `size_t` | `MantleStringVisitorCallback cb, void* userData` | - |
-| `setDisplayName` | `bool` | `const char* playerName, const char* displayName` | P1 Batch 2: DisplayName, PlayerTime, TitleTimings, KickAsync, Cooldowns, LastIp, Facing & CountItem (API-U17, API-U195, API-U283, API-U362, API-U402) |
+| `setDisplayName` | `bool` | `const char* playerName, const char* displayName` | DisplayName, PlayerTime, TitleTimings, KickAsync, Cooldowns, LastIp, Facing & CountItem |
 | `getDisplayName` | `size_t` | `const char* playerName, char* outBuf, size_t bufSize` | - |
 | `getPlayerTime` | `bool` | `const char* playerName, int32_t* outTimeTicks, bool* outRelative` | - |
 | `resetTitle` | `bool` | `const char* playerName` | - |
@@ -132,16 +132,16 @@ server.players().giveItem(
 | `getLastKnownIp` | `bool` | `const char* nameOrXuid, char* outBuf, size_t bufSize` | - |
 | `countItem` | `int32_t` | `const char* playerName, const char* itemId, const char* customTagJson` | - |
 | `getPlayerFacing` | `size_t` | `const char* playerName, char* outBuf, size_t bufSize` | - |
-| `getPlayerLastActivityTick` | `uint64_t` | `const char* playerName` | P1 Batch 3: Activity, Combat Stats, Inventory Space, Session, LastSeen & Hand Shortcuts (API-U123, API-U264, API-U424, API-U451) |
+| `getPlayerLastActivityTick` | `uint64_t` | `const char* playerName` | Activity, Combat Stats, Inventory Space, Session, LastSeen & Hand Shortcuts |
 | `getPlayerCombatStats` | `bool` | `const char* nameOrXuid, int32_t* outKills, int32_t* outDeaths, int32_t* outMobKills` | - |
 | `hasInventorySpaceFor` | `bool` | `const char* playerName, const MantleItemStack* item` | - |
 | `getSessionDurationSec` | `uint64_t` | `const char* playerName` | - |
 | `getLastSeenEpoch` | `int64_t` | `const char* nameOrXuid` | - |
 | `getMainHandItem` | `bool` | `const char* playerName, MantleSlotItem* outItem` | - |
 | `getOffhandItem` | `bool` | `const char* playerName, MantleSlotItem* outItem` | - |
-| `getOfflinePlayerInfo` | `bool` | `const char* nameOrXuid, int64_t* outFirstPlayedEpoch, int64_t* outLastPlayedEpoch, uint64_t* outTotalPlaytimeTicks` | P1 Batch 4: Offline Player Info & Playtime (API-U13) |
+| `getOfflinePlayerInfo` | `bool` | `const char* nameOrXuid, int64_t* outFirstPlayedEpoch, int64_t* outLastPlayedEpoch, uint64_t* outTotalPlaytimeTicks` | Offline Player Info & Playtime |
 | `getPlaytimeTicks` | `uint64_t` | `const char* nameOrXuid` | - |
-| `getLocale` | `size_t` | `const char* playerName, char* outBuf, size_t bufSize` | P1 Native Batch 1: Player Network, Movement, Visibility, Abilities & Spoof Helpers (API-U18, U21, U22, U24, U25, U168, U181, U182, U236, U237, U239, U262, U281, U379) |
+| `getLocale` | `size_t` | `const char* playerName, char* outBuf, size_t bufSize` | Player Network, Movement, Visibility, Abilities & Spoof Helpers |
 | `setViewDistance` | `bool` | `const char* playerName, int32_t chunkRadius` | - |
 | `setWalkSpeed` | `bool` | `const char* playerName, float speed` | - |
 | `setFlySpeed` | `bool` | `const char* playerName, float speed` | - |
@@ -164,7 +164,7 @@ server.players().giveItem(
 | `sendFakeHealth` | `bool` | `const char* playerName, float fakeHealth, float fakeMaxHealth` | - |
 | `getCommandPermissionLevel` | `int32_t` | `const char* playerName` | - |
 | `setCommandPermissionLevel` | `bool` | `const char* playerName, int32_t level` | - |
-| `getSkinData` | `size_t` | `const char* playerName, char* outBuf, size_t bufSize` | P1 Native Batch 2: Remaining 13 MantlePlayerApi Native Controls (100% MantlePlayerApi P1 Done!) (API-U166, U189, U191, U192, U193, U214, U238, U304, U321, U323, U361, U425, U439) |
+| `getSkinData` | `size_t` | `const char* playerName, char* outBuf, size_t bufSize` | Membaca data skin pemain ke buffer. |
 | `setSkinData` | `bool` | `const char* playerName, const char* skinJson` | - |
 | `resetSkin` | `bool` | `const char* playerName` | - |
 | `sendEquipmentChange` | `bool` | `const char* viewerPlayer, int64_t entityUniqueId, MantleEquipmentSlot slot, const MantleItemStack* fakeItem` | - |
@@ -190,7 +190,7 @@ server.players().giveItem(
 | `ejectFromVehicle` | `bool` | `const char* playerName` | - |
 | `sendPlayerParticle` | `bool` | `const char* playerName, const char* particleId, double x, double y, double z, const char* molangVarsJson` | - |
 | `setRespawnPosition` | `bool` | `const char* playerName, const char* dimension, double x, double y, double z, bool forced, bool isRespawnAnchor` | - |
-| `getAbsorption` | `float` | `const char* playerName` | P1 Final Batch (Hybrid U26 + Bridge U05, U08, U10, U112, U135, U194) |
+| `getAbsorption` | `float` | `const char* playerName` | Mengambil jumlah absorption (heart kuning) pemain. |
 | `setAbsorption` | `bool` | `const char* playerName, float absorption` | - |
 | `getRemainingAir` | `int32_t` | `const char* playerName` | - |
 | `setRemainingAir` | `bool` | `const char* playerName, int32_t airTicks` | - |
@@ -379,8 +379,7 @@ MantleItemStack build() const;
 
 ---
 
-## Async Teleport, Visibility Symmetry & Offline/Ban Inspection (Append-Only)
-
+## Async Teleport, Visibility Symmetry & Offline/Ban Inspection
 | Fungsi | Signature | Deskripsi |
 |---|---|---|
 | `teleportAsync` | `bool teleportAsync(const char* playerName, const char* dimension, double x, double y, double z, float yaw, float pitch, MantleTeleportAsyncCallback cb, void* userData, MantleDestroyUserDataFn destroyUserData)` | Melakukan preload chunk target sebelum memindahkan player, lalu memanggil callback saat selesai. |
@@ -394,8 +393,7 @@ MantleItemStack build() const;
 
 ---
 
-## Per-Viewer NameTag, Pre-Login Inventory Mask & EnderChest Slot APIs (Append-Only)
-
+## Per-Viewer NameTag, Pre-Login Inventory Mask & EnderChest Slot APIs
 | Fungsi | Signature | Deskripsi |
 |---|---|---|
 | `setNameTagFor` | `bool setNameTagFor(const char* targetPlayer, const char* viewerPlayer, const char* nameTag)` | Menetapkan override nametag `targetPlayer` khusus bagi `viewerPlayer`. |
@@ -412,8 +410,7 @@ MantleItemStack build() const;
 
 ---
 
-## Safe Offline Inventory & EnderChest Snapshot / Pending-Sync Queue (Append-Only)
-
+## Safe Offline Inventory & EnderChest Snapshot / Pending-Sync Queue
 | Fungsi | Signature | Deskripsi |
 |---|---|---|
 | `getOfflinePlayerInventory` | `size_t getOfflinePlayerInventory(const char* nameOrXuid, MantleSlotItem* out36, size_t maxCount)` | Membaca snapshot 36 slot inventori utama terakhir dari pemain online maupun offline. |
@@ -425,8 +422,7 @@ MantleItemStack build() const;
 
 ---
 
-## Wave 2 Fase W2-1: UUID Identity, IP Ban, Offline State, Item/Book/Shulker & Filtered Broadcast (Append-Only)
-
+## UUID Identity, IP Ban, Offline State, Item/Book/Shulker & Filtered Broadcast
 | Fungsi | Signature | Deskripsi |
 |---|---|---|
 | `getUuidByName` | `size_t getUuidByName(const char* playerName, char* outBuf, size_t bufSize)` | Two-pass lookup UUID dari nama player (online & cache). |
@@ -450,8 +446,7 @@ MantleItemStack build() const;
 
 ---
 
-## Wave 3: Visibility List Symmetry, Filtered Toast & Offline Armor/Offhand (Append-Only)
-
+## Visibility List Symmetry, Filtered Toast & Offline Armor/Offhand
 | Fungsi | Signature | Deskripsi |
 |---|---|---|
 | `getHiddenPlayersFor` | `size_t getHiddenPlayersFor(const char* viewerPlayer, MantleStringVisitorCallback cb, void* userData)` | Mengenumerasi daftar player yang disembunyikan dari `viewerPlayer`. |
@@ -464,8 +459,7 @@ MantleItemStack build() const;
 
 ---
 
-## Effect Enumeration, State Symmetry, Tags, Motion, Combat, Spatial Queries & Bulk Controls (Append-Only)
-
+## Effect Enumeration, State Symmetry, Tags, Motion, Combat, Spatial Queries & Bulk Controls
 | Fungsi | Signature | Deskripsi |
 |---|---|---|
 | `getEffects` | `size_t getEffects(const char* playerName, MantleEffectInfo* outArray, size_t maxCount)` | Mengenumerasi daftar status effect aktif pada player (two-pass size query). |

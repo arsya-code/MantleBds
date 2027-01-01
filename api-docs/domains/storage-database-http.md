@@ -15,7 +15,7 @@ Penyimpanan key-value persisten berbasis scope (`GLOBAL`, `WORLD`, `PLAYER`).
 | `setProperty` | `bool` | `MantleStorageScope scope, const char* targetId, const char* key, const char* value` | - |
 | `getProperty` | `bool` | `MantleStorageScope scope, const char* targetId, const char* key, char* outBuf, size_t bufSize` | - |
 | `removeProperty` | `bool` | `MantleStorageScope scope, const char* targetId, const char* key` | - |
-| `hasProperty` | `bool` | `MantleStorageScope scope, const char* targetId, const char* key` | Batch 1A: Prefix Inspection & Typed Persistent Data (API-U100, API-U101) |
+| `hasProperty` | `bool` | `MantleStorageScope scope, const char* targetId, const char* key` | Prefix Inspection & Typed Persistent Data |
 | `listProperties` | `size_t` | `MantleStorageScope scope, const char* targetId, const char* prefix, MantleStringVisitorCallback cb, void* userData` | - |
 | `clearProperties` | `size_t` | `MantleStorageScope scope, const char* targetId, const char* prefix` | - |
 | `setInt64` | `bool` | `MantleStorageScope scope, const char* targetId, const char* key, int64_t value` | - |
@@ -24,7 +24,7 @@ Penyimpanan key-value persisten berbasis scope (`GLOBAL`, `WORLD`, `PLAYER`).
 | `getDouble` | `bool` | `MantleStorageScope scope, const char* targetId, const char* key, double* outValue` | - |
 | `setBytes` | `bool` | `MantleStorageScope scope, const char* targetId, const char* key, const uint8_t* data, size_t size` | - |
 | `getBytes` | `size_t` | `MantleStorageScope scope, const char* targetId, const char* key, uint8_t* outBuf, size_t bufSize` | - |
-| `atomicIncrementInt64` | `bool` | `MantleStorageScope scope, const char* targetId, const char* key, int64_t delta, int64_t* outNewValue` | P1 Batch 1: Atomic Int64 Increment (API-U357) |
+| `atomicIncrementInt64` | `bool` | `MantleStorageScope scope, const char* targetId, const char* key, int64_t delta, int64_t* outNewValue` | Atomic Int64 Increment |
 | `exportScopeJson` | `size_t` | `MantleStorageScope scope, const char* targetId, char* outBuf, size_t bufSize` | Storage Scope Export/Import, Target Listing & Property Copy |
 | `importScopeJson` | `bool` | `MantleStorageScope scope, const char* targetId, const char* jsonStr` | - |
 | `listPropertyTargets` | `size_t` | `MantleStorageScope scope, MantleStringVisitorCallback cb, void* userData` | - |

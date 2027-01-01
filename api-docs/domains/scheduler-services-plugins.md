@@ -24,20 +24,20 @@ auto task = server.scheduler().runTaskTimer(20, 20, []() {
 | `runTaskLater` | `uint64_t` | `uint64_t delayTicks, MantleTaskCallback cb, void* userData` | - |
 | `runTaskTimer` | `uint64_t` | `uint64_t delayTicks, uint64_t intervalTicks, MantleTaskCallback cb, void* userData` | - |
 | `cancelTask` | `bool` | `uint64_t taskId` | - |
-| `runTaskAsync` | `uint64_t` | `MantleTaskCallback cb, void* userData` | Async Worker Pool & Main-Thread Guard (API-02) |
+| `runTaskAsync` | `uint64_t` | `MantleTaskCallback cb, void* userData` | Async Worker Pool & Main-Thread Guard |
 | `isPrimaryThread` | `bool` | `void` | - |
-| `runEntityTaskLater` | `uint64_t` | `int64_t entityUniqueId, uint64_t delayTicks, MantleTaskCallback cb, void* userData` | Lifecycle-Bound Scheduler (API-24) |
+| `runEntityTaskLater` | `uint64_t` | `int64_t entityUniqueId, uint64_t delayTicks, MantleTaskCallback cb, void* userData` | Lifecycle-Bound Scheduler |
 | `runEntityTaskTimer` | `uint64_t` | `int64_t entityUniqueId, uint64_t delayTicks, uint64_t intervalTicks, MantleTaskCallback cb, void* userData` | - |
 | `runRegionTaskLater` | `uint64_t` | `const char* dimension, int32_t chunkX, int32_t chunkZ, uint64_t delayTicks, MantleTaskCallback cb, void* userData` | - |
-| `runTaskLaterAsync` | `uint64_t` | `uint64_t delayTicks, MantleTaskCallback cb, void* userData` | Batch 1A: Async Timers, Plugin Cancel & Tick/Uptime Getters (API-U83, API-U84) |
+| `runTaskLaterAsync` | `uint64_t` | `uint64_t delayTicks, MantleTaskCallback cb, void* userData` | Async Timers, Plugin Cancel & Tick/Uptime Getters |
 | `runTaskTimerAsync` | `uint64_t` | `uint64_t delayTicks, uint64_t intervalTicks, MantleTaskCallback cb, void* userData` | - |
 | `cancelPluginTasks` | `size_t` | `const char* pluginName` | - |
 | `runRegionTaskTimer` | `uint64_t` | `const char* dimension, int32_t chunkX, int32_t chunkZ, uint64_t delayTicks, uint64_t intervalTicks, MantleTaskCallback cb, void* userData` | - |
 | `getCurrentTick` | `uint64_t` | `void` | - |
 | `getServerUptimeMs` | `uint64_t` | `void` | - |
-| `runTaskTimerBounded` | `uint64_t` | `uint64_t delayTicks, uint64_t intervalTicks, uint64_t maxRuns, MantleTaskCallback cb, void* userData` | P1 Batch 2: Bounded Timer & Pos-Based Region Task (API-U276, API-U396) |
+| `runTaskTimerBounded` | `uint64_t` | `uint64_t delayTicks, uint64_t intervalTicks, uint64_t maxRuns, MantleTaskCallback cb, void* userData` | Bounded Timer & Pos-Based Region Task |
 | `runRegionTaskAtPos` | `uint64_t` | `const char* dimension, int32_t x, int32_t y, int32_t z, uint64_t delayTicks, MantleTaskCallback cb, void* userData` | - |
-| `isTaskQueued` | `bool` | `uint64_t taskId` | P1 Batch 4: Task Queue & Active Count Inspection (API-U125) |
+| `isTaskQueued` | `bool` | `uint64_t taskId` | Task Queue & Active Count Inspection |
 | `getActiveTaskCount` | `size_t` | `const char* pluginName` | - |
 | `runTaskNextTick` | `uint64_t` | `MantleTaskCallback cb, void* userData` | Next-Tick, Plugin Pending Count & Entity Sync Tasks |
 | `getPendingTasksByPlugin` | `size_t` | `const char* pluginName` | - |
@@ -89,16 +89,16 @@ Inspeksi daftar plugin terpasang, direktori data plugin, dan kontrol status plug
 | `setConfigInt` | `bool` | `uint64_t configHandle, const char* keyPath, int64_t value` | - |
 | `setConfigDouble` | `bool` | `uint64_t configHandle, const char* keyPath, double value` | - |
 | `setConfigBool` | `bool` | `uint64_t configHandle, const char* keyPath, bool value` | - |
-| `hasConfigKey` | `bool` | `uint64_t configHandle, const char* keyPath` | Batch 1A: Advanced Config Helpers (API-U102, API-U130) |
+| `hasConfigKey` | `bool` | `uint64_t configHandle, const char* keyPath` | Advanced Config Helpers |
 | `getConfigStringList` | `size_t` | `uint64_t configHandle, const char* keyPath, MantleStringVisitorCallback cb, void* userData` | - |
 | `setConfigStringList` | `bool` | `uint64_t configHandle, const char* keyPath, const char* const* items, size_t count` | - |
 | `reloadPluginConfig` | `bool` | `uint64_t configHandle` | - |
 | `getConfigKeys` | `size_t` | `uint64_t configHandle, const char* sectionPath, MantleStringVisitorCallback cb, void* userData` | - |
 | `removeConfigKey` | `bool` | `uint64_t configHandle, const char* keyPath` | - |
-| `getConfigStringDefault` | `size_t` | `uint64_t configHandle, const char* keyPath, const char* defaultVal, char* outBuf, size_t bufSize` | P1 Batch 2: Config String Default & JSON Section Read/Write (API-U375) |
+| `getConfigStringDefault` | `size_t` | `uint64_t configHandle, const char* keyPath, const char* defaultVal, char* outBuf, size_t bufSize` | Config String Default & JSON Section Read/Write |
 | `getConfigSectionJson` | `size_t` | `uint64_t configHandle, const char* sectionPath, char* outBuf, size_t bufSize` | - |
 | `setConfigSectionJson` | `bool` | `uint64_t configHandle, const char* sectionPath, const char* jsonStr` | - |
-| `disablePlugin` | `bool` | `const char* pluginName` | P1 Batch 5: Runtime Plugin Disable & Metrics (API-U103) |
+| `disablePlugin` | `bool` | `const char* pluginName` | Runtime Plugin Disable & Metrics |
 | `getPluginMetrics` | `bool` | `const char* pluginName, uint64_t* outCpuUs, size_t* outTaskCount, size_t* outListenerCount` | - |
 | `checkPluginVersion` | `bool` | `const char* pluginName, const char* minSemver` | Plugin Version Checks, Dependency Graph & Safe Data File Helpers |
 | `getPluginDependencies` | `size_t` | `const char* pluginName, MantleStringVisitorCallback cb, void* userData` | - |

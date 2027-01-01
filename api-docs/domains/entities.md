@@ -26,8 +26,8 @@ for (const auto& ent : nearby) {
 | `setNameTag` | `bool` | `const char* entityId, const char* nameTag` | - |
 | `teleport` | `bool` | `const char* entityId, const char* dimension, double x, double y, double z` | - |
 | `queryInRadius` | `bool` | `const char* dimension, double x, double y, double z, double radius, MantleEntitiesQueryCallback cb, void* userData` | - |
-| `queryInRadiusSync` | `size_t` | `const char* dimension, double x, double y, double z, double radius, MantleEntitySnapshot* outArray, size_t maxCount` | Sync Query (API-18) |
-| `getAttribute` | `bool` | `int64_t uniqueId, const char* attributeName, float* outValue` | Attributes, AI & Physics Control (API-23) |
+| `queryInRadiusSync` | `size_t` | `const char* dimension, double x, double y, double z, double radius, MantleEntitySnapshot* outArray, size_t maxCount` | Sync Query |
+| `getAttribute` | `bool` | `int64_t uniqueId, const char* attributeName, float* outValue` | Attributes, AI & Physics Control |
 | `setAttribute` | `bool` | `int64_t uniqueId, const char* attributeName, float value` | - |
 | `setAI` | `bool` | `int64_t uniqueId, bool enabled` | - |
 | `hasAI` | `bool` | `int64_t uniqueId` | - |
@@ -37,13 +37,13 @@ for (const auto& ent : nearby) {
 | `getVelocity` | `bool` | `int64_t uniqueId, float* outVx, float* outVy, float* outVz` | - |
 | `setFireTicks` | `bool` | `int64_t uniqueId, int32_t ticks` | - |
 | `lookAt` | `bool` | `int64_t uniqueId, double x, double y, double z` | - |
-| `addPassenger` | `bool` | `int64_t vehicleUniqueId, int64_t passengerUniqueId` | Hierarchy, Scoreboard Tags & Equipment (API-31) |
+| `addPassenger` | `bool` | `int64_t vehicleUniqueId, int64_t passengerUniqueId` | Hierarchy, Scoreboard Tags & Equipment |
 | `ejectPassengers` | `bool` | `int64_t vehicleUniqueId` | - |
 | `addScoreboardTag` | `bool` | `int64_t uniqueId, const char* tag` | - |
 | `removeScoreboardTag` | `bool` | `int64_t uniqueId, const char* tag` | - |
 | `hasScoreboardTag` | `bool` | `int64_t uniqueId, const char* tag` | - |
 | `setEntityEquipment` | `bool` | `int64_t uniqueId, MantleEquipmentSlot slot, const MantleItemStack* item` | - |
-| `damageEntity` | `bool` | `int64_t uniqueId, float amount, const char* cause, int64_t attackerUniqueId` | Batch 2: Bridge @minecraft/server P0 Entity APIs (API-U29..U32, U34, U113, U114) |
+| `damageEntity` | `bool` | `int64_t uniqueId, float amount, const char* cause, int64_t attackerUniqueId` | Bridge @minecraft/server Entity APIs |
 | `triggerEntityEvent` | `bool` | `int64_t uniqueId, const char* eventName` | - |
 | `playAnimation` | `bool` | `int64_t uniqueId, const char* animation, const char* controller, float blendOutTime` | - |
 | `addEntityEffect` | `bool` | `int64_t uniqueId, const char* effectId, int32_t durationSec, int32_t amplifier, bool showParticles` | - |
@@ -54,7 +54,7 @@ for (const auto& ent : nearby) {
 | `getEntityEquipment` | `bool` | `int64_t uniqueId, MantleEquipmentSlot slot, MantleSlotItem* outSlotItem` | - |
 | `setEntityRotation` | `bool` | `int64_t uniqueId, float yaw, float pitch` | - |
 | `getEntityRotation` | `bool` | `int64_t uniqueId, float* outYaw, float* outPitch` | - |
-| `getEntityState` | `bool` | `int64_t uniqueId, MantleEntitySnapshot* outSnapshot` | Batch 3A: Entity State, Vitals, Persistence, Invulnerable, Visibility & FloatingText (API-U28, U33, U35, U196) |
+| `getEntityState` | `bool` | `int64_t uniqueId, MantleEntitySnapshot* outSnapshot` | Entity State, Vitals, Persistence, Invulnerable, Visibility & FloatingText |
 | `isEntityValid` | `bool` | `int64_t uniqueId` | - |
 | `setEntityHealth` | `bool` | `int64_t uniqueId, float health` | - |
 | `setEntityMaxHealth` | `bool` | `int64_t uniqueId, float maxHealth` | - |
@@ -66,13 +66,13 @@ for (const auto& ent : nearby) {
 | `spawnFloatingText` | `int64_t` | `const char* viewerOrNull, const char* dimension, double x, double y, double z, const char* text` | - |
 | `updateFloatingText` | `bool` | `int64_t holoId, const char* text` | - |
 | `removeFloatingText` | `bool` | `int64_t holoId` | - |
-| `getEntityNbt` | `size_t` | `int64_t uniqueId, char* outBuf, size_t bufSize` | Batch 3B: Entity NBT & Mob Target Control (API-U149, API-U150) |
+| `getEntityNbt` | `size_t` | `int64_t uniqueId, char* outBuf, size_t bufSize` | Entity NBT & Mob Target Control |
 | `setEntityNbt` | `bool` | `int64_t uniqueId, const char* nbtBase64` | - |
 | `getMobTarget` | `int64_t` | `int64_t mobUniqueId` | - |
 | `setMobTarget` | `bool` | `int64_t mobUniqueId, int64_t targetUniqueId` | - |
-| `setCollidable` | `bool` | `int64_t uniqueId, bool collidable` | P1 Batch 3: Entity Collidable Toggle & Cached Spawn Reason (API-U42, API-U366) |
+| `setCollidable` | `bool` | `int64_t uniqueId, bool collidable` | Entity Collidable Toggle & Cached Spawn Reason |
 | `getEntitySpawnReason` | `MantleSpawnReason` | `int64_t uniqueId` | - |
-| `moveEntityTo` | `bool` | `int64_t mobId, double x, double y, double z, float speed` | P1 Native Batch 4: All 13 Remaining MantleEntityApi Native Controls (100% Entity P1 Done!) (API-U151, U152, U154, U177, U197, U198, U222, U223, U240, U267, U385, U387, U459) |
+| `moveEntityTo` | `bool` | `int64_t mobId, double x, double y, double z, float speed` | Menggerakkan mob menuju koordinat target dengan kecepatan tertentu (pathfinding). |
 | `hasLineOfSight` | `bool` | `int64_t entityId, int64_t targetId` | - |
 | `setItemPickupDelay` | `bool` | `int64_t itemEntityId, int32_t ticks` | - |
 | `setItemOwner` | `bool` | `int64_t itemEntityId, const char* xuid` | - |
@@ -103,7 +103,7 @@ for (const auto& ent : nearby) {
 | `setEntityArmor` | `bool` | `int64_t uniqueId, float armor` | - |
 | `setEntityKnockbackRes` | `bool` | `int64_t uniqueId, float resistance` | - |
 | `setArmorStandLockedSlots` | `bool` | `int64_t entityId, uint32_t slotMask` | - |
-| `setEntityScale` | `bool` | `int64_t uniqueId, float scale` | P1 Final Batch (Hybrid U41, U307, U360 + Bridge U36, U37, U38, U39, U40, U115, U137) |
+| `setEntityScale` | `bool` | `int64_t uniqueId, float scale` | Mengatur skala ukuran entity. |
 | `setBaby` | `bool` | `int64_t uniqueId, bool baby` | - |
 | `extinguishFire` | `bool` | `int64_t uniqueId` | - |
 | `getLastDamageCause` | `size_t` | `int64_t uniqueId, char* outBuf, size_t bufSize` | - |
@@ -301,8 +301,7 @@ float z = 0.0f;
 
 ---
 
-## Per-Viewer Floating Text / Hologram Controls (Append-Only)
-
+## Per-Viewer Floating Text / Hologram Controls
 | Fungsi | Signature | Deskripsi |
 |---|---|---|
 | `moveFloatingText` | `bool moveFloatingText(int64_t holoId, const char* dimension, double x, double y, double z)` | Memindahkan posisi hologram ke dimensi/koordinat baru. |
@@ -313,8 +312,7 @@ float z = 0.0f;
 
 ---
 
-## Wave 2 Fase W2-1: Floating Text Lifecycle & Cleanup (Append-Only)
-
+## Floating Text Lifecycle & Cleanup
 | Fungsi | Signature | Deskripsi |
 |---|---|---|
 | `getFloatingTextInfo` | `bool getFloatingTextInfo(int64_t holoId, MantleFloatingTextInfo* outInfo)` | Membaca informasi hologram aktif (`dimension`, posisi, `text`, `ownerPlugin`, `visible`). |

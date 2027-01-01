@@ -30,7 +30,7 @@ server.ui().showActionForm("Steve", form, [](const mantle::sdk::FormResponse& re
 | `showModalForm` | `uint64_t` | `const char* playerName, const char* title, const char* fieldsJson, MantleFormResponseCallback cb, void* userData` | - |
 | `setBossBar` | `bool` | `const char* playerName, const char* barId, const char* title, float percent, MantleBossBarColor color` | - |
 | `removeBossBar` | `bool` | `const char* playerName, const char* barId` | - |
-| `setCameraFade` | `bool` | `const char* playerName, float fadeInSec, float holdSec, float fadeOutSec, uint8_t r, uint8_t g, uint8_t b` | Camera, Fog & Virtual Chest GUI (API-13) |
+| `setCameraFade` | `bool` | `const char* playerName, float fadeInSec, float holdSec, float fadeOutSec, uint8_t r, uint8_t g, uint8_t b` | Camera, Fog & Virtual Chest GUI |
 | `setCameraPreset` | `bool` | `const char* playerName, const char* presetId, const char* optionsJson` | - |
 | `cameraShake` | `bool` | `const char* playerName, float intensity, float durationSec, const char* shakeType` | - |
 | `pushFog` | `bool` | `const char* playerName, const char* fogId, const char* userProvidedId` | - |
@@ -38,21 +38,21 @@ server.ui().showActionForm("Steve", form, [](const mantle::sdk::FormResponse& re
 | `openVirtualChest` | `uint64_t` | `const char* playerName, const char* title, int32_t size, const MantleItemStack* initialItems, size_t itemCount, MantleVirtualChestClickCallback onClick, MantleVirtualChestCloseCallback onClose, void* userData` | - |
 | `updateVirtualChestSlot` | `bool` | `uint64_t chestId, int32_t slot, const MantleItemStack* item` | - |
 | `closeVirtualChest` | `bool` | `uint64_t chestId` | - |
-| `showModalFormFields` | `uint64_t` | `const char* playerName, const char* title, const MantleModalFormField* fields, size_t fieldCount, MantleFormResponseCallback cb, void* userData` | Batch 1C: Structured ModalForm Builder (API-U128) |
-| `clearCamera` | `bool` | `const char* playerName` | Batch 2: Bridge @minecraft/server P0 UI/Camera/HUD APIs (API-U88, API-U89) |
+| `showModalFormFields` | `uint64_t` | `const char* playerName, const char* title, const MantleModalFormField* fields, size_t fieldCount, MantleFormResponseCallback cb, void* userData` | Structured ModalForm Builder |
+| `clearCamera` | `bool` | `const char* playerName` | Bridge @minecraft/server UI/Camera/HUD APIs |
 | `clearTitle` | `bool` | `const char* playerName` | - |
 | `setHudVisibility` | `bool` | `const char* playerName, uint32_t hudElementMask, bool visible` | - |
-| `setBossBarGlobal` | `bool` | `const char* barId, const char* title, float percent, MantleBossBarColor color` | P1 Batch 3: Global BossBar & DarkenSky (API-U90) |
+| `setBossBarGlobal` | `bool` | `const char* barId, const char* title, float percent, MantleBossBarColor color` | Global BossBar & DarkenSky |
 | `removeBossBarGlobal` | `bool` | `const char* barId` | - |
 | `setBossBarDarkenSky` | `bool` | `const char* barId, bool darkenSky` | - |
-| `openVirtualContainer` | `uint64_t` | `const char* playerName, const char* containerType, const char* title, int32_t size, const MantleItemStack* initialItems, size_t itemCount, MantleVirtualChestClickCallback onClick, MantleVirtualChestCloseCallback onClose, void* userData` | P1 Native Batch 4: Virtual Containers, Villager Merchant & Editors (API-U92, U153, U167 — 100% UI P1 Done!) |
+| `openVirtualContainer` | `uint64_t` | `const char* playerName, const char* containerType, const char* title, int32_t size, const MantleItemStack* initialItems, size_t itemCount, MantleVirtualChestClickCallback onClick, MantleVirtualChestCloseCallback onClose, void* userData` | Virtual Containers, Villager Merchant & Editors |
 | `getVillagerRecipes` | `size_t` | `int64_t entityId, char* outBuf, size_t bufSize` | - |
 | `setVillagerRecipes` | `bool` | `int64_t entityId, const char* recipesJson` | - |
 | `openMerchant` | `bool` | `const char* playerName, int64_t entityId, const char* title` | - |
 | `openVirtualWorkbench` | `bool` | `const char* playerName` | - |
 | `openVirtualAnvil` | `bool` | `const char* playerName` | - |
 | `openSignEditor` | `bool` | `const char* playerName, int32_t x, int32_t y, int32_t z, bool backSide` | - |
-| `openNpcDialogue` | `bool` | `const char* playerName, int64_t entityId, const char* scene, const char* title, const char* body, const char* buttonsJson` | P1 Final Batch (Hybrid U91 + Bridge U133, U299) |
+| `openNpcDialogue` | `bool` | `const char* playerName, int64_t entityId, const char* scene, const char* title, const char* body, const char* buttonsJson` | Membuka dialog NPC (scene, judul, isi, dan tombol JSON) untuk pemain. |
 | `setCameraEase` | `bool` | `const char* playerName, const char* easeType, float durationSec, double posX, double posY, double posZ, double faceX, double faceY, double faceZ` | - |
 | `clearFog` | `bool` | `const char* playerName` | - |
 | `resetAllBossBars` | `bool` | `const char* playerName` | - |
@@ -80,19 +80,19 @@ Manajemen objective, skor, display slot (`sidebar`/`list`/`belowname`), dan team
 | `clearSidebar` | `bool` | `const char* playerName` | - |
 | `queryScore` | `bool` | `const char* objective, const char* target, MantleScoreQueryCallback cb, void* userData` | - |
 | `setScore` | `bool` | `const char* objective, const char* target, int32_t score` | - |
-| `setBelowName` | `bool` | `const char* objective, const char* displayName` | BelowName & List Display (API-14) |
+| `setBelowName` | `bool` | `const char* objective, const char* displayName` | BelowName & List Display |
 | `clearBelowName` | `bool` | `void` | - |
 | `setListScore` | `bool` | `const char* objective, const char* displayName, bool ascending` | - |
-| `createObjective` | `bool` | `const char* objective, const char* displayName` | Batch 2: Bridge @minecraft/server P0 Scoreboard APIs (API-U85) |
+| `createObjective` | `bool` | `const char* objective, const char* displayName` | Bridge @minecraft/server Scoreboard APIs |
 | `removeObjective` | `bool` | `const char* objective` | - |
 | `addScore` | `bool` | `const char* objective, const char* target, int32_t delta` | - |
 | `resetScore` | `bool` | `const char* objective, const char* target` | - |
 | `getObjectiveScores` | `size_t` | `const char* objective, MantleScoreEntryVisitorCallback cb, void* userData` | - |
-| `getScoreSync` | `bool` | `const char* objective, const char* target, int32_t* outScore` | Batch 3A: Sync Scoreboard Read & Display Slot (API-U226) |
+| `getScoreSync` | `bool` | `const char* objective, const char* target, int32_t* outScore` | Sync Scoreboard Read & Display Slot |
 | `getObjectiveList` | `size_t` | `MantleStringVisitorCallback cb, void* userData` | - |
 | `setDisplaySlot` | `bool` | `const char* slotName, const char* objective, bool ascending` | - |
-| `updateSidebarLine` | `bool` | `const char* playerName, int32_t lineIndex, const char* text` | P1 Batch 3: Flicker-Free Sidebar Line Diff Update (API-U86) |
-| `createTeam` | `bool` | `const char* teamName, const char* prefix, const char* suffix, bool friendlyFire` | P1 Batch 4: Full Team Primitives Lifecycle (API-U87, API-U372) |
+| `updateSidebarLine` | `bool` | `const char* playerName, int32_t lineIndex, const char* text` | Flicker-Free Sidebar Line Diff Update |
+| `createTeam` | `bool` | `const char* teamName, const char* prefix, const char* suffix, bool friendlyFire` | Full Team Primitives Lifecycle |
 | `addTeamEntry` | `bool` | `const char* teamName, const char* entry` | - |
 | `removeTeam` | `bool` | `const char* teamName` | - |
 | `removeTeamEntry` | `bool` | `const char* teamName, const char* entry` | - |
@@ -115,10 +115,10 @@ Parser & formatter MiniText (`<green>`, `<bold>`, `<gradient:#ff0000:#00ff00>`) 
 |---|---|---|---|
 | `formatMiniText` | `size_t` | `const char* miniText, char* outBuf, size_t bufSize` | - |
 | `stripFormatting` | `size_t` | `const char* text, char* outBuf, size_t bufSize` | - |
-| `toRawTextJson` | `size_t` | `const char* miniText, char* outBuf, size_t bufSize` | Batch 1C: RawText JSON & Escape Helpers (API-U94) |
+| `toRawTextJson` | `size_t` | `const char* miniText, char* outBuf, size_t bufSize` | RawText JSON & Escape Helpers |
 | `escapeMiniText` | `size_t` | `const char* plainText, char* outBuf, size_t bufSize` | - |
 | `sendRawTextJson` | `bool` | `const char* playerName, const char* rawJson` | - |
-| `ampersandToSection` | `size_t` | `const char* text, char* outBuf, size_t bufSize` | P1 Batch 1: Legacy Ampersand Codes & Batch Placeholders (API-U395, API-U449) |
+| `ampersandToSection` | `size_t` | `const char* text, char* outBuf, size_t bufSize` | Legacy Ampersand Codes & Batch Placeholders |
 | `replacePlaceholders` | `size_t` | `const char* text, const char* const* keys, const char* const* vals, size_t count, char* outBuf, size_t bufSize` | - |
 | `truncateFormatted` | `size_t` | `const char* text, size_t maxVisibleChars, char* outBuf, size_t bufSize` | Formatting Width, Duration/Compact Number, Wrapping & Raw Translation Helpers |
 | `padCenterFormatted` | `size_t` | `const char* text, size_t width, char* outBuf, size_t bufSize` | - |
@@ -192,7 +192,7 @@ std::function<void(const FormResponse&)> cb) const;
 ```
 
 ### `class mantle::sdk::ModalFormBuilder`
-> Fluent C++17 ModalForm Builder (API-U128 / API-U108)
+> Fluent C++17 ModalForm Builder
 
 **Public Methods (10):**
 ```cpp
@@ -311,8 +311,7 @@ const MantleTextApi* raw() const;
 
 ---
 
-## VirtualChest Batch/Mirror & Team Options / Custom-Score Sidebar (Append-Only)
-
+## VirtualChest Batch/Mirror & Team Options / Custom-Score Sidebar
 ### `MantleUiApi`
 | Fungsi | Signature | Deskripsi |
 |---|---|---|
@@ -336,8 +335,7 @@ const MantleTextApi* raw() const;
 
 ---
 
-## Wave 2 Fase W2-1: Sidebar Title, Per-Viewer BelowName/ListScore & VirtualChest/BossBar Symmetry (Append-Only)
-
+## Sidebar Title, Per-Viewer BelowName/ListScore & VirtualChest/BossBar Symmetry
 ### Scoreboard (`ctx->scoreboard`)
 | Fungsi | Signature | Deskripsi |
 |---|---|---|

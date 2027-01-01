@@ -1,6 +1,6 @@
 # Domain #25: Native World Generation & Mega-Structure API (`ctx->worldGen`)
 
-`MantleWorldGenApi` (diperkenalkan di **MantleBDS `1.4.0`**, Append-Only ABI v1) menyediakan pipeline generasi dunia native untuk **Overworld**, **Nether**, **The End**, dan **Custom Dimensions**, dirancang untuk **menggantikan worldgen vanilla sepenuhnya (`MANTLE_WORLDGEN_REPLACE_VANILLA` — bukan timpaan/overwrite)** serta mendukung **Mega-Structure tanpa batas 64×64**.
+`MantleWorldGenApi` (Append-Only ABI v1) menyediakan pipeline generasi dunia native untuk **Overworld**, **Nether**, **The End**, dan **Custom Dimensions**, dirancang untuk **menggantikan worldgen vanilla sepenuhnya (`MANTLE_WORLDGEN_REPLACE_VANILLA` — bukan timpaan/overwrite)** serta mendukung **Mega-Structure tanpa batas 64×64**.
 
 ---
 
@@ -24,7 +24,7 @@ Tambahan callback opsional:
 - `onQueryBiome(MantleBiomeQueryEvent*)` — Menjawab bioma 3D deterministik di koordinat `(x, y, z)` untuk *lookahead* lintas chunk (`CustomBiomeSource` proxy persisten via vtable hook `WorldGenerator::getBiomeSource()`), sehingga struktur vanilla (Desert Pyramid, Jungle Temple, Ocean Monument, varian Village, Outpost, Trail Ruins, dll.), loot `exploration_map` (peta Buried Treasure, Monument, Mansion), dan `/locate structure` & `/locate biome` semuanya akurat mengikuti bioma custom.
 - `onVanillaStructureCheck(MantleVanillaStructureCheckEvent*)` — Memfilter struktur vanilla (`ALLOW` / `DENY` / `ADJUST_Y`).
 
-Tambahan callback **v1.4**:
+Callback tambahan:
 - `onStructurePlaced(MantleStructurePlacedEvent*)` — Notifikasi setiap bounding box struktur direkam (custom/template/vanilla-filter), berisi dimensi, typeId, box AABB, seed, dan flag `fromVanilla`.
 - `onSpawnFind(MantleSpawnFindEvent*)` — Filter spawn mob natural per-dimensi; plugin dapat menandai `handled = true` untuk membatalkan spawn (detour BDS kandidat spawn dijadwalkan menyusul; dispatch sudah tersedia di `WorldGenManager::dispatchSpawnFind`).
 
@@ -76,7 +76,7 @@ Untuk struktur raksasa (> 48×48, misal kastil `256×120×256`):
 | `registerCustomStructureType(structureTypeId, displayName)` | Mendaftarkan tipe struktur custom ke registry `/locate`. |
 | `locateCustomStructure(dimension, structureTypeId, originX, originZ, maxRadiusBlocks, outX, outY, outZ)` | Mencari koordinat struktur custom terdekat. |
 
-### Tambahan v1.4 — Block Flags, Tags & State Variants
+### Block Flags, Tags & State Variants
 
 | Fungsi C ABI | Kegunaan |
 |---|---|
@@ -88,7 +88,7 @@ Untuk struktur raksasa (> 48×48, misal kastil `256×120×256`):
 | `blockHasTag(handle, tagId)` | Cek keanggotaan tag O(1) lookup. |
 | `getTagMembers(tagId, outHandles, maxCount)` | Anggota tag (panggil dengan `outHandles=nullptr` untuk query jumlah). |
 
-### Tambahan v1.4 — Structure Query
+### Structure Query
 
 | Fungsi C ABI | Kegunaan |
 |---|---|
@@ -96,7 +96,7 @@ Untuk struktur raksasa (> 48×48, misal kastil `256×120×256`):
 | `getPlannedStructuresInChunk(dimension, cx, cz, outBoxes, maxCount)` | Semua box struktur yang mengiris chunk (entry 9×int32; `outBoxes=nullptr` untuk query jumlah). |
 | `getPlannedStructureTypeId(boxIndex, outBuf, bufSize)` | Type id string dari box hasil query (indeks global record). |
 
-### Tambahan v1.4 — Bulk Sub-Chunk & Worker (ChunkGenContext)
+### Bulk Sub-Chunk & Worker (ChunkGenContext)
 
 | Fungsi C ABI | Kegunaan |
 |---|---|
@@ -106,43 +106,43 @@ Untuk struktur raksasa (> 48×48, misal kastil `256×120×256`):
 | `getWorkerThreadIndex(ctx)` | Indeks thread worker worldgen saat ini. |
 | `getWorkerScratchBuffer(ctx, outSize)` | Scratch buffer per-worker (bebas dipakai plugin antar stage). |
 
-### Tambahan v1.4 — Loot, Spawner & Helpers Post-Process
+### Loot, Spawner & Helpers Post-Process
 
 Semua fungsi menerima `MantlePostProcessContext*` dari callback `onPostProcess`.
 
 | Fungsi C ABI | Kegunaan |
 |---|---|
-| `setChestLootWorld(ctx, wx, wy, wz, lootTableId)` | Pasang loot table vanilla pada block entity container (WG-26/27). |
-| `setSpawnerWorld(ctx, wx, wy, wz, entityTypeId, maxNearby, playerRange, spawnRange, delay)` | Konfigurasi mob spawner block entity (WG-71). |
-| `setRandomTickSpeedWorld(ctx, value)` | Override gamerule `randomTickSpeed` (0 → default vanilla 3) (WG-18). |
-| `fillBlocksWorld(ctx, minX..maxZ, block)` | Fill box lintas-chunk aman (jendela 3×3) (WG-17). |
-| `getWorldSeed(ctx)` | Seed dunia dimensi aktif (WG-46). |
-| `getChunkBiomeName(ctx, wx, wz, outBuf, bufSize)` | Nama biome kanonik pada posisi dunia (WG-73). |
-| `getSurfaceHeightWorld(ctx, wx, wz)` | Y permukaan solid teratas (scan blok solid) (WG-50). |
+| `setChestLootWorld(ctx, wx, wy, wz, lootTableId)` | Pasang loot table vanilla pada block entity container. |
+| `setSpawnerWorld(ctx, wx, wy, wz, entityTypeId, maxNearby, playerRange, spawnRange, delay)` | Konfigurasi mob spawner block entity. |
+| `setRandomTickSpeedWorld(ctx, value)` | Override gamerule `randomTickSpeed` (0 → default vanilla 3). |
+| `fillBlocksWorld(ctx, minX..maxZ, block)` | Fill box lintas-chunk aman (jendela 3×3). |
+| `getWorldSeed(ctx)` | Seed dunia dimensi aktif. |
+| `getChunkBiomeName(ctx, wx, wz, outBuf, bufSize)` | Nama biome kanonik pada posisi dunia. |
+| `getSurfaceHeightWorld(ctx, wx, wz)` | Y permukaan solid teratas (scan blok solid). |
 | `isChunkGenerated(ctx, cx, cz)` | Cek chunk tetangga sudah digenerasi (true di jendela 3×3). |
 
-### Tambahan v1.4 — Header-Only Procedural SDK (`mantle/MantleProcedural.hpp`)
+### Header-Only Procedural SDK (`mantle/MantleProcedural.hpp`)
 
 Kalkulasi murni (no BDS symbols), deterministik; rasterizer menerima `MantlePostProcessContext*`.
 
 | Helper | Kegunaan |
 |---|---|
-| `interpolateDensityGrid(coarse, sx, sy, sz, out4096)` | Trilinear coarse grid → 16×16×16 (WG-37). |
-| `placeEllipsoidFast / placeSplineBranchFast / placeRootSystemFast` | Rasterizer pohon raksasa & akar (WG-44). |
-| `sampleScatterPoints2D(chunkX, chunkZ, minDistance, jitter, seed, ...)` | Poisson-disk scatter per-chunk (WG-45). |
-| `placeSplinePathFast(..., mode, deck, pillar, seed)` | Jalan mengikuti permukaan / jembatan / terowongan (WG-52). |
-| `evalSdfField / placeSdfShapeFast` | Primitif SDF/CSG (smooth union/subtract) (WG-63). |
-| `placeCrystalSpireFast(..., dirVec, radius, length, shell, core, seed)` | Obelisk kristal miring (WG-64). |
-| `StrataPalette::registerPalette / sampleStrataBlock` | Tabel lapisan vertikal offset-noise (WG-65). |
-| `applyRuinFracturePass(ctx, box, strength, rubble, vine, seed)` | Erosi tepi bangunan organik (WG-67). |
-| `generateGraphNetwork2D(seed, region, salt, radius, ...)` | Graf region deterministik (MST/Voronoi) (WG-68). |
-| `solveDungeonLayout(seed, bounds, minRoom, depth, ...)` | Solver dungeon BSP deterministik (WG-72). |
+| `interpolateDensityGrid(coarse, sx, sy, sz, out4096)` | Trilinear coarse grid → 16×16×16. |
+| `placeEllipsoidFast / placeSplineBranchFast / placeRootSystemFast` | Rasterizer pohon raksasa & akar. |
+| `sampleScatterPoints2D(chunkX, chunkZ, minDistance, jitter, seed, ...)` | Poisson-disk scatter per-chunk. |
+| `placeSplinePathFast(..., mode, deck, pillar, seed)` | Jalan mengikuti permukaan / jembatan / terowongan. |
+| `evalSdfField / placeSdfShapeFast` | Primitif SDF/CSG (smooth union/subtract). |
+| `placeCrystalSpireFast(..., dirVec, radius, length, shell, core, seed)` | Obelisk kristal miring. |
+| `StrataPalette::registerPalette / sampleStrataBlock` | Tabel lapisan vertikal offset-noise. |
+| `applyRuinFracturePass(ctx, box, strength, rubble, vine, seed)` | Erosi tepi bangunan organik. |
+| `generateGraphNetwork2D(seed, region, salt, radius, ...)` | Graf region deterministik (MST/Voronoi). |
+| `solveDungeonLayout(seed, bounds, minRoom, depth, ...)` | Solver dungeon BSP deterministik. |
 
 ---
 
 ## 4. Header Noise Deterministik (`MantleNoise.hpp`) & Contoh Plugin
 
 - Gunakan `#include "mantle/MantleNoise.hpp"` untuk `Rng::fromChunk`, `PerlinNoise` (`sample2D/3D`, `fbm2D/3D`, `ridged2D`, `domainWarp2D`), `CellularNoise` (Voronoi), dan `Spline` (kurva continentalness/erosion).
-- Batch grid sampler untuk ABI lintas bahasa (WG-33/62): `sampleNoise2DGrid` / `sampleNoise3DGrid` / `sampleFbm3DGrid` (output float row-major), `evalDomainWarp3D` (warp 3D untuk gua melilit / pulau melayang), dan `trilinearSampleGrid` (resample grid coarse ke posisi kontinu).
+- Batch grid sampler untuk ABI lintas bahasa: `sampleNoise2DGrid` / `sampleNoise3DGrid` / `sampleFbm3DGrid` (output float row-major), `evalDomainWarp3D` (warp 3D untuk gua melilit / pulau melayang), dan `trilinearSampleGrid` (resample grid coarse ke posisi kontinu).
 - Lihat contoh lengkap multi-dimensi (Overworld + Nether + The End + Mega-Structure 80×16×80) di [WorldGenStarter.cpp](file:///c:/Antigravity/MantleBDS/examples/worldgen_starter/WorldGenStarter.cpp).
 - Konfigurasi runtime berada di `mantle/config/worldgen.json` dan perintah konsol `mantle worldgen [status|list|stats|structures]`.

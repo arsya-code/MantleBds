@@ -34,13 +34,13 @@ if (server.diagnostics().raw()->getStats(&st)) {
 | `getLastApiError` | `size_t` | `char* outBuf, size_t bufSize` | - |
 | `traceCustom` | `void` | `const char* pluginName, const char* tag, const char* detail` | - |
 | `getApiDebugSnapshotJson` | `size_t` | `char* outBuf, size_t bufSize` | - |
-| `hasCapability` | `bool` | `MantleCapability cap` | Batch 1A: Unified Capability Query, Shutdown & Server Metadata (API-U97) |
+| `hasCapability` | `bool` | `MantleCapability cap` | Unified Capability Query, Shutdown & Server Metadata |
 | `shutdown` | `bool` | `const char* reason` | - |
 | `getBdsVersion` | `size_t` | `char* outBuf, size_t bufSize` | - |
 | `getMaxPlayers` | `int32_t` | `void` | - |
-| `beginProfileSpan` | `uint64_t` | `const char* pluginName, const char* spanName` | Batch 1C: Spark Profiler Span Integration (API-U96) |
+| `beginProfileSpan` | `uint64_t` | `const char* pluginName, const char* spanName` | Spark Profiler Span Integration |
 | `endProfileSpan` | `double` | `uint64_t spanId` | - |
-| `getTpsHistory` | `bool` | `double* out10s, double* out1m, double* out5m` | P1 Batch 1: TPS History, Safe Plugin Paths, Runtime Props & Scalar Status (API-U98, U127, U212, U337) |
+| `getTpsHistory` | `bool` | `double* out10s, double* out1m, double* out5m` | TPS History, Safe Plugin Paths, Runtime Props & Scalar Status |
 | `getTickTimesNs` | `size_t` | `uint64_t* outBuf, size_t maxCount` | - |
 | `getServerProperty` | `size_t` | `const char* key, char* outBuf, size_t bufSize` | - |
 | `resolveSafePluginPath` | `const char*` | `const char* pluginName, const char* relPath, char* outBuf, size_t bufSize` | - |
@@ -52,12 +52,12 @@ if (server.diagnostics().raw()->getStats(&st)) {
 | `getOnlinePlayerCount` | `int32_t` | `void` | - |
 | `getLoadedDimensionsCount` | `int32_t` | `void` | - |
 | `isServerStopping` | `bool` | `void` | - |
-| `reloadWhitelist` | `bool` | `void` | P1 Batch 2: Live Reload Helpers (API-U213) |
+| `reloadWhitelist` | `bool` | `void` | Live Reload Helpers |
 | `reloadPermissions` | `bool` | `void` | - |
 | `reloadRecipes` | `bool` | `void` | - |
-| `getLoadedEntityCountsByType` | `size_t` | `MantleStringVisitorCallback cb, void* userData` | P1 Batch 3: Entity Counts By Type & Memory Breakdown (API-U99) |
+| `getLoadedEntityCountsByType` | `size_t` | `MantleStringVisitorCallback cb, void* userData` | Entity Counts By Type & Memory Breakdown |
 | `getMemoryBreakdown` | `bool` | `double* outPrivateMb, double* outRssMb, double* outPeakMb, double* outSystemTotalMb` | - |
-| `getAobHookStatus` | `bool` | `const char* hookName, char* outBuf, size_t bufSize` | P1 Batch 4: AOB Hook Status & Active Hook Listing (API-U279) |
+| `getAobHookStatus` | `bool` | `const char* hookName, char* outBuf, size_t bufSize` | AOB Hook Status & Active Hook Listing |
 | `listActiveHooks` | `size_t` | `MantleStringVisitorCallback cb, void* userData` | - |
 | `getDefaultGamemode` | `int32_t` | `void` | Extended Server Config, Tick Distribution & Telemetry Diagnostics |
 | `setDefaultGamemode` | `bool` | `int32_t gamemode` | - |
@@ -137,7 +137,7 @@ explicit operator bool() const;
 ```
 
 ### `class mantle::sdk::ScopedProfileSpan`
-> RAII Guard untuk Spark Profile Span (API-U96 / API-U108)
+> RAII Guard untuk Spark Profile Span
 
 **Public Methods (4):**
 ```cpp

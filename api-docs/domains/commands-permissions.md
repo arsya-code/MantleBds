@@ -29,15 +29,15 @@ server.commands().dispatch("say Server MantleBDS aktif!", true);
 | `registerChatCommand` | `bool` | `const char* cmdName, const char* description, MantleChatCommandHandler handler, void* userData` | - |
 | `setChatCommandPermission` | `bool` | `const char* cmdName, const char* permission, const char* denyMessage` | - |
 | `dispatchCommand` | `bool` | `const char* command, bool silent` | - |
-| `unregisterNative` | `bool` | `const char* cmdName` | Batch 1A: Command Lifecycle & Output Capture (API-U79, API-U318) |
+| `unregisterNative` | `bool` | `const char* cmdName` | Command Lifecycle & Output Capture |
 | `unregisterChatCommand` | `bool` | `const char* cmdName` | - |
 | `syncCommandsToPlayer` | `bool` | `const char* playerName` | - |
 | `executeCommandWithOutput` | `size_t` | `const char* command, char* outBuf, size_t bufSize` | - |
-| `dispatchCommandAsPlayer` | `bool` | `const char* playerName, const char* command` | Batch 2: Execute Command As Player (API-U80) |
-| `getRegisteredCommands` | `size_t` | `MantleStringVisitorCallback cb, void* userData` | P1 Batch 4: Command Registry Inspection & Cooldown (API-U81, API-U258) |
+| `dispatchCommandAsPlayer` | `bool` | `const char* playerName, const char* command` | Execute Command As Player |
+| `getRegisteredCommands` | `size_t` | `MantleStringVisitorCallback cb, void* userData` | Command Registry Inspection & Cooldown |
 | `getCommandInfo` | `size_t` | `const char* cmdName, char* outBuf, size_t bufSize` | - |
 | `setCommandCooldown` | `bool` | `const char* cmdName, int32_t cooldownSec, const char* bypassPerm` | - |
-| `setCommandAliases` | `bool` | `const char* cmdName, const char* const* aliases, size_t count` | P1 Batch 5: Command Aliases, Description, Plugin Cleanup & Dynamic Tab Complete (API-U210, API-U432) |
+| `setCommandAliases` | `bool` | `const char* cmdName, const char* const* aliases, size_t count` | Command Aliases, Description, Plugin Cleanup & Dynamic Tab Complete |
 | `setCommandDescription` | `bool` | `const char* cmdName, const char* description` | - |
 | `unregisterPluginCommands` | `size_t` | `const char* pluginName` | - |
 | `registerDynamicTabComplete` | `bool` | `const char* cmdName, MantleDynamicTabCompleteCallback cb, void* userData` | - |
@@ -78,7 +78,7 @@ if (server.permissions().hasPermission("Steve", "myplugin.vip")) {
 | `removeAttachment` | `bool` | `uint64_t attachmentId` | - |
 | `registerProvider` | `bool` | `const MantlePermissionProvider* provider` | - |
 | `unregisterProvider` | `bool` | `const char* providerName` | - |
-| `hasAnyPermission` | `bool` | `const char* nameOrXuid, const char* const* perms, size_t count` | P1 Batch 1: Batch Checks, Effective/Registered Inspection & Attachment Lifecycle (API-U82, U124, U373) |
+| `hasAnyPermission` | `bool` | `const char* nameOrXuid, const char* const* perms, size_t count` | Batch Checks, Effective/Registered Inspection & Attachment Lifecycle |
 | `hasAllPermissions` | `bool` | `const char* nameOrXuid, const char* const* perms, size_t count` | - |
 | `getEffectivePermissions` | `size_t` | `const char* nameOrXuid, MantleStringVisitorCallback cb, void* userData` | - |
 | `recalculatePermissions` | `bool` | `const char* nameOrXuid` | - |
@@ -168,8 +168,7 @@ explicit operator bool() const;
 
 ---
 
-## Contextual Permission Check (Append-Only)
-
+## Contextual Permission Check
 | Fungsi | Signature | Deskripsi |
 |---|---|---|
 | `hasPermissionInContext` | `bool hasPermissionInContext(const char* nameOrXuid, const char* permission, const MantlePermissionContext* ctx)` | Mengevaluasi permission dalam konteks dimensi (`@dim:<dim>`), gamemode (`@gm:<id>`), dan key-value JSON (`@<k>:<v>`) sebelum fallback ke permission global. |
@@ -179,8 +178,7 @@ explicit operator bool() const;
 
 ---
 
-## Wave 2 Fase W2-4: Vanilla Command Permission Override & Unregister (Append-Only)
-
+## Vanilla Command Permission Override & Unregister
 | Fungsi | Signature | Deskripsi |
 |---|---|---|
 | `setVanillaCommandPermission` | `bool setVanillaCommandPermission(const char* cmdName, const char* permission, const char* denyMessage)` | Menetapkan override node permission & pesan penolakan untuk command bawaan BDS (mis. `seed`, `me`, `tp`). |

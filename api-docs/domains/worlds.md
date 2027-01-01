@@ -39,32 +39,32 @@ if (server.worlds().isChunkLoaded(0, 0, 0)) {
 | `getFakeSeed` | `bool` | `bool* outEnabled, int64_t* outFakeSeed` | - |
 | `isAntiXrayAvailable` | `bool` | `void` | - |
 | `setAntiXrayConfig` | `bool` | `const MantleAntiXrayConfig* config` | - |
-| `getContainerItem` | `bool` | `const char* dimension, int32_t x, int32_t y, int32_t z, int32_t slot, MantleSlotItem* outItem` | Container & Block Entity (API-05) |
+| `getContainerItem` | `bool` | `const char* dimension, int32_t x, int32_t y, int32_t z, int32_t slot, MantleSlotItem* outItem` | Container & Block Entity |
 | `setContainerItem` | `bool` | `const char* dimension, int32_t x, int32_t y, int32_t z, int32_t slot, const MantleItemStack* item` | - |
 | `getSignText` | `bool` | `const char* dimension, int32_t x, int32_t y, int32_t z, bool backSide, char* outBuf, size_t bufSize` | - |
 | `setSignText` | `bool` | `const char* dimension, int32_t x, int32_t y, int32_t z, bool backSide, const char* text` | - |
-| `getBlockStateSync` | `bool` | `const char* dimension, int32_t x, int32_t y, int32_t z, char* outBlockId, size_t blockIdSize, char* outStatesJson, size_t statesSize` | Block State Permutation, Surface & Gamerules (API-06) |
+| `getBlockStateSync` | `bool` | `const char* dimension, int32_t x, int32_t y, int32_t z, char* outBlockId, size_t blockIdSize, char* outStatesJson, size_t statesSize` | Block State Permutation, Surface & Gamerules |
 | `setBlockStateSync` | `bool` | `const char* dimension, int32_t x, int32_t y, int32_t z, const char* blockId, const char* statesJson` | - |
 | `getHighestBlockY` | `bool` | `const char* dimension, int32_t x, int32_t z, int32_t* outY` | - |
 | `setGamerule` | `bool` | `const char* ruleName, const char* value` | - |
 | `getGamerule` | `bool` | `const char* ruleName, char* outValue, size_t bufSize` | - |
-| `dropItem` | `int64_t` | `const char* dimension, double x, double y, double z, const MantleItemStack* item` | World Actions, TickingArea & Structures (API-07) |
+| `dropItem` | `int64_t` | `const char* dimension, double x, double y, double z, const MantleItemStack* item` | World Actions, TickingArea & Structures |
 | `createExplosion` | `bool` | `const char* dimension, double x, double y, double z, float radius, bool causesFire, bool breaksBlocks` | - |
 | `playSoundAt` | `bool` | `const char* dimension, const char* soundId, double x, double y, double z, float volume, float pitch` | - |
 | `addTickingArea` | `bool` | `const char* dimension, const char* name, int32_t minX, int32_t minZ, int32_t maxX, int32_t maxZ` | - |
 | `removeTickingArea` | `bool` | `const char* name` | - |
 | `saveStructure` | `bool` | `const char* name, const char* dimension, int32_t minX, int32_t minY, int32_t minZ, int32_t maxX, int32_t maxY, int32_t maxZ, bool includeEntities` | - |
 | `loadStructure` | `bool` | `const char* name, const char* dimension, int32_t x, int32_t y, int32_t z, int32_t rotationDeg, bool mirrorX, bool includeEntities` | - |
-| `sendFakeBlock` | `bool` | `const char* playerName, int32_t x, int32_t y, int32_t z, const char* blockId, const char* statesJson` | Client-Side Packet Visuals (API-15) |
+| `sendFakeBlock` | `bool` | `const char* playerName, int32_t x, int32_t y, int32_t z, const char* blockId, const char* statesJson` | Client-Side Packet Visuals |
 | `clearFakeBlocks` | `bool` | `const char* playerName` | - |
 | `spawnFakeEntity` | `int64_t` | `const char* playerName, const char* entityTypeId, double x, double y, double z, float yaw, float pitch, const char* nameTag` | - |
 | `updateFakeEntity` | `bool` | `const char* playerName, int64_t fakeEntityId, double x, double y, double z, float yaw, float pitch, const char* nameTag` | - |
 | `removeFakeEntity` | `bool` | `const char* playerName, int64_t fakeEntityId` | - |
-| `raycastBlock` | `bool` | `const char* dimension, double ox, double oy, double oz, double dx, double dy, double dz, double maxDistance, bool includeFluids, bool ignorePassable, MantleBlockRaycastHit* outHit` | Raycast & Thread-Safe ChunkSnapshot (API-21, API-22) |
+| `raycastBlock` | `bool` | `const char* dimension, double ox, double oy, double oz, double dx, double dy, double dz, double maxDistance, bool includeFluids, bool ignorePassable, MantleBlockRaycastHit* outHit` | Raycast & Thread-Safe ChunkSnapshot |
 | `raycastEntity` | `bool` | `const char* dimension, double ox, double oy, double oz, double dx, double dy, double dz, double maxDistance, int64_t ignoreEntityId, MantleEntityRaycastHit* outHit` | - |
 | `getChunkSnapshot` | `const MantleChunkSnapshot*` | `const char* dimension, int32_t chunkX, int32_t chunkZ` | - |
 | `freeChunkSnapshot` | `void` | `const MantleChunkSnapshot* snapshot` | - |
-| `getBiomeAt` | `bool` | `const char* dimension, int32_t x, int32_t y, int32_t z, char* outBiome, size_t bufSize` | World Environment, Light & WorldBorder (API-30) |
+| `getBiomeAt` | `bool` | `const char* dimension, int32_t x, int32_t y, int32_t z, char* outBiome, size_t bufSize` | World Environment, Light & WorldBorder |
 | `setBiomeAt` | `bool` | `const char* dimension, int32_t x, int32_t y, int32_t z, const char* biomeId` | - |
 | `getLightLevel` | `bool` | `const char* dimension, int32_t x, int32_t y, int32_t z, uint8_t* outSkyLight, uint8_t* outBlockLight` | - |
 | `getWorldBorder` | `bool` | `const char* dimension, MantleWorldBorder* outBorder` | - |
@@ -72,7 +72,7 @@ if (server.worlds().isChunkLoaded(0, 0, 0)) {
 | `getSpawnLocation` | `bool` | `const char* dimension, double* outX, double* outY, double* outZ` | - |
 | `setSpawnLocation` | `bool` | `const char* dimension, double x, double y, double z` | - |
 | `saveAll` | `bool` | `bool flush` | - |
-| `setPvpEnabled` | `bool` | `const char* dimension, bool enabled` | Batch 1A: PvP Toggle, Dimension Players, Border/Nearest & Height Limits (API-U53, U131, U244, U265) |
+| `setPvpEnabled` | `bool` | `const char* dimension, bool enabled` | PvP Toggle, Dimension Players, Border/Nearest & Height Limits |
 | `isPvpEnabled` | `bool` | `const char* dimension` | - |
 | `getPlayersInDimension` | `size_t` | `const char* dimension, MantlePlayerState* outArray, size_t maxCount` | - |
 | `isInsideWorldBorder` | `bool` | `const char* dimension, double x, double z` | - |
@@ -81,8 +81,8 @@ if (server.worlds().isChunkLoaded(0, 0, 0)) {
 | `getMinHeight` | `int32_t` | `const char* dimension` | - |
 | `getMaxHeight` | `int32_t` | `const char* dimension` | - |
 | `getSeaLevel` | `int32_t` | `const char* dimension` | - |
-| `findNearestSafeLocation` | `bool` | `const char* dimension, double x, double y, double z, int32_t maxRadius, double* outX, double* outY, double* outZ` | Batch 1C: Safe RTP / Teleport Landing Finder (API-U437) |
-| `getTime` | `bool` | `int64_t* outAbsTick, int32_t* outDayTick` | Batch 2: Bridge @minecraft/server P0 World APIs (API-U44, U50, U117) |
+| `findNearestSafeLocation` | `bool` | `const char* dimension, double x, double y, double z, int32_t maxRadius, double* outX, double* outY, double* outZ` | Safe RTP / Teleport Landing Finder |
+| `getTime` | `bool` | `int64_t* outAbsTick, int32_t* outDayTick` | Bridge @minecraft/server World APIs |
 | `getWeather` | `bool` | `const char* dimension, char* outWeather, size_t bufSize` | - |
 | `isBlockSolid` | `bool` | `const char* dimension, int32_t x, int32_t y, int32_t z` | - |
 | `isBlockPassable` | `bool` | `const char* dimension, int32_t x, int32_t y, int32_t z` | - |
@@ -91,26 +91,26 @@ if (server.worlds().isChunkLoaded(0, 0, 0)) {
 | `getBlockPower` | `int32_t` | `const char* dimension, int32_t x, int32_t y, int32_t z` | - |
 | `getTopmostBlock` | `bool` | `const char* dimension, int32_t x, int32_t z, int32_t maxY, int32_t* outY` | - |
 | `isBlockAir` | `bool` | `const char* dimension, int32_t x, int32_t y, int32_t z` | - |
-| `getEntitiesByType` | `size_t` | `const char* dimension, const char* typeId, MantleEntitySnapshot* outArray, size_t maxCount` | Batch 3A: Batch Block Write/Replace/Count, EntitiesByType, NearbyPlayers & AABB (API-U43, U46, U324, U382, U421) |
+| `getEntitiesByType` | `size_t` | `const char* dimension, const char* typeId, MantleEntitySnapshot* outArray, size_t maxCount` | Batch Block Write/Replace/Count, EntitiesByType, NearbyPlayers & AABB |
 | `getNearbyPlayers` | `size_t` | `const char* dimension, double x, double y, double z, double radius, MantlePlayerState* outArray, size_t maxCount` | - |
 | `getEntitiesInAABB` | `size_t` | `const char* dimension, double minX, double minY, double minZ, double maxX, double maxY, double maxZ, MantleEntitySnapshot* outArray, size_t maxCount` | - |
 | `setBlocksBatchSync` | `int32_t` | `const char* dimension, const MantleBlockPlacement* placements, size_t count` | - |
 | `setBlocksInChunkSync` | `int32_t` | `const char* dimension, int32_t chunkX, int32_t chunkZ, const MantleBlockPlacement* localPlacements, size_t count` | - |
 | `replaceBlocksInBoxSync` | `int32_t` | `const char* dimension, int32_t minX, int32_t minY, int32_t minZ, int32_t maxX, int32_t maxY, int32_t maxZ, const char* fromBlockId, const char* toBlockId` | - |
 | `countBlocksInBoxSync` | `int32_t` | `const char* dimension, int32_t minX, int32_t minY, int32_t minZ, int32_t maxX, int32_t maxY, int32_t maxZ, const char* blockId` | - |
-| `getBlockCollisionBoxes` | `size_t` | `const char* dimension, int32_t x, int32_t y, int32_t z, MantleAABB* outBoxes, size_t maxBoxes` | Batch 3B: Block Collision Boxes & BlockEntity NBT (API-U143, API-U146) |
+| `getBlockCollisionBoxes` | `size_t` | `const char* dimension, int32_t x, int32_t y, int32_t z, MantleAABB* outBoxes, size_t maxBoxes` | Block Collision Boxes & BlockEntity NBT |
 | `getBlockEntityNbt` | `size_t` | `const char* dimension, int32_t x, int32_t y, int32_t z, char* outBuf, size_t bufSize` | - |
 | `setBlockEntityNbt` | `bool` | `const char* dimension, int32_t x, int32_t y, int32_t z, const char* nbtBase64` | - |
-| `getDimensionList` | `size_t` | `MantleStringVisitorCallback cb, void* userData` | P1 Batch 2: Dimensions, Location Loaded, World Folder & Outside Border (API-U129, API-U285) |
+| `getDimensionList` | `size_t` | `MantleStringVisitorCallback cb, void* userData` | Dimensions, Location Loaded, World Folder & Outside Border |
 | `isLocationLoaded` | `bool` | `const char* dimension, int32_t x, int32_t y, int32_t z` | - |
 | `getWorldFolderName` | `size_t` | `char* outBuf, size_t bufSize` | - |
 | `getPlayersOutsideWorldBorder` | `size_t` | `const char* dimension, MantleStringVisitorCallback cb, void* userData` | - |
-| `setSpawnLimits` | `bool` | `int32_t perChunkMobCap, int32_t itemCap` | P1 Batch 3: Spawn Limits, AutoSave, BlockDataString & Animated Border (API-U61, U403, U423) |
+| `setSpawnLimits` | `bool` | `int32_t perChunkMobCap, int32_t itemCap` | Spawn Limits, AutoSave, BlockDataString & Animated Border |
 | `setAutoSave` | `bool` | `bool enabled` | - |
 | `getBlockDataString` | `size_t` | `const char* dimension, int32_t x, int32_t y, int32_t z, char* outBuf, size_t bufSize` | - |
 | `setBlockDataString` | `bool` | `const char* dimension, int32_t x, int32_t y, int32_t z, const char* dataStr` | - |
 | `resizeWorldBorderOverTime` | `bool` | `const char* dimension, double targetSize, int32_t durationSec` | - |
-| `getWorldSeed` | `int64_t` | `void` | P1 Native Batch 3: All 25 Remaining MantleWorldApi Native Items (100% MantleWorldApi P1 Done!) (API-U55, U56, U141, U142, U144, U145, U147, U174, U200, U201, U202, U218, U220, U245, U246, U247, U248, U266, U284, U305, U326, U364, U381, U404, U436) |
+| `getWorldSeed` | `int64_t` | `void` | Mengambil seed dunia. |
 | `getLoadedChunkCount` | `size_t` | `const char* dimension` | - |
 | `forEachLoadedChunk` | `size_t` | `const char* dimension, MantleStringVisitorCallback cb, void* userData` | - |
 | `loadChunk` | `bool` | `const char* dimension, int32_t cx, int32_t cz, bool generate` | - |
@@ -147,7 +147,7 @@ if (server.worlds().isChunkLoaded(0, 0, 0)) {
 | `relightChunk` | `bool` | `const char* dimension, int32_t cx, int32_t cz` | - |
 | `isChunkEntitiesLoaded` | `bool` | `const char* dimension, int32_t cx, int32_t cz` | - |
 | `getSubChunkSnapshot` | `size_t` | `const char* dimension, int32_t cx, int32_t subChunkY, int32_t cz, char* outBuf, size_t bufSize` | - |
-| `addPluginChunkTicket` | `bool` | `const char* pluginName, const char* dimension, int32_t cx, int32_t cz` | P1 Final Batch (Hybrid U54, U57, U203 + Bridge U45, U47, U48, U49, U51, U60, U105, U116, U122, U249) |
+| `addPluginChunkTicket` | `bool` | `const char* pluginName, const char* dimension, int32_t cx, int32_t cz` | Menambah chunk ticket milik plugin agar chunk tetap termuat. |
 | `removePluginChunkTicket` | `bool` | `const char* pluginName, const char* dimension, int32_t cx, int32_t cz` | - |
 | `getChunkEntities` | `size_t` | `const char* dimension, int32_t chunkX, int32_t chunkZ, MantleEntitySnapshot* outArray, size_t maxCount` | - |
 | `getLoadedEntities` | `size_t` | `const char* dimension, MantleEntitySnapshot* outArray, size_t maxCount` | - |
@@ -167,7 +167,7 @@ if (server.worlds().isChunkLoaded(0, 0, 0)) {
 | `containsBlock` | `bool` | `const char* dimension, int32_t minX, int32_t minY, int32_t minZ, int32_t maxX, int32_t maxY, int32_t maxZ, const char* blockId` | - |
 | `setStorm` | `bool` | `const char* dimension, bool storm` | - |
 | `clearWeather` | `bool` | `const char* dimension` | - |
-| `getItemTags` | `size_t` | `const char* itemId, MantleStringVisitorCallback cb, void* userData` | Registry Helpers (API-U105, API-U122) |
+| `getItemTags` | `size_t` | `const char* itemId, MantleStringVisitorCallback cb, void* userData` | Registry Helpers |
 | `hasItemTag` | `bool` | `const char* itemId, const char* tag` | - |
 | `getBlockTags` | `size_t` | `const char* blockId, MantleStringVisitorCallback cb, void* userData` | - |
 | `hasBlockTag` | `bool` | `const char* blockId, const char* tag` | - |
@@ -369,8 +369,7 @@ uint8_t blockLight = 0;
 
 ---
 
-## Batch Block Read, Structure NBT I/O & Scoped Fake Blocks (Append-Only)
-
+## Batch Block Read, Structure NBT I/O & Scoped Fake Blocks
 | Fungsi | Signature | Deskripsi |
 |---|---|---|
 | `getBlocksInBoxSync` | `size_t getBlocksInBoxSync(const char* dimension, int32_t minX, int32_t minY, int32_t minZ, int32_t maxX, int32_t maxY, int32_t maxZ, MantleBlockSample* outBlocks, size_t maxCount)` | Membaca blok secara batch dalam kotak 3D (mendukung two-pass size query; batas aman 262.144 blok). |
@@ -384,8 +383,7 @@ uint8_t blockLight = 0;
 
 ---
 
-## Fake Player NPCs, Fake Item Holograms & Appearance Controls (Append-Only)
-
+## Fake Player NPCs, Fake Item Holograms & Appearance Controls
 | Fungsi | Signature | Deskripsi |
 |---|---|---|
 | `spawnFakePlayer` | `int64_t spawnFakePlayer(const char* playerName, double x, double y, double z, float yaw, float pitch, const MantleFakePlayerConfig* config)` | Membuat Fake Player NPC (ID negatif) dengan nama, skin/cape base64, geometri kustom, dan skala. |
@@ -399,8 +397,7 @@ uint8_t blockLight = 0;
 
 ---
 
-## Fast No-Physics Batch Writes, Chunk Regeneration & Viewer Flush (Append-Only)
-
+## Fast No-Physics Batch Writes, Chunk Regeneration & Viewer Flush
 | Fungsi | Signature | Deskripsi |
 |---|---|---|
 | `setBlocksBatchWithFlags` | `int32_t setBlocksBatchWithFlags(const char* dimension, const MantleBlockPlacement* placements, size_t count, int32_t updateFlags)` | Menulis batch blok (maks 65.536/panggilan) dengan kontrol flag `MantleBlockUpdateFlags` (`NONE=0` / NO_PHYSICS, `NEIGHBORS=1`, `CLIENTS=2`, `ALL=3`). |
@@ -410,8 +407,7 @@ uint8_t blockLight = 0;
 
 ---
 
-## Wave 2 Fase W2-1: Block-State/Biome Batch Reads, Schematic Export, Fake Entity Lifecycle & Filtered Audio (Append-Only)
-
+## Block-State/Biome Batch Reads, Schematic Export, Fake Entity Lifecycle & Filtered Audio
 | Fungsi | Signature | Deskripsi |
 |---|---|---|
 | `getBlockStatesInBoxSync` | `size_t getBlockStatesInBoxSync(const char* dimension, int32_t minX, int32_t minY, int32_t minZ, int32_t maxX, int32_t maxY, int32_t maxZ, MantleBlockStateSample* outBlocks, size_t maxCount)` | Batch read `blockId` + `statesJson` + `extraBlockId` dalam kotak 3D (maks 65.536 blok). |
@@ -428,8 +424,7 @@ uint8_t blockLight = 0;
 
 ---
 
-## Wave 3: Atomic Container Batch Write, Filtered Particles & Multi-Viewer NPC/Item Updates (Append-Only)
-
+## Atomic Container Batch Write, Filtered Particles & Multi-Viewer NPC/Item Updates
 | Fungsi | Signature | Deskripsi |
 |---|---|---|
 | `setContainerItems` | `bool setContainerItems(const char* dimension, int32_t x, int32_t y, int32_t z, const MantleItemStack* items, size_t count)` | Menulis batch isi kontainer secara atomic dalam 1 tick (pasangan simetris `getContainerItems`). |

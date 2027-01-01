@@ -15,9 +15,9 @@ Gunakan bersama [`MantleBinaryStream.hpp`](../cpp-sdk/binary-stream.md) untuk de
 | `onPacketReceive` | `uint64_t` | `int32_t packetId, MantlePacketCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
 | `onPacketSend` | `uint64_t` | `int32_t packetId, MantlePacketCallback cb, MantleEventPriority priority, bool ignoreCancelled, void* userData` | - |
 | `unregister` | `bool` | `uint64_t listenerId` | - |
-| `getRegisteredPacketListenerCount` | `size_t` | `int32_t packetId` | P1 Batch 1: Packet Listener Inspection (API-U418) |
+| `getRegisteredPacketListenerCount` | `size_t` | `int32_t packetId` | Packet Listener Inspection |
 | `clearPluginPacketListeners` | `size_t` | `const char* pluginName` | - |
-| `sendRawPacket` | `bool` | `const char* playerName, int32_t packetId, const uint8_t* payload, size_t size` | P1 Native Batch 4: Raw Packet Send/Broadcast (API-U104 — 100% Packet P1 Done!) |
+| `sendRawPacket` | `bool` | `const char* playerName, int32_t packetId, const uint8_t* payload, size_t size` | Raw Packet Send/Broadcast |
 | `broadcastRawPacket` | `bool` | `int32_t packetId, const uint8_t* payload, size_t size` | - |
 | `flushPlayerNetwork` | `bool` | `const char* playerName` | Network Flush & Per-Packet Statistics |
 | `getPacketStats` | `bool` | `int32_t packetId, uint64_t* outInbound, uint64_t* outOutbound` | - |
@@ -35,7 +35,7 @@ Jembatan pesan dua arah dengan Behavior Pack (`@minecraft/server`) via `scriptev
 | `sendScriptEvent` | `bool` | `const char* eventId, const char* message` | - |
 | `registerIncomingChannel` | `uint64_t` | `const char* channel, MantlePluginMessageCallback cb, void* userData` | - |
 | `unregisterIncomingChannel` | `bool` | `uint64_t registrationId` | - |
-| `sendCrossPluginMessage` | `bool` | `const char* targetPlugin, const char* channel, const char* payload, size_t size` | P1 Batch 4: Cross-Plugin Lightweight Messaging (API-U95) |
+| `sendCrossPluginMessage` | `bool` | `const char* targetPlugin, const char* channel, const char* payload, size_t size` | Cross-Plugin Lightweight Messaging |
 | `listRegisteredChannels` | `size_t` | `MantleStringVisitorCallback cb, void* userData` | Messaging Channel Inspection |
 | `isChannelRegistered` | `bool` | `const char* channel` | - |
 
@@ -54,10 +54,10 @@ Daftarkan resep shaped, shapeless, dan furnace secara programatis.
 | `addFurnaceRecipe` | `bool` | `const MantleFurnaceRecipe* recipe` | - |
 | `removeRecipe` | `bool` | `const char* recipeId` | - |
 | `syncRecipesToPlayer` | `bool` | `const char* playerName` | - |
-| `getRecipesForItem` | `size_t` | `const char* itemId, MantleStringVisitorCallback cb, void* userData` | P1 Batch 2: Recipe Inspection & Clear (API-U187) |
+| `getRecipesForItem` | `size_t` | `const char* itemId, MantleStringVisitorCallback cb, void* userData` | Recipe Inspection & Clear |
 | `getAllRecipes` | `size_t` | `MantleStringVisitorCallback cb, void* userData` | - |
 | `clearCustomRecipes` | `size_t` | `void` | - |
-| `addSmithingRecipe` | `bool` | `const char* recipeId, const char* baseItem, const char* additionItem, const char* templateItem, const char* resultItem` | P1 Native Batch 4: Smithing/Stonecutter/Brewing & Vanilla Toggle (API-U186, U416 — 100% Recipe P1 Done!) |
+| `addSmithingRecipe` | `bool` | `const char* recipeId, const char* baseItem, const char* additionItem, const char* templateItem, const char* resultItem` | Smithing/Stonecutter/Brewing & Vanilla Toggle |
 | `addStonecutterRecipe` | `bool` | `const char* recipeId, const char* inputItem, const char* resultItem, int32_t resultCount` | - |
 | `addBrewingRecipe` | `bool` | `const char* recipeId, const char* inputItem, const char* reagentItem, const char* outputItem` | - |
 | `disableVanillaRecipe` | `bool` | `const char* recipeId` | - |

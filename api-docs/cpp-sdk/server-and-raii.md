@@ -132,7 +132,7 @@ const T* operator->() const;
 ```
 
 ### `class mantle::sdk::ScopedProfileSpan`
-> RAII Guard untuk Spark Profile Span (API-U96 / API-U108)
+> RAII Guard untuk Spark Profile Span
 
 **Public Methods (4):**
 ```cpp

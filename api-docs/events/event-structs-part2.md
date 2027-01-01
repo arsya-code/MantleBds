@@ -427,7 +427,7 @@ Bagian dari [03-events-reference.md](../03-events-reference.md).
 | `int32_t         droppedExp;` | - |
 
 ### `struct MantlePluginStateChangeEvent`
-> P1 Batch 5: Final Core C++ Pure Event Structs & Callbacks (API-U66, U252, U371, U409, U410)
+> Final Core C++ Pure Event Structs & Callbacks
 
 | Deklarasi Field | Keterangan |
 |---|---|
@@ -470,7 +470,7 @@ Bagian dari [03-events-reference.md](../03-events-reference.md).
 | `int32_t     newLevel;` | - |
 
 ### `struct MantleServerListPingEvent`
-> P1 Native Batch 5: MantleEventApi Native Events (39 items — 100% P1 Native Complete!)
+> MantleEventApi Native Events
 
 | Deklarasi Field | Keterangan |
 |---|---|

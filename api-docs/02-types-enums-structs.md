@@ -463,8 +463,7 @@ typedef void (*MantleServiceEventCallback)(const MantleServiceEvent* ev, void* u
 
 ---
 
-## Struct & Enum Tambahan (Plugin Ecosystem Fase 1)
-
+## Struct & Enum Permission, Team, Sidebar & Container
 - `MantleBlockSample` (`structSize`, `x`, `y`, `z`, `blockId[64]`)
 - `MantleBanInfo` (`structSize`, `target[64]`, `reason[256]`, `source[64]`, `createdAtEpochSec`, `expiresAtEpochSec`, `isIpBan`)
 - `MantlePermissionContext` (`structSize`, `dimension`, `gamemode`, `contextJson`)
@@ -476,21 +475,19 @@ typedef void (*MantleServiceEventCallback)(const MantleServiceEvent* ev, void* u
 - `MantleClickType` (`MANTLE_CLICK_LEFT` .. `MANTLE_CLICK_DOUBLE`, `MANTLE_CLICK_UNKNOWN`)
 - Callback typedef: `MantleTeleportAsyncCallback`, `MantlePermissionChangeCallback`, `MantlePlayerOpChangeCallback`, `MantleContainerTransactionCallback`
 
-## Struct & Enum Tambahan (Plugin Ecosystem Fase 2)
-
+## Struct & Enum Fake Entity & Fake Player
 - `MantleFakeEntityAction` (`MANTLE_FAKE_INTERACT = 0`, `MANTLE_FAKE_ATTACK = 1`)
 - `MantleFakeEntityInteractEvent` (`structSize`, `playerName`, `xuid`, `fakeEntityId`, `actionType`, `cancelled`)
 - `MantleFakePlayerConfig` (`structSize`, `nameTag`, `skinId`, `skinDataBase64`, `capeDataBase64`, `geometryName`, `geometryJson`, `scale`)
 - Callback typedef: `MantleFakeEntityInteractCallback`
 
-## Struct & Enum Tambahan (Plugin Ecosystem Fase 3)
-
+## Struct & Enum Block Update & Explosion
 - `MantleBlockUpdateFlags` (`MANTLE_BLOCK_UPDATE_NONE = 0`, `NEIGHBORS = 1`, `CLIENTS = 2`, `ALL = 3`)
 - `MantleBlockExplodeEvent` (`structSize`, `dimension`, `x`, `y`, `z`, `blockId`, `yield`, `cancelled`)
 - Callback typedef: `MantleBlockExplodeCallback`
 
 
-### Wave 2 Fase W2-1 (Append-Only Enums & Structs)
+### Enums & Structs
 - Enum `MantleFakeEntityFlags`: bitmask flag penampilan fake entity (`NONE`, `ON_FIRE`, `SNEAKING`, `INVISIBLE`, `BABY`, `GLOWING`).
 - Enum `MantleBossBarOverlay`: gaya notches BossBar (`PROGRESS`, `NOTCHED_6`, `NOTCHED_10`, `NOTCHED_12`, `NOTCHED_20`).
 - Struct `MantleOfflinePlayerState`: `structSize`, `gameMode`, `xpLevel`, `xpProgress`, `respawnDimension[64]`, `respawnX/Y/Z`, `hasRespawnPos`.
@@ -499,8 +496,8 @@ typedef void (*MantleServiceEventCallback)(const MantleServiceEvent* ev, void* u
 - Struct `MantleContextualPermissionProvider`: `structSize`, `providerName`, `priority`, `checkPermissionInContext(...)`, `isOperator(...)`, `onPermissionRegistered(...)`, `userData`.
 - Append-only pada `MantleVirtualChestClickEvent`: `int32_t clickType` (`MantleClickType`) dan `MantleSlotItem cursorItem`.
 
-### Wave 2 Fase W2-4 (Append-Only Callback Typedef)
+### Callback Typedef
 - Callback typedef: `MantleAnvilInputCallback` (`void (*)(uint64_t sessionId, const char* playerName, const char* submittedText, bool cancelled, void* userData)`).
 
-### Wave 3 (Append-Only Structs)
+### Structs
 - Struct `MantleFakeEntityInfo`: `structSize`, `fakeEntityId`, `viewerPlayer[64]`, `entityTypeId[64]`, `nameTag[256]`, `ownerPlugin[64]`, `x/y/z`, `yaw`, `pitch`, `headYaw`, `scale`, `poseId`, `flagsMask`, `passengerFakeId`, `isFakePlayer`, `viewerCount`.
